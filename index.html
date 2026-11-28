@@ -234,6 +234,17 @@ header .links{display:none;gap:4px;margin-inline-start:14px}
 .mo div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:11px;color:var(--mut)}
 .mo i{display:block;width:100%;border-radius:8px 8px 0 0;background:linear-gradient(180deg,var(--blue),var(--purple))}
 .mo div.cur i{background:linear-gradient(180deg,var(--gold),#ff7a00)}
+.aimg{width:1.15em;height:1.15em;border-radius:50%;object-fit:cover;vertical-align:-.2em;display:inline-block;background:#0a0f2a}
+.chip .aimg,.rk .aimg,.nm .aimg{width:1.7em;height:1.7em;vertical-align:-.45em}
+.av2 .aimg{width:100%;height:100%;border-radius:24px}
+.pav .aimg{width:1.4em;height:1.4em}
+.pc-av #bigav{display:grid;place-items:center;width:100%;height:100%}.pc-av .aimg{width:100%;height:100%;vertical-align:top}
+.avt{font:700 14px Changa;color:var(--gold);margin:12px 0 4px}
+.avi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}
+.avi button{background:#0a0f2a;border:1px solid var(--line);border-radius:14px;padding:6px;cursor:pointer;color:var(--text);font:600 11px Cairo;display:flex;flex-direction:column;align-items:center;gap:4px}
+.avi button img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%}
+.avi button.on{border-color:var(--gold);box-shadow:0 0 12px #ffb40088}
+@media(min-width:560px){.avi{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
@@ -258,6 +269,10 @@ const pick=a=>a[Math.random()*a.length|0];
 const norm=s=>String(s||'').toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^a-z0-9؀-ۿ]/g,'');
 const lvl=xp=>Math.floor(Math.sqrt((xp||0)/60))+1;
 const lvlBase=l=>(l-1)*(l-1)*60;
+const AVIMG=[['Goku-avatar.png','جوكو'],['Gamer-avatar.png','اللاعب المقنّع'],['Haker-avatar.png','الهاكر'],['Blue-cute-boy.png','الولد الأزرق'],['Alien-avatar.png','الفضائي الملكي'],['Fighter.png','البطريق المحارب'],['Mouse-avatar.png','الجنرال الفأر'],['file_000000002b2882468a9633c52b51678f.png','الثعلب'],['file_00000000aa7c8246b808d70c5fda267f.png','النينجا'],['file_00000000bdec824683d41296bfce6804.png','التنين'],['file_00000000c6508246b40eb6ca3ce2474a.png','الذئب']];
+const AVDIR='assets/avatars/';
+const avFile=a=>{const m=/^img:([\w.-]+)$/.exec(String(a||''));return m&&AVIMG.some(x=>x[0]===m[1])?m[1]:null};
+const AVH=a=>{const f=avFile(a);return f?`<img class="aimg" src="${AVDIR}${f}" alt="" loading="lazy" decoding="async">`:esc(a)};
 const AV=['😎','🦊','🐯','🦁','🐼','🐸','🤖','👾','🦄','🐲','🥷','🧙','👽','🦅','🐺','🐻'];
 let tt;function toast(m,c=''){const t=$('#toast');t.className='show '+c;t.textContent=m;clearTimeout(tt);tt=setTimeout(()=>t.className='',2300)}
 let unsubs=[];const listen=f=>unsubs.push(f);const cleanup=()=>{unsubs.forEach(f=>{try{f()}catch{}});unsubs=[]};
@@ -415,7 +430,7 @@ function buildShell(){
   updateHeader();
 }
 function updateHeader(){const h=$('#hd');if(!h)return;const p=S.profile;
-  h.innerHTML=S.user&&p?`<a href="#/profile" class="chip" style="text-decoration:none;color:inherit">${p.avatar} ${esc(p.name)} • Lv ${lvl(p.xp)}</a>`:`<button class="btn ghost sm" data-a="authopen" data-v="login">دخول</button> <button class="btn sm" data-a="authopen" data-v="reg">إنشاء حساب</button>`}
+  h.innerHTML=S.user&&p?`<a href="#/profile" class="chip" style="text-decoration:none;color:inherit">${AVH(p.avatar)} ${esc(p.name)} • Lv ${lvl(p.xp)}</a>`:`<button class="btn ghost sm" data-a="authopen" data-v="login">دخول</button> <button class="btn sm" data-a="authopen" data-v="reg">إنشاء حساب</button>`}
 function route(){
   cleanup();if(!view())return;
   if(S.user&&!S.profile)return;
@@ -480,13 +495,13 @@ function viewLanding(){
 function viewHome(){
   if(!S.user)return viewLanding();
   const p=S.profile;
-  view().innerHTML=`<section class="welcome"><div class="av2">${p.avatar}</div><div><h1>أهلاً يا ${esc(p.name)} 👋</h1>${xpBar(p)}</div></section>
+  view().innerHTML=`<section class="welcome"><div class="av2">${AVH(p.avatar)}</div><div><h1>أهلاً يا ${esc(p.name)} 👋</h1>${xpBar(p)}</div></section>
   <div class="sec"><h2>🎮 العب دلوقتي</h2></div><div class="gg">${gameCards(false)}</div>
   <div class="sec"><h2>🔴 غرف مفتوحة</h2></div><div id="rooms" class="list"></div>
   <div class="cols"><div><div class="sec"><h2>🏅 أعلى لاعبين</h2></div><div id="top" class="list"></div></div>
   <div><div class="sec"><h2>📅 فعاليات قادمة</h2></div><div id="ev" class="list"></div></div></div>`;
   roomsLive($('#rooms'));
-  getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(5))).then(s=>{const t=$('#top');if(t)t.innerHTML=s.docs.map((d,i)=>{const u=d.data();return `<div class="rk ${d.id===S.user.uid?'me':''}"><span>${['🥇','🥈','🥉'][i]||i+1}</span><span><a href="#/profile/${d.id}" style="text-decoration:none;color:inherit">${u.avatar} ${esc(u.name)}</a></span><b>${u.xp} XP</b></div>`}).join('')||'<p class="muted">لسه مفيش لاعبين</p>'}).catch(()=>{});
+  getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(5))).then(s=>{const t=$('#top');if(t)t.innerHTML=s.docs.map((d,i)=>{const u=d.data();return `<div class="rk ${d.id===S.user.uid?'me':''}"><span>${['🥇','🥈','🥉'][i]||i+1}</span><span><a href="#/profile/${d.id}" style="text-decoration:none;color:inherit">${AVH(u.avatar)} ${esc(u.name)}</a></span><b>${u.xp} XP</b></div>`}).join('')||'<p class="muted">لسه مفيش لاعبين</p>'}).catch(()=>{});
   getDocs(query(collection(db,'events'),orderBy('date','desc'),limit(10))).then(s=>{const a=s.docs.map(d=>d.data()).filter(e=>e.date>=Date.now()).slice(-2);const t=$('#ev');if(t)t.innerHTML=a.map(e=>`<a class="item" href="#/events" style="text-decoration:none"><span style="font-size:24px">${EVI[e.type]||'📅'}</span><div class="g"><b>${esc(e.title)}</b><div class="muted">${fmtD(e.date)}</div></div></a>`).join('')||'<p class="muted">مفيش فعاليات قريبة</p>'}).catch(()=>{});
 }
 
@@ -555,13 +570,13 @@ function viewRoom(id){
 function lobbyHTML(r){
   const g=G[r.game],host=r.host===me(),n=r.playerIds.length;
   return `<div class="card center"><div class="lobi">${g.icon}</div><h2 class="ch">${g.name}</h2><p class="muted">${g.desc}</p><div class="code">كود الغرفة <b>${r.code}</b></div>
-  <div class="plg">${r.playerIds.filter(u=>r.players[u]).map(u=>`<div class="pcard"><span class="pav">${r.players[u].avatar}</span><b>${esc(r.players[u].name)}</b>${u===r.host?'<span class="chip gold">الهوست</span>':''}</div>`).join('')}</div>
+  <div class="plg">${r.playerIds.filter(u=>r.players[u]).map(u=>`<div class="pcard"><span class="pav">${AVH(r.players[u].avatar)}</span><b>${esc(r.players[u].name)}</b>${u===r.host?'<span class="chip gold">الهوست</span>':''}</div>`).join('')}</div>
   <p class="muted">${n}/${g.max} لاعبين • لازم ${g.min} على الأقل</p>${g.lobby?g.lobby(r):''}
   ${host?`<button class="btn gold lg" data-a="start" ${n<g.min?'disabled':''}>▶ ابدأ اللعب</button>`:'<p>⏳ مستني الهوست يبدأ…</p>'}</div>`;
 }
 function paint(el){
   const r=CR,g=G[r.game],host=r.host===me();
-  const pls=r.playerIds.filter(u=>r.players[u]).map(u=>`<span class="pl ${r.status==='playing'&&g.turn&&g.turn(r)===u?'turn':''}">${r.players[u].avatar} ${esc(r.players[u].name)} ${u===r.host?'👑':''} <b class="gold">${r.players[u].score||0}</b></span>`).join('');
+  const pls=r.playerIds.filter(u=>r.players[u]).map(u=>`<span class="pl ${r.status==='playing'&&g.turn&&g.turn(r)===u?'turn':''}">${AVH(r.players[u].avatar)} ${esc(r.players[u].name)} ${u===r.host?'👑':''} <b class="gold">${r.players[u].score||0}</b></span>`).join('');
   const top=`<div class="row" style="justify-content:space-between"><button class="btn ghost sm" data-a="leave">⬅ خروج</button><span class="chip">${g.icon} ${g.name} • #${r.code}</span><span class="row"><button class="btn ghost sm" data-a="sfx"><span class="ms">${SFX_ON?'volume_up':'volume_off'}</span></button><button class="btn ghost sm" data-a="copylink"><span class="ms">link</span></button>${host?'<button class="btn ghost sm" data-a="delroom">🗑</button>':''}</span></div>
   <div class="center" style="margin:8px 0">${pls}</div><div class="rx">${Object.entries(RX).map(([k,v])=>`<button data-a="react" data-v="${k}"><span class="ms ${v[1]}">${v[0]}</span></button>`).join('')}</div>`;
   const sig=r.game+'|'+r.status+'|'+(r.status==='playing'&&g.sig?g.sig(r):'');
@@ -583,8 +598,8 @@ const hostBtns=r=>r.host===me()?`<div class="row" style="margin-top:12px"><butto
 function rankHTML(r,title,extra=''){
   const a=r.playerIds.filter(u=>r.players[u]).map(u=>({u,...r.players[u]})).sort((x,y)=>y.score-x.score);
   const pod=a.slice(0,3),order=[1,0,2].filter(i=>pod[i]);
-  return `<div class="card center"><h2 class="ch">${title}</h2><div class="podium">${order.map(i=>{const x=pod[i];return `<div class="pd p${i+1}"><div class="pav">${x.avatar}</div><b>${esc(x.name)}</b><span class="chip gold">${x.score}</span><div class="pb"><span>${i+1}</span></div></div>`}).join('')}</div>
-  ${a.slice(3).map((x,i)=>`<div class="rk"><span>${i+4}</span><span>${x.avatar} ${esc(x.name)}</span><b>${x.score}</b></div>`).join('')}${extra}${hostBtns(r)}</div>`;
+  return `<div class="card center"><h2 class="ch">${title}</h2><div class="podium">${order.map(i=>{const x=pod[i];return `<div class="pd p${i+1}"><div class="pav">${AVH(x.avatar)}</div><b>${esc(x.name)}</b><span class="chip gold">${x.score}</span><div class="pb"><span>${i+1}</span></div></div>`}).join('')}</div>
+  ${a.slice(3).map((x,i)=>`<div class="rk"><span>${i+4}</span><span>${AVH(x.avatar)} ${esc(x.name)}</span><b>${x.score}</b></div>`).join('')}${extra}${hostBtns(r)}</div>`;
 }
 const isTop=r=>{const m=Math.max(...r.playerIds.map(u=>r.players[u]?.score||0));return (r.players[me()]?.score||0)===m&&m>0};
 const celebrate=r=>{if(isTop(r)){confetti();sfx('win')}};
@@ -650,7 +665,7 @@ ACT.gguess=async()=>{const inp=$('#gi');if(!inp)return;const v=norm(inp.value);i
 const QS=['بتحبه حار ولا بارد؟','ممكن تلاقيه في بيتك؟','بيتاكل ولا بيتلبس ولا بيتلعب بيه؟','بتستخدمه كل يوم؟','سعره غالي ولا رخيص؟','لونه إيه غالبًا؟','تقدر تشيله في شنطتك؟','بتحب تشوفه مع صحابك ولا لوحدك؟','ممكن يخوّف حد؟','موجود في مصر ولا برّه؟','بيتعمل بإيد ولا بماكينة؟','أكتر في الصيف ولا الشتا؟'];
 let spyShowUntil=0;
 function spyTurn(r){const st=r.state,order=st.order.filter(u=>r.players[u]);if(order.length<2)return '';const idx=Math.floor((Date.now()-st.v)/40000),a=order[idx%order.length],b=order[(idx+1)%order.length];
-  return `<b>🎤 الدور دلوقتي</b><p style="margin:6px 0"><span class="chip">${r.players[a].avatar} ${esc(r.players[a].name)}</span> يسأل <span class="chip">${r.players[b].avatar} ${esc(r.players[b].name)}</span></p><p class="muted">اقتراح سؤال: ${QS[(st.v%97+idx)%QS.length]}</p>`}
+  return `<b>🎤 الدور دلوقتي</b><p style="margin:6px 0"><span class="chip">${AVH(r.players[a].avatar)} ${esc(r.players[a].name)}</span> يسأل <span class="chip">${AVH(r.players[b].avatar)} ${esc(r.players[b].name)}</span></p><p class="muted">اقتراح سؤال: ${QS[(st.v%97+idx)%QS.length]}</p>`}
 const clk=ms=>{const l=Math.max(0,ms);return Math.floor(l/60000)+':'+String(Math.floor(l/1000)%60).padStart(2,'0')};
 G.spy={name:'برا السالفة',icon:'🕵️',desc:'واحد منكم مش عارف الكلمة… ناقشوا واسألوا بعض واكشفوه قبل ما يكتشفها!',min:3,max:8,
   lobby:r=>optRow(r,'mins','وقت النقاش',[['2','دقيقتين'],['3','3 دقايق'],['5','5 دقايق']]),
@@ -662,12 +677,12 @@ G.spy={name:'برا السالفة',icon:'🕵️',desc:'واحد منكم مش 
       <div class="card inner" id="sk">${spyTurn(r)}</div>
       <button class="btn ${st.callVote?.[me()]?'ghost':'gold'}" data-a="scall">🗳 اطلب التصويت (${cv}/${need})</button></div>`}
     if(st.phase==='vote'){const mv=st.votes[me()];
-      return `<div class="card center"><h2 class="ch">🗳 مين برا السالفة؟</h2><p class="muted">صوّتوا (${Object.keys(st.votes).length}/${n}) • <span id="sv">${Math.max(0,Math.ceil((st.vEnd-Date.now())/1000))}</span> ث</p><div class="plg">${r.playerIds.filter(u=>r.players[u]&&u!==me()).map(u=>`<button class="pcard ${mv===u?'sel':''}" data-a="scast" data-v="${u}" ${mv?'disabled':''}><span class="pav">${r.players[u].avatar}</span><b>${esc(r.players[u].name)}</b></button>`).join('')}</div></div>`}
+      return `<div class="card center"><h2 class="ch">🗳 مين برا السالفة؟</h2><p class="muted">صوّتوا (${Object.keys(st.votes).length}/${n}) • <span id="sv">${Math.max(0,Math.ceil((st.vEnd-Date.now())/1000))}</span> ث</p><div class="plg">${r.playerIds.filter(u=>r.players[u]&&u!==me()).map(u=>`<button class="pcard ${mv===u?'sel':''}" data-a="scast" data-v="${u}" ${mv?'disabled':''}><span class="pav">${AVH(r.players[u].avatar)}</span><b>${esc(r.players[u].name)}</b></button>`).join('')}</div></div>`}
     if(st.phase==='spyguess')return `<div class="card center"><h2 class="ch">🎯 الجاسوس اتكشف!</h2>${isSpy?`<p>فرصتك الأخيرة… الكلمة إيه؟ <span class="chip gold" id="sg">${Math.max(0,Math.ceil((st.gEnd-Date.now())/1000))}</span></p><div class="plg">${st.words.map(w=>`<button class="chipb" data-a="sguess" data-v="${esc(w)}">${esc(w)}</button>`).join('')}</div>`:'<p class="muted">⏳ الجاسوس بيحاول يخمّن الكلمة…</p>'}</div>`;
     const sp=r.players[st.spy],cnt={};Object.values(st.votes).forEach(x=>cnt[x]=(cnt[x]||0)+1);const mx=Math.max(1,...Object.values(cnt));
-    const bars=r.playerIds.filter(u=>r.players[u]).map(u=>`<div class="vb"><span class="nm">${r.players[u].avatar} ${esc(r.players[u].name)}</span><div class="vbar"><i style="width:${(cnt[u]||0)/mx*100}%"></i></div><b>${cnt[u]||0}</b></div>`).join('');
+    const bars=r.playerIds.filter(u=>r.players[u]).map(u=>`<div class="vb"><span class="nm">${AVH(r.players[u].avatar)} ${esc(r.players[u].name)}</span><div class="vbar"><i style="width:${(cnt[u]||0)/mx*100}%"></i></div><b>${cnt[u]||0}</b></div>`).join('');
     const msg=st.outcome==='spyWin'?(st.guess?'اتكشف بس خمّن الكلمة صح!':'ما حدش كشفه!'):(st.guess?'اتكشف وخمّن غلط!':'اتكشف ومخمنش في الوقت');
-    return `<div class="card center"><h2 class="ch">${st.outcome==='spyWin'?'🕵️ الجاسوس كسب!':'🎉 الفريق كسب!'}</h2><p class="muted">${msg}</p><p>الجاسوس كان: <b class="gold">${sp?sp.avatar+' '+esc(sp.name):'؟'}</b></p><p>الكلمة: <b class="ok">${esc(st.word)}</b>${st.guess?` <span class="muted">• تخمين الجاسوس: ${esc(st.guess)}</span>`:''}</p>
+    return `<div class="card center"><h2 class="ch">${st.outcome==='spyWin'?'🕵️ الجاسوس كسب!':'🎉 الفريق كسب!'}</h2><p class="muted">${msg}</p><p>الجاسوس كان: <b class="gold">${sp?AVH(sp.avatar)+' '+esc(sp.name):'؟'}</b></p><p>الكلمة: <b class="ok">${esc(st.word)}</b>${st.guess?` <span class="muted">• تخمين الجاسوس: ${esc(st.guess)}</span>`:''}</p>
       <div style="margin:10px 0"><b>نتيجة التصويت</b>${bars}</div>
       ${host?'<div class="row"><button class="btn gold" data-a="snew">🔄 جولة جديدة</button><button class="btn ghost" data-a="tolobby">↩ لوبي</button></div>':'<p class="muted">مستني الهوست…</p>'}</div>`},
   tick(r){const st=r.state,now=Date.now();
@@ -736,7 +751,7 @@ G.who={name:'خمّن الشخصية',icon:'🎭',desc:'واحد بيفكر في
     const qa=Object.entries(st.qa).sort((a,b)=>a[0].localeCompare(b[0])),nq=qa.filter(([,x])=>x.t==='q').length;
     if(st.phase==='pick')return `<div class="card center"><h2 class="ch">🎭 اللي بيفكر: ${tp?esc(tp.name):'؟'}</h2>${isTh?`<p class="muted">اكتب حاجة في دماغك أو اختار فئة واضغط عشان نقترح لك (محدش هيشوفها)</p><div>${Object.keys(WHO).map(c=>`<button class="chipb" data-a="wsug" data-v="${esc(c)}">${c}</button>`).join('')}</div><input id="wi" placeholder="مثال: ميسي" autocomplete="off" data-enter="wpick"><button class="btn gold" data-a="wpick">تمام</button>`:'<p class="muted">⏳ مستنيينه يختار…</p>'}</div>`;
     if(st.phase==='ask'){const used=new Set(qa.map(([,x])=>x.q)),left=3-(st.wrong?.[me()]||0);
-      const feed=qa.map(([k,x])=>`<div class="fq"><div class="fqh"><span class="pav sm">${r.players[x.u]?.avatar||''}</span><b>${esc(x.n)}</b>${x.t==='g'?'<span class="tag">تخمين</span>':''}</div><div class="fqt">${esc(x.q)}</div>${x.a?`<div class="ans a-${AQ[x.a]}">${x.a}</div>`:isTh?`<div class="row" style="margin-top:6px">${(x.t==='g'?['صح','غلط']:['نعم','لا','ممكن','مش مهم']).map(a=>`<button class="btn sm ${a==='لا'||a==='غلط'?'ghost':''}" data-a="wans" data-k="${k}" data-v="${a}">${a}</button>`).join('')}</div>`:'<span class="muted">⏳ مستني الإجابة</span>'}</div>`).join('');
+      const feed=qa.map(([k,x])=>`<div class="fq"><div class="fqh"><span class="pav sm">${AVH(r.players[x.u]?.avatar||'')}</span><b>${esc(x.n)}</b>${x.t==='g'?'<span class="tag">تخمين</span>':''}</div><div class="fqt">${esc(x.q)}</div>${x.a?`<div class="ans a-${AQ[x.a]}">${x.a}</div>`:isTh?`<div class="row" style="margin-top:6px">${(x.t==='g'?['صح','غلط']:['نعم','لا','ممكن','مش مهم']).map(a=>`<button class="btn sm ${a==='لا'||a==='غلط'?'ghost':''}" data-a="wans" data-k="${k}" data-v="${a}">${a}</button>`).join('')}</div>`:'<span class="muted">⏳ مستني الإجابة</span>'}</div>`).join('');
       return `<div class="card center"><div class="row"><span class="chip">اللي بيفكر: ${tp?esc(tp.name):'؟'}</span><span class="chip gold" id="wt">⏱ ${clk(st.tEnd-Date.now())}</span><span class="chip">الأسئلة ${nq}/${st.qmax}</span></div><div class="bar" style="margin:8px 0"><i style="width:${nq/st.qmax*100}%"></i></div>
       ${isTh?`<div class="secret ok" style="font-size:20px">إنت بتفكر في: ${esc(st.secret)}</div><div class="row">${nq>=8&&!st.hint?'<button class="btn ghost sm" data-a="whint">💡 اديهم تلميح</button>':''}<button class="btn ghost sm" data-a="wreveal">🏳 اكشف الإجابة</button></div>`
       :`${left>0?`<div class="row"><input id="wq" placeholder="اكتب سؤالك أو تخمينك" autocomplete="off" data-enter="wask"><button class="btn sm" data-a="wask" data-v="q" ${nq>=st.qmax?'disabled':''}>❓ اسأل</button><button class="btn sm gold" data-a="wask" data-v="g">🎯 خمّن</button></div><p class="muted">محاولات التخمين: ${Array.from({length:3},(_,i)=>`<span class="ms ${i<left?'c-red':'c-mut'}">favorite</span>`).join('')}</p><div>${QQ.map((q,i)=>`<button class="chipb" data-a="wquick" data-v="${i}" ${used.has(q)||nq>=st.qmax?'disabled':''}>${q}</button>`).join('')}</div>`:'<p class="bad">خلصت محاولات التخمين بتاعتك</p>'}`}
@@ -912,7 +927,7 @@ const LBT={xp:{n:'⭐ النقاط',f:'xp',d:'desc',u:' XP'},wins:{n:'🏆 ان�
 function viewLB(){view().innerHTML=`<div class="sec"><h2>🏅 المتصدرين</h2></div><div class="tabs">${Object.entries(LBT).map(([k,v])=>`<button class="btn ghost sm" data-a="lbtab" data-v="${k}">${v.n}</button>`).join('')}</div><div id="lb" class="card"></div>`;ACT.lbtab({dataset:{v:'xp'}})}
 ACT.lbtab=async el=>{const k=el.dataset.v,t=LBT[k];document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===k));const box=$('#lb');if(!box)return;box.innerHTML='<div class="load">⏳</div>';
   const s=await getDocs(query(collection(db,'users'),orderBy(t.f,t.d),limit(20)));
-  box.innerHTML=s.docs.map((d,i)=>{const u=d.data();return `<div class="rk ${d.id===S.user.uid?'me':''}"><span>${['🥇','🥈','🥉'][i]||i+1}</span><span><a href="#/profile/${d.id}" style="text-decoration:none;color:inherit">${u.avatar} ${esc(u.name)}</a> <span class="chip">Lv ${lvl(u.xp)}</span></span><b class="gold">${getp(u,t.f)}${t.u}</b></div>`}).join('')||'<p class="muted center">لسه مفيش نتائج هنا — كن الأول!</p>'};
+  box.innerHTML=s.docs.map((d,i)=>{const u=d.data();return `<div class="rk ${d.id===S.user.uid?'me':''}"><span>${['🥇','🥈','🥉'][i]||i+1}</span><span><a href="#/profile/${d.id}" style="text-decoration:none;color:inherit">${AVH(u.avatar)} ${esc(u.name)}</a> <span class="chip">Lv ${lvl(u.xp)}</span></span><b class="gold">${getp(u,t.f)}${t.u}</b></div>`}).join('')||'<p class="muted center">لسه مفيش نتائج هنا — كن الأول!</p>'};
 
 /* ---------- الفعاليات ---------- */
 const EVI={tournament:'🏆',challenge:'⚡',event:'🎉'},EVN={tournament:'بطولة',challenge:'تحدي',event:'فعالية'};
@@ -925,7 +940,7 @@ function viewEvents(){
       return `<div class="card"><div class="row" style="justify-content:space-between"><b style="font:700 19px Changa">${EVI[e.type]||'📅'} ${esc(e.title)}</b><span class="tag">${EVN[e.type]||''}</span></div>
       <p class="muted">${esc(e.desc||'')}</p><div>${e.game?`<span class="chip">🎮 ${esc(e.game)}</span>`:''}<span class="chip">🕒 ${fmtD(e.date)}</span>${e.prize?`<span class="chip gold">🎁 ${esc(e.prize)}</span>`:''}<span class="chip">${past?'انتهت':'قادمة'}</span></div>
       ${e.winner?`<p class="gold">🏆 الفائز: ${esc(e.winner)}</p>`:''}
-      <div class="muted" style="margin:8px 0">المشاركين (${ps.length}): ${ps.map(p=>p.avatar+' '+esc(p.name)).join('، ')||'—'}</div>
+      <div class="muted" style="margin:8px 0">المشاركين (${ps.length}): ${ps.map(p=>AVH(p.avatar)+' '+esc(p.name)).join('، ')||'—'}</div>
       <div class="row">${past?'':`<button class="btn sm ${joined?'ghost':''}" data-a="evjoin" data-v="${d.id}">${joined?'إلغاء المشاركة':'سجّل مشاركتك'}</button>`}
       ${S.admin?`<button class="btn sm gold" data-a="evwin" data-v="${d.id}">🏆 إعلان فائز</button><button class="btn sm ghost" data-a="del" data-c="events" data-v="${d.id}">🗑</button>`:''}</div></div>`}).join('')||'<p class="muted center">مفيش فعاليات لسه — استنوا إعلان الأدمن!</p>'}));
 }
@@ -965,7 +980,7 @@ async function viewProfile(uid){
   const wr=[...WING].filter(k=>g[k]?.p).map(k=>{const v=g[k],r=Math.round((v.w||0)/v.p*100);return `<div class="wr"><span>${GI[k]} ${GN[k]}</span><div class="bar"><i style="width:${r}%"></i></div><b>${r}%</b><em>${v.w||0}/${v.p}</em></div>`}).join('');
   view().innerHTML=`<div class="pcard"><div class="pc-glow"></div>
     <div class="pc-top"><span class="pc-brand">GZ ARENA</span><span class="pc-tag">PLAYER CARD</span></div>
-    <div class="pc-av"><span id="bigav">${esc(p.avatar)}</span><i>${l}</i></div>
+    <div class="pc-av"><span id="bigav">${AVH(p.avatar)}</span><i>${l}</i></div>
     <h2 class="pc-name">${esc(p.name)}</h2><div class="pc-title">${mainTitle(p)}</div>${xpBar(p)}
     <div class="pc-stats"><div><b>${p.played||0}</b>ألعاب</div><div><b>${p.wins||0}</b>انتصارات</div><div><b>${st.rate==null?'—':st.rate+'%'}</b>معدل الفوز</div><div><b>${p.xp||0}</b>XP</div></div>
     ${st.top.length?`<div class="pc-top3">${st.top.map(([k])=>`<span class="chip">${GI[k]} ${GN[k]}</span>`).join('')}</div>`:''}
@@ -978,15 +993,17 @@ async function viewProfile(uid){
     <div class="stat" style="margin-top:8px"><div><b>${cur.xp||0}</b>XP الشهر</div><div><b>${cur.p||0}</b>ألعاب</div><div><b>${cur.w||0}</b>انتصارات</div></div>
     ${mo.length?`<div class="mo">${mo.map(([k,v])=>`<div class="${k===MK()?'cur':''}"><i style="height:${Math.max(4,Math.round((+v.xp||0)/mx*80))}px"></i>${new Date(+k.slice(1,5),+k.slice(5)-1,1).toLocaleDateString('ar-EG',{month:'short'})}</div>`).join('')}</div>`:''}</div>
   <div class="card"><b>🎖️ الإنجازات</b><div>${BADGES.map(b=>`<span class="badge ${have.has(b.id)?'':'lock'}" title="${b.d}">${b.n}${have.has(b.id)?'':' — '+b.d}</span>`).join('')}</div></div>
-  ${mine?`<div class="card"><b>✏️ تعديل البروفايل</b><div class="av">${AV.map(a=>`<button data-a="pickav" data-v="${a}" class="${a===p.avatar?'on':''}">${a}</button>`).join('')}</div><input id="pn" value="${esc(p.name)}" maxlength="16"><button class="btn" style="margin-top:6px" data-a="saveprof">حفظ</button></div>
+  ${mine?`<div class="card"><b>✏️ تعديل البروفايل</b><div class="av">${AV.map(a=>`<button data-a="pickav" data-v="${a}" class="${a===p.avatar?'on':''}">${a}</button>`).join('')}</div>
+  <div class="avt">🖼️ أفاتارات أساسية</div><div class="avi">${AVIMG.map(([f,n])=>`<button data-a="pickav" data-v="img:${f}" class="${'img:'+f===p.avatar?'on':''}" title="${n}"><img src="${AVDIR}${f}" alt="${n}" loading="lazy" decoding="async"><span>${n}</span></button>`).join('')}</div><input id="pn" value="${esc(p.name)}" maxlength="16"><button class="btn" style="margin-top:6px" data-a="saveprof">حفظ</button></div>
   <button class="btn ghost" data-a="logout" style="width:100%">تسجيل خروج</button>`:`<a class="btn ghost" href="#/leaderboard" style="width:100%;text-align:center">← رجوع للمتصدرين</a>`}`;
   drawCard(p).then(b=>{if(CARD.id===id)CARD.blob=b}).catch(()=>{});
 }
-ACT.pickav=el=>{pickedAv=el.dataset.v;document.querySelectorAll('.av button').forEach(b=>b.classList.toggle('on',b.dataset.v===pickedAv));$('#bigav').textContent=pickedAv};
+ACT.pickav=el=>{pickedAv=el.dataset.v;document.querySelectorAll('.av button,.avi button').forEach(b=>b.classList.toggle('on',b.dataset.v===pickedAv));$('#bigav').innerHTML=AVH(pickedAv)};
 ACT.saveprof=async()=>{const n=$('#pn').value.trim();if(n.length<2)return toast('الاسم قصير','bad');await updateDoc(doc(db,'users',me()),{name:n,avatar:pickedAv});Object.assign(S.profile,{name:n,avatar:pickedAv});toast('اتحفظ ✅','ok');viewProfile()};
 
 /* ---------- Player Card: صورة قابلة للمشاركة ---------- */
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+const loadImg=u=>new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
 async function drawCard(p){
   try{await Promise.all([document.fonts.load('800 60px Changa'),document.fonts.load('700 36px Cairo')])}catch{}
   const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
@@ -997,7 +1014,9 @@ async function drawCard(p){
   x.fillStyle='#ffb400';x.font='800 54px Changa,Cairo,sans-serif';x.fillText('GZ ARENA',W/2,130);
   x.fillStyle='#97a0d0';x.font='700 28px Cairo,sans-serif';x.fillText('P L A Y E R   C A R D',W/2,185);
   x.beginPath();x.arc(W/2,400,150,0,7);x.fillStyle='#111838';x.fill();x.lineWidth=8;x.strokeStyle='#ffb400';x.stroke();
-  x.font='170px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.fillStyle='#fff';x.fillText(p.avatar||'🎮',W/2,412);
+  const af=avFile(p.avatar),im=af?await loadImg(AVDIR+af):null;
+  if(im){x.save();x.beginPath();x.arc(W/2,400,150,0,7);x.clip();x.drawImage(im,W/2-150,250,300,300);x.restore();x.beginPath();x.arc(W/2,400,150,0,7);x.lineWidth=8;x.strokeStyle='#ffb400';x.stroke()}
+  else{x.font='170px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.fillStyle='#fff';x.fillText(af?'🎮':(p.avatar||'🎮'),W/2,412)}
   const l=lvl(p.xp);x.beginPath();x.arc(W/2+115,515,46,0,7);x.fillStyle='#ffb400';x.fill();x.lineWidth=6;x.strokeStyle='#0b1140';x.stroke();
   x.fillStyle='#070a1c';x.font='800 44px Changa,sans-serif';x.fillText(String(l),W/2+115,519);
   x.fillStyle='#fff';x.font='800 84px Changa,Cairo,sans-serif';x.fillText(String(p.name||'').slice(0,16),W/2,650);
@@ -1043,7 +1062,7 @@ async function adminTab(t){AT=t;document.querySelectorAll('.tabs button').forEac
     <div class="list">${s.docs.map(d=>{const x=d.data();return `<div class="item"><span style="font-size:24px">${esc(x.emoji||'🖼️')}</span><div class="g">${esc(x.answer)} <span class="tag">Lv ${x.level}</span></div><button class="btn sm ghost" data-a="del" data-c="puzzles" data-v="${d.id}">🗑</button></div>`}).join('')||'<p class="muted">لسه مفيش ألغاز مضافة (فيه 10 افتراضية)</p>'}</div>`}
   if(t==='e'){box.innerHTML=`<div class="card"><b>إضافة بطولة / تحدي / فعالية</b><select id="et"><option value="tournament">بطولة</option><option value="challenge">تحدي</option><option value="event">فعالية</option></select><input id="etl" placeholder="العنوان"><input id="ed" placeholder="الوصف"><input id="eg" placeholder="اللعبة (اختياري)"><input id="ep" placeholder="الجائزة (اختياري)"><input id="edt" type="datetime-local"><button class="btn" data-a="adde">➕ نشر</button></div><p class="muted">الفعاليات الموجودة بتظهر في صفحة "فعاليات" وتقدر تحذفها أو تعلن فائز من هناك.</p>`}
   if(t==='u'){const s=await getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(100)));
-    box.innerHTML=`<div class="list">${s.docs.map(d=>{const u=d.data();return `<div class="item"><span style="font-size:24px">${u.avatar}</span><div class="g">${esc(u.name)}<div class="muted">Lv ${lvl(u.xp)} • ${u.xp} XP • ${u.wins||0} فوز</div></div><button class="btn sm" data-a="gxp" data-v="${d.id}">+50 XP</button></div>`}).join('')}</div>`}}
+    box.innerHTML=`<div class="list">${s.docs.map(d=>{const u=d.data();return `<div class="item"><span style="font-size:24px">${AVH(u.avatar)}</span><div class="g">${esc(u.name)}<div class="muted">Lv ${lvl(u.xp)} • ${u.xp} XP • ${u.wins||0} فوز</div></div><button class="btn sm" data-a="gxp" data-v="${d.id}">+50 XP</button></div>`}).join('')}</div>`}}
 ACT.addq=async()=>{const o=[1,2,3,4].map(i=>$('#qo'+i).value.trim()),q=$('#qq').value.trim();if(!q||o.some(x=>!x))return toast('كمّل كل الخانات','bad');await addDoc(collection(db,'quizQuestions'),{game:$('#qg').value,q,o,c:+$('#qc').value});toast('اتضاف ✅','ok');adminTab('q')};
 ACT.addp=async()=>{const a=$('#pa').value.trim(),i=$('#pi').value.trim(),e=$('#pe').value.trim();if(!a||(!i&&!e))return toast('اكتب الإجابة وصورة أو إيموجي','bad');await addDoc(collection(db,'puzzles'),{answer:a,aliases:$('#pal').value.split(/[,،]/).map(x=>x.trim()).filter(Boolean),img:i,emoji:e,level:+$('#pl').value});toast('اتضاف ✅','ok');adminTab('p')};
 ACT.adde=async()=>{const t=$('#etl').value.trim(),d=$('#edt').value;if(!t||!d)return toast('العنوان والموعد مطلوبين','bad');await addDoc(collection(db,'events'),{type:$('#et').value,title:t,desc:$('#ed').value.trim(),game:$('#eg').value.trim(),prize:$('#ep').value.trim(),date:new Date(d).getTime(),p:{},winner:''});toast('اتنشر ✅','ok');$('#etl').value=''};
