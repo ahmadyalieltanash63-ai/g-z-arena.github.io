@@ -24,7 +24,20 @@ service cloud.firestore {
         && sa.get('typing', 0) <= 200
         && sa.get('reaction', 9999) >= 100
         && gamesOk() && monthOk()
-        && a.get('recent', []).size() <= 10;
+        && a.get('recent', []).size() <= 10
+        && a.get('banned', false) == b.get('banned', false)
+        && a.get('banUntil', 0) == b.get('banUntil', 0)
+        && a.get('banReason', '') == b.get('banReason', '')
+        && a.get('exAv', []) == b.get('exAv', [])
+        && a.get('avatar', '').size() <= 80
+        && (!a.get('avatar', '').matches('img:ex/.*') || a.get('avatar', '') in a.get('exAv', []));
+    }
+
+    // اللاعب محظور (نهائي) أو مطرود مؤقتًا من الموقع؟ — banned / banUntil بيكتبهم الأدمن بس
+    function banned() {
+      let p = /databases/$(database)/documents/users/$(request.auth.uid);
+      return exists(p) && (get(p).data.get('banned', false) == true
+        || get(p).data.get('banUntil', 0) > request.time.toMillis());
     }
 
     // ===== إحصائيات البروفايل: games (لكل لعبة) / monthly (شهري) / recent (آخر مباريات) =====
@@ -66,12 +79,46 @@ service cloud.firestore {
       allow create: if signed() && request.auth.uid == uid
         && request.resource.data.get('xp', 0) == 0
         && request.resource.data.get('wins', 0) == 0
-        && request.resource.data.get('played', 0) == 0;
-      allow update: if signed() && (isAdmin() || (request.auth.uid == uid && selfOk()));
+        && request.resource.data.get('played', 0) == 0
+        && !request.resource.data.keys().hasAny(['banned', 'banUntil', 'banReason', 'exAv']);
+      allow update: if signed() && (isAdmin() || (request.auth.uid == uid && !banned() && selfOk()));
     }
 
     match /rooms/{id} {
-      allow read, write: if signed();
+      allow read: if signed();
+      allow create: if signed() && !banned();
+      // التعديل: مش محظور + مفيش حد غير الأدمن يغيّر قايمة المطرودين من الغرفة + المطرود مايقدرش يدخل الغرفة تاني
+      allow update: if signed() && !banned()
+        && (isAdmin() || request.resource.data.get('kicked', {}) == resource.data.get('kicked', {}))
+        && !(request.auth.uid in request.resource.data.playerIds
+             && request.resource.data.get('kicked', {}).get(request.auth.uid, 0) > request.time.toMillis());
+      allow delete: if signed();
+
+      function room() { return get(/databases/$(database)/documents/rooms/$(id)).data; }
+
+      // شات الغرفة: rooms/{id}/messages
+      match /messages/{mid} {
+        // القراءة لأعضاء الغرفة بس
+        allow read: if signed() && (isAdmin() || request.auth.uid in room().playerIds);
+
+        // الإرسال: عضو في الغرفة + الهوست مفعّل الشات + الاسم والأفاتار هما اللي في الغرفة (يمنع انتحال الشخصية)
+        allow create: if signed() && !banned()
+          && request.auth.uid in room().playerIds
+          && room().get('opts', {}).get('chat', 'on') != 'off'
+          && request.resource.data.keys().hasOnly(['u', 'n', 'a', 'x', 't'])
+          && request.resource.data.u == request.auth.uid
+          && request.resource.data.n == room().players[request.auth.uid].name
+          && request.resource.data.a == room().players[request.auth.uid].avatar
+          && request.resource.data.x is string
+          && request.resource.data.x.size() > 0 && request.resource.data.x.size() <= 200
+          && request.resource.data.t == request.time;
+
+        // مفيش تعديل. الحذف لتنضيف الرسايل لما الغرفة تتقفل (أو لأي عضو فيها)
+        allow update: if false;
+        allow delete: if signed() && (isAdmin()
+          || !exists(/databases/$(database)/documents/rooms/$(id))
+          || request.auth.uid in room().playerIds);
+      }
     }
 
     match /events/{id} {

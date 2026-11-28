@@ -245,15 +245,68 @@ header .links{display:none;gap:4px;margin-inline-start:14px}
 .avi button img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%}
 .avi button.on{border-color:var(--gold);box-shadow:0 0 12px #ffb40088}
 @media(min-width:560px){.avi{grid-template-columns:repeat(4,1fr)}}
+.boot{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 35%,#1a1458,var(--bg) 62%)}
+.boot-logo{position:relative;width:108px;height:108px;display:grid;place-items:center}
+.boot-logo img{width:78px;height:78px;border-radius:22px;box-shadow:0 0 34px #8b3dff88;animation:bootpulse 2s ease-in-out infinite}
+.boot-logo::before{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:var(--gold);border-inline-end-color:var(--purple);animation:gzspin 1s linear infinite}
+.boot-t{font:800 22px Changa;letter-spacing:2px;background:linear-gradient(90deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.boot-more{display:flex;flex-direction:column;align-items:center;gap:14px;opacity:0;animation:ldin .4s ease .7s forwards}
+.boot-bar{direction:ltr;width:160px;height:4px;border-radius:4px;background:#1a2260;overflow:hidden}
+.boot-bar i{display:block;width:40%;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--blue),var(--purple),var(--gold));animation:bootbar 1.2s ease-in-out infinite}
+.boot-tip{min-height:42px;max-width:290px;font-size:13px;line-height:1.7;color:var(--mut);transition:opacity .3s}
+.boot-slow{display:none;font-size:13px;color:var(--mut)}.boot-slow p{margin:0 0 8px}
+.ld{display:flex;flex-direction:column;align-items:center;gap:10px;padding:34px 16px;color:var(--mut);font-size:13px;opacity:0;animation:ldin .3s ease .35s forwards}
+.ld-ring{width:32px;height:32px;border-radius:50%;border:3px solid #26307a;border-top-color:var(--gold);animation:gzspin .8s linear infinite}
+.sk{display:flex;flex-direction:column;gap:10px;opacity:0;animation:ldin .25s ease .2s forwards}
+.sk i{display:block;height:52px;border-radius:14px;background:linear-gradient(90deg,#111838 25%,#1b2566 50%,#111838 75%);background-size:200% 100%;animation:skm 1.3s linear infinite}
+.sk i.h{height:150px}
+#view{animation:vin .28s ease both}
+@keyframes gzspin{to{transform:rotate(360deg)}}
+@keyframes ldin{to{opacity:1}}
+@keyframes bootbar{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@keyframes bootpulse{50%{transform:scale(1.06)}}
+@keyframes skm{to{background-position:-200% 0}}
+@keyframes vin{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.boot-logo::before,.boot-logo img,.boot-bar i,.ld-ring,.sk i,#view{animation:none}.boot-more,.ld,.sk{animation:none;opacity:1}}
+.chf{position:fixed;z-index:40;inset-inline-start:12px;bottom:calc(76px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:2px solid var(--gold);background:linear-gradient(135deg,#2f7bff,#8b3dff);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 24px #0009,0 0 18px #8b3dff88;animation:chin .25s ease both}
+.chf .ms{font-size:26px}
+.chf b{position:absolute;top:-6px;inset-inline-end:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:99px;background:var(--bad);color:#fff;font:800 12px Changa;display:grid;place-items:center;border:2px solid var(--bg)}
+.chp{position:fixed;z-index:41;inset-inline:10px;bottom:calc(76px + env(safe-area-inset-bottom));height:min(58vh,440px);display:flex;flex-direction:column;border-radius:20px;border:1px solid var(--line);background:#0a0f2afa;backdrop-filter:blur(14px);box-shadow:0 14px 40px #000a;overflow:hidden;animation:chin .2s ease both}
+.chh{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--line);font:800 15px Changa}
+.chh button{background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer;padding:4px 8px}
+.chl{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.cm{display:flex;gap:8px;align-items:flex-end;max-width:86%;align-self:flex-start}
+.cm.me{align-self:flex-end}
+.cav{font-size:22px;line-height:1;flex:none}.cav .aimg{width:30px;height:30px;vertical-align:top}
+.cb{padding:7px 11px;border-radius:14px;background:#1a2260;font-size:14px;line-height:1.6;word-break:break-word;white-space:pre-wrap}
+.cm.me .cb{background:linear-gradient(135deg,#2f7bff,#6a3dff)}
+.cn{font:700 11px Cairo;color:var(--gold);margin:0 4px 2px}
+.ct{font-size:10px;color:var(--mut);margin:2px 4px 0}
+.chi{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}
+.chi input{flex:1;margin:0;font-size:16px}
+@keyframes chin{from{opacity:0;transform:translateY(10px)}}
+@media(min-width:760px){.chf{bottom:20px;inset-inline-start:20px}.chp{inset-inline:auto;inset-inline-start:20px;bottom:20px;width:340px;height:450px}}
+@media(prefers-reduced-motion:reduce){.chf,.chp{animation:none}}
+.modal .am{width:min(420px,100%);max-height:88vh;overflow:auto;position:relative;text-align:start}
+.am h3{margin:0 0 6px}
+.am .avt{margin:14px 0 6px}
 </style>
 </head>
 <body>
-<div id="app"><div class="load">⏳ جاري التحميل…</div></div>
+<div id="app"><div class="boot"><div class="boot-logo"><img src="Logo.png" alt=""></div><div class="boot-t">GZ ARENA</div>
+<div class="boot-more"><div class="boot-bar"><i></i></div><div class="boot-tip" id="bootTip"></div>
+<div class="boot-slow" id="bootSlow"><p>الاتصال بطيء شوية…</p><button class="btn ghost sm" onclick="location.reload()">إعادة المحاولة</button></div></div></div></div>
 <div id="toast"></div><div id="modal"></div>
+<script>
+(function(){var T=['💡 كل ما تلعب أكتر، مستواك بيعلى وألقابك بتتفتح','🏆 اكسب 15 مباراة وخد لقب Arena Champion','🧠 في جيمر كويز: الإجابات الصح ورا بعض بتضاعف نقاطك','🕵️ في «برا السالفة» ركّز في الكلام… الجاسوس بيتلخبط','⚡ جرّب تكسر رقمك في رد الفعل وسرعة الكتابة','📤 شارك Player Card بتاعك مع صحابك','🎮 ادعي صحابك بكود الغرفة وابدأوا مع بعض'];
+var i=Math.floor(Math.random()*T.length),el=document.getElementById('bootTip');if(!el)return;el.textContent=T[i];
+var iv=setInterval(function(){var e=document.getElementById('bootTip');if(!e){clearInterval(iv);return}e.style.opacity=0;setTimeout(function(){i=(i+1)%T.length;e.textContent=T[i];e.style.opacity=1},300)},3200);
+setTimeout(function(){var b=document.getElementById('bootSlow');if(b)b.style.display='block'},10000)})();
+</script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,updateDoc,addDoc,deleteDoc,collection,query,where,orderBy,limit,onSnapshot,getDocs,increment,arrayUnion,arrayRemove,deleteField} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,updateDoc,addDoc,deleteDoc,collection,query,where,orderBy,limit,onSnapshot,getDocs,increment,arrayUnion,arrayRemove,deleteField,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ========= الإعدادات: عدّل القيم دي بس ========= */
 const firebaseConfig={apiKey:"AIzaSyAOYX7jwtYps5H8hHf22CmF0FaSyw9o8BM",authDomain:"g-z-arena.firebaseapp.com",projectId:"g-z-arena",storageBucket:"g-z-arena.firebasestorage.app",messagingSenderId:"223114732611",appId:"1:223114732611:web:b58d6e2d0b1717609460f6",measurementId:"G-5K8668S1YS"};
@@ -271,13 +324,16 @@ const lvl=xp=>Math.floor(Math.sqrt((xp||0)/60))+1;
 const lvlBase=l=>(l-1)*(l-1)*60;
 const AVIMG=[['Goku-avatar.png','جوكو'],['Gamer-avatar.png','اللاعب المقنّع'],['Haker-avatar.png','الهاكر'],['Blue-cute-boy.png','الولد الأزرق'],['Alien-avatar.png','الفضائي الملكي'],['Fighter.png','البطريق المحارب'],['Mouse-avatar.png','الجنرال الفأر'],['file_000000002b2882468a9633c52b51678f.png','الثعلب'],['file_00000000aa7c8246b808d70c5fda267f.png','النينجا'],['file_00000000bdec824683d41296bfce6804.png','التنين'],['file_00000000c6508246b40eb6ca3ce2474a.png','الذئب']];
 const AVDIR='assets/avatars/';
-const avFile=a=>{const m=/^img:([\w.-]+)$/.exec(String(a||''));return m&&AVIMG.some(x=>x[0]===m[1])?m[1]:null};
+const avFile=a=>{const t=String(a||'');let m=/^img:ex\/([\w.-]+\.(?:png|webp|jpe?g|gif|svg))$/i.exec(t);if(m)return 'exclusive/'+m[1];m=/^img:([\w.-]+)$/.exec(t);return m&&AVIMG.some(x=>x[0]===m[1])?m[1]:null};
 const AVH=a=>{const f=avFile(a);return f?`<img class="aimg" src="${AVDIR}${f}" alt="" loading="lazy" decoding="async">`:esc(a)};
 const AV=['😎','🦊','🐯','🦁','🐼','🐸','🤖','👾','🦄','🐲','🥷','🧙','👽','🦅','🐺','🐻'];
 let tt;function toast(m,c=''){const t=$('#toast');t.className='show '+c;t.textContent=m;clearTimeout(tt);tt=setTimeout(()=>t.className='',2300)}
 let unsubs=[];const listen=f=>unsubs.push(f);const cleanup=()=>{unsubs.forEach(f=>{try{f()}catch{}});unsubs=[]};
 const locks={};const lock=(k,f)=>{if(locks[k])return;locks[k]=1;Promise.resolve().then(f).catch(()=>{delete locks[k]})};
 const view=()=>$('#view');
+/* تحميل لطيف: بيظهر بس لو التحميل اتأخر أكتر من ثُلث ثانية (مفيش وميض) */
+const LD=m=>`<div class="ld"><div class="ld-ring"></div>${m?`<span>${m}</span>`:''}</div>`;
+const SK=(n=4,c='')=>`<div class="sk">${Array.from({length:n},()=>`<i class="${c}"></i>`).join('')}</div>`;
 const ACT={};
 const S={user:null,profile:null,admin:false};
 const fmtD=t=>new Date(t).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'});
@@ -339,6 +395,8 @@ const BUILTIN_PUZZLES=[
 const QG={hollow:{name:'Hollow Knight',icon:'🪲'},bomb:{name:'Bomb Squad',icon:'💣'},pubg:{name:'PUBG',icon:'🔫'},roblox:{name:'Roblox',icon:'🧱'}};
 /* شعارات ألعاب الكويز: بتتخزن في Firestore (collection: quizGames) وبتتدار من لوحة الأدمن */
 const QG0=JSON.parse(JSON.stringify(QG));
+let QGW=null,QGT=0;
+const warmGames=()=>{if(QGW&&Date.now()-QGT>300000)QGW=null;return QGW||(QGW=loadGames().then(()=>{QGT=Date.now()}))};
 async function loadGames(){try{const sn=await getDocs(collection(db,'quizGames'));
   Object.keys(QG).forEach(k=>{if(QG0[k])QG[k]={...QG0[k]};else delete QG[k]});
   sn.docs.forEach(d=>{const x=d.data();QG[d.id]={...(QG0[d.id]||{icon:'🎮'}),name:x.name||QG0[d.id]?.name||d.id,logo:String(x.logo||'').startsWith('data:image/')?x.logo:''}})}catch(e){console.error(e)}}
@@ -399,8 +457,18 @@ onAuthStateChanged(auth,async u=>{
   try{const sn=await getDoc(ref);if(!sn.exists())await setDoc(ref,newProfile(S.reg?.name||u.displayName||u.email.split('@')[0]))}
   catch(e){toast('تأكد من قواعد Firestore: '+(e.code||''),'bad')}
   let first=true;
-  S.pu=onSnapshot(ref,s=>{if(!s.exists())return;S.profile=s.data();badgeCheck();if(first){first=false;buildShell();route()}else updateHeader()});
+  S.pu=onSnapshot(ref,s=>{if(!s.exists())return;S.profile=s.data();
+    const bn=banInfo(S.profile);if(bn){S.banned=true;showBan(bn);return}
+    if(S.banned){S.banned=false;first=true}
+    badgeCheck();if(first){first=false;buildShell();route()}else updateHeader()});
 });
+/* ---------- الحظر والطرد المؤقت ---------- */
+function banInfo(p){if(!p)return null;if(p.banned===true)return{perm:true,reason:p.banReason||''};const u=+p.banUntil||0;return u>Date.now()?{perm:false,until:u,reason:p.banReason||''}:null}
+function fmtLeft(ms){const m=Math.max(1,Math.ceil(ms/60000));if(m<60)return m+' دقيقة';const h=Math.floor(m/60);if(h<24)return h+' ساعة'+(m%60?' و'+(m%60)+' دقيقة':'');return Math.ceil(h/24)+' يوم'}
+let BANT=null;
+function showBan(b){cleanup();clearTimeout(BANT);$('#modal').innerHTML='';const c=document.getElementById('chat');if(c)c.remove();
+  $('#app').innerHTML=`<div class="boot"><div style="font-size:64px">${b.perm?'🚫':'⏳'}</div><h2>${b.perm?'حسابك محظور':'اتطردت مؤقتًا من الموقع'}</h2>${b.perm?'<p class="muted">الأدمن حظر الحساب ده.</p>':`<p class="muted">تقدر ترجع بعد <b style="color:var(--gold)">${fmtLeft(b.until-Date.now())}</b></p>`}${b.reason?`<div class="card" style="max-width:320px">السبب: ${esc(b.reason)}</div>`:''}<button class="btn ghost" data-a="logout">تسجيل خروج</button></div>`;
+  if(!b.perm)BANT=setTimeout(()=>location.reload(),Math.max(1000,b.until-Date.now()+800))}
 function showAuth(mode='login'){
   const reg=mode==='reg';
   $('#modal').innerHTML=`<div class="modal" data-a="closeauth"><div class="card center"><button class="x" data-a="closeauth">✕</button><img src="${LOGO}" style="width:90px;border-radius:20px;box-shadow:0 0 30px #8b3dff88">
@@ -459,7 +527,7 @@ async function finalize(key,{xp,win,extra={},g,sc}){if(fin[key])return;fin[key]=
     const rec=Array.isArray(S.profile?.recent)?S.profile.recent:[];
     o.recent=[{g,r:win?'w':(WING.has(g)?'l':'s'),xp,sc:String(sc||'').slice(0,30),t:Date.now()},...rec].slice(0,10);
   }
-  await updateDoc(doc(db,'users',S.user.uid),o);toast('+'+xp+' XP ⭐','ok')}
+  await updateDoc(doc(db,'users',S.user.uid),o);LBC={};toast('+'+xp+' XP ⭐','ok')}
 async function best(key,val,higher=true){const cur=(S.profile.scores||{})[key];if(cur==null||(higher?val>cur:val<cur))await updateDoc(doc(db,'users',S.user.uid),{['scores.'+key]:val})}
 let bcBusy=false;
 function badgeCheck(){const p=S.profile;if(!p||bcBusy)return;const have=new Set(p.badges||[]);const add=BADGES.filter(b=>!have.has(b.id)&&b.ok(p));if(!add.length)return;bcBusy=true;
@@ -515,7 +583,7 @@ const newPl=()=>({name:S.profile.name,avatar:S.profile.avatar,score:0});
 ACT.mk=async el=>{const k=el.dataset.v,u=S.user.uid;const r=await addDoc(collection(db,'rooms'),{game:k,code:String(1000+Math.random()*9000|0),host:u,hostName:S.profile.name,status:'lobby',players:{[u]:newPl()},playerIds:[u],state:{},createdAt:Date.now()});location.hash='#/room/'+r.id};
 ACT.join=el=>{location.hash='#/room/'+el.dataset.v};
 ACT.joinCode=async()=>{const c=$('#jc').value.trim();if(!c)return;const s=await getDocs(query(collection(db,'rooms'),where('code','==',c),limit(5)));const d=s.docs.find(x=>x.data().status==='lobby'||x.data().playerIds.includes(S.user.uid));if(!d)return toast('الكود ده مش صح أو الغرفة بدأت','bad');location.hash='#/room/'+d.id};
-function viewGames(){
+function viewGames(){warmGames();
   view().innerHTML=`<div class="sec"><h2>🌐 ألعاب جماعية مباشرة</h2></div><div class="gg">${gameCards(false,'mp')}</div>
   <div class="card" style="margin-top:18px"><b>ادخل بكود غرفة</b><div class="row"><input id="jc" inputmode="numeric" placeholder="كود من 4 أرقام" data-enter="joinCode"><button class="btn" data-a="joinCode">دخول</button></div></div>
   <div class="sec"><h2>🔴 الغرف المفتوحة</h2></div><div id="rooms" class="list"></div>
@@ -551,27 +619,75 @@ ACT.copylink=()=>{const u=location.href.split('#')[0]+'#/room/'+CR.id;(navigator
 const optRow=(r,key,label,arr)=>{const host=r.host===me(),cur=String(opt(r,key,arr[0][0]));return `<div class="opts"><span class="muted">${label}</span>${arr.map(([v,t])=>`<button class="btn sm ${cur===String(v)?'':'ghost'}" data-a="setopt" data-k="${key}" data-v="${v}" ${host?'':'disabled'}>${t}</button>`).join('')}</div>`};
 ACT.setopt=el=>upd({[`opts.${el.dataset.k}`]:el.dataset.v});
 
+/* ---------- شات الغرفة ---------- */
+const CHAT={rid:null,on:null,unsub:null,msgs:[],open:false,unread:0,ready:false,last:0};
+const chatOn=r=>opt(r,'chat','on')!=='off';
+function chatStop(){if(CHAT.unsub){CHAT.unsub();CHAT.unsub=null}Object.assign(CHAT,{rid:null,on:null,msgs:[],unread:0,ready:false});const e=document.getElementById('chat');if(e)e.remove()}
+function chatSync(r){
+  if(CHAT.rid!==r.id){chatStop();CHAT.rid=r.id;try{CHAT.open=localStorage.getItem('gz_chat_open')==='1'}catch{CHAT.open=false}}
+  const want=chatOn(r);
+  if(CHAT.on!==null&&CHAT.on!==want)toast(want?'💬 الهوست فتح الشات':'🔇 الهوست قفل الشات');
+  CHAT.on=want;
+  if(!want){if(CHAT.unsub){CHAT.unsub();CHAT.unsub=null}CHAT.msgs=[];CHAT.unread=0;CHAT.ready=false;const e=document.getElementById('chat');if(e)e.remove();return}
+  if(!CHAT.unsub){
+    CHAT.unsub=onSnapshot(query(collection(db,'rooms',r.id,'messages'),orderBy('t','desc'),limit(60)),sn=>{
+      const arr=sn.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})})).reverse();
+      const fresh=CHAT.ready?arr.filter(m=>m.u!==me()&&!CHAT.msgs.some(o=>o.id===m.id)):[];
+      CHAT.msgs=arr;CHAT.ready=true;
+      if(fresh.length&&!CHAT.open){CHAT.unread+=fresh.length;if(SFX_ON)sfx('pop')}
+      chatDraw();
+    },e=>console.error('chat',e));
+  }
+  if(!document.getElementById('chat')||(CHAT.open?!document.querySelector('#chat .chp'):!document.querySelector('#chat .chf')))chatShell();
+}
+function chatShell(){
+  let c=document.getElementById('chat');if(!c){c=document.createElement('div');c.id='chat';document.body.append(c)}
+  if(!CHAT.open){c.innerHTML=`<button class="chf" data-a="chtoggle" aria-label="فتح الشات"><span class="ms">chat</span>${CHAT.unread?`<b>${CHAT.unread>9?'9+':CHAT.unread}</b>`:''}</button>`;return}
+  if(!c.querySelector('.chp'))c.innerHTML=`<div class="chp"><div class="chh"><span>💬 شات الغرفة</span><button data-a="chtoggle" aria-label="قفل الشات">✕</button></div><div class="chl" id="chl"></div><div class="chi"><input id="chm" placeholder="اكتب رسالة…" maxlength="200" autocomplete="off" data-enter="chsend"><button class="btn sm" data-a="chsend" aria-label="إرسال"><span class="ms">send</span></button></div></div>`;
+  chatDraw();
+}
+function chatDraw(){
+  const l=document.getElementById('chl');
+  if(!CHAT.open||!l){if(document.getElementById('chat'))chatShell();return}
+  const near=l.scrollHeight-l.scrollTop-l.clientHeight<90,first=!l.dataset.n,lastMine=CHAT.msgs.length&&CHAT.msgs[CHAT.msgs.length-1].u===me();
+  l.innerHTML=CHAT.msgs.length?CHAT.msgs.map(m=>{const mine=m.u===me(),d=m.t&&m.t.toDate?m.t.toDate():null,tm=d?d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
+    return `<div class="cm ${mine?'me':''}">${mine?'':`<span class="cav">${AVH(m.a)}</span>`}<div>${mine?'':`<div class="cn">${esc(m.n)}</div>`}<div class="cb">${esc(m.x)}</div><div class="ct">${tm}</div></div></div>`}).join(''):'<p class="muted center" style="margin:auto">ابدأ الكلام مع الفريق 👋</p>';
+  l.dataset.n=1;if(near||first||lastMine)l.scrollTop=l.scrollHeight;
+}
+ACT.chtoggle=()=>{CHAT.open=!CHAT.open;try{localStorage.setItem('gz_chat_open',CHAT.open?'1':'0')}catch{}
+  if(CHAT.open)CHAT.unread=0;const c=document.getElementById('chat');if(c)c.innerHTML='';chatShell();
+  if(CHAT.open&&matchMedia('(min-width:760px)').matches)document.getElementById('chm')?.focus()};
+ACT.chsend=async()=>{
+  const i=document.getElementById('chm');if(!i||!CR||!chatOn(CR))return;
+  const x=i.value.replace(/\s+/g,' ').trim().slice(0,200),me_=CR.players[me()];if(!x||!me_)return;
+  const now=Date.now();if(now-CHAT.last<1200)return toast('براحة شوية 😅');CHAT.last=now;i.value='';
+  try{await addDoc(collection(db,'rooms',CR.id,'messages'),{u:me(),n:me_.name,a:me_.avatar,x,t:serverTimestamp()})}
+  catch(e){console.error(e);i.value=x;toast('مقدرتش أبعت الرسالة','bad')}
+};
+async function chatPurge(id){try{const sn=await getDocs(query(collection(db,'rooms',id,'messages'),limit(300)));await Promise.all(sn.docs.map(d=>deleteDoc(d.ref)))}catch(e){console.error(e)}}
+
 function viewRoom(id){
-  const el=view();el.innerHTML='<div class="load">⏳ جاري الدخول للغرفة…</div>';CR=null;LASTFX=null;SIG='';
+  const el=view();el.innerHTML=LD('داخل الغرفة…');CR=null;LASTFX=null;SIG='';
   listen(onSnapshot(doc(db,'rooms',id),async s=>{
     if(!s.exists()){toast('الغرفة اتقفلت');location.hash='#/games';return}
     const r={id:s.id,...s.data()};
     if(!G[r.game]){location.hash='#/games';return}
     if(!r.players[me()]){
+      if((r.kicked&&r.kicked[me()]||0)>Date.now()){toast('⛔ اتطردت من الغرفة دي مؤقتًا','bad');location.hash='#/games';return}
       if(r.status==='lobby'&&r.playerIds.length<G[r.game].max){CR=r;await updateDoc(doc(db,'rooms',id),{[`players.${me()}`]:newPl(),playerIds:arrayUnion(me())});return}
       toast('الغرفة دي شغالة أو كاملة','bad');location.hash='#/games';return}
-    CR=r;
+    CR=r;chatSync(r);
     if(LASTFX===null)LASTFX=r.fx?.t||0;else if(r.fx&&r.fx.t>LASTFX){LASTFX=r.fx.t;spawnFx(r.fx)}
     paint(el);
   }));
   const iv=setInterval(()=>{if(CR&&CR.status==='playing'){try{G[CR.game].tick?.(CR)}catch(e){console.error(e)}}},400);
-  listen(()=>clearInterval(iv));
+  listen(()=>clearInterval(iv));listen(chatStop);
 }
 function lobbyHTML(r){
   const g=G[r.game],host=r.host===me(),n=r.playerIds.length;
   return `<div class="card center"><div class="lobi">${g.icon}</div><h2 class="ch">${g.name}</h2><p class="muted">${g.desc}</p><div class="code">كود الغرفة <b>${r.code}</b></div>
   <div class="plg">${r.playerIds.filter(u=>r.players[u]).map(u=>`<div class="pcard"><span class="pav">${AVH(r.players[u].avatar)}</span><b>${esc(r.players[u].name)}</b>${u===r.host?'<span class="chip gold">الهوست</span>':''}</div>`).join('')}</div>
-  <p class="muted">${n}/${g.max} لاعبين • لازم ${g.min} على الأقل</p>${g.lobby?g.lobby(r):''}
+  <p class="muted">${n}/${g.max} لاعبين • لازم ${g.min} على الأقل</p>${g.lobby?g.lobby(r):''}${optRow(r,'chat','💬 شات الغرفة',[['on','مفعّل'],['off','مقفول']])}
   ${host?`<button class="btn gold lg" data-a="start" ${n<g.min?'disabled':''}>▶ ابدأ اللعب</button>`:'<p>⏳ مستني الهوست يبدأ…</p>'}</div>`;
 }
 function paint(el){
@@ -589,9 +705,9 @@ function paint(el){
 }
 ACT.start=async()=>{const g=G[CR.game];if(CR.playerIds.length<g.min)return toast(`محتاجين ${g.min} لاعبين على الأقل`,'bad');const st=await g.start(CR);const o={status:'playing',state:st};CR.playerIds.forEach(u=>o[`players.${u}.score`]=0);await upd(o)};
 ACT.tolobby=()=>{const o={status:'lobby',state:{}};CR.playerIds.forEach(u=>o[`players.${u}.score`]=0);return upd(o)};
-ACT.delroom=async()=>{const id=CR.id;await deleteDoc(doc(db,'rooms',id));location.hash='#/games'};
+ACT.delroom=async()=>{const id=CR.id;await chatPurge(id);await deleteDoc(doc(db,'rooms',id));location.hash='#/games'};
 ACT.leave=async()=>{const r=CR,others=r.playerIds.filter(u=>u!==me());location.hash='#/games';
-  if(!others.length){await deleteDoc(doc(db,'rooms',r.id));return}
+  if(!others.length){await chatPurge(r.id);await deleteDoc(doc(db,'rooms',r.id));return}
   const o={[`players.${me()}`]:deleteField(),playerIds:arrayRemove(me())};if(r.host===me()){o.host=others[0];o.hostName=r.players[others[0]].name}
   await updateDoc(doc(db,'rooms',r.id),o)};
 const hostBtns=r=>r.host===me()?`<div class="row" style="margin-top:12px"><button class="btn" data-a="tolobby">↩ رجوع للوبي</button></div>`:'<p class="muted">مستني الهوست…</p>';
@@ -782,7 +898,7 @@ ACT.wnew=()=>{const st=CR.state,ids=CR.playerIds,n=ids[(ids.indexOf(st.thinker)+
 const QGP=['linear-gradient(135deg,#8b3dff,#2f7bff)','linear-gradient(135deg,#0a9a9a,#2f7bff)','linear-gradient(135deg,#ff7a00,#c0267a)','linear-gradient(135deg,#16a36b,#6fb800)','linear-gradient(135deg,#c0267a,#7a2cff)'];
 const QGR={hollow:'linear-gradient(135deg,#3a4a8a,#0f1b4d)',bomb:'linear-gradient(135deg,#ff4d6d,#ff7a00)',pubg:'linear-gradient(135deg,#ffb400,#b85c00)',roblox:'linear-gradient(135deg,#2f7bff,#00b2ff)'};
 async function viewQuiz(){
-  view().innerHTML='<div class="load">⏳ جاري التحميل…</div>';await loadGames();if(!view()||!location.hash.startsWith('#/quiz'))return;
+  view().innerHTML=QGW?'':LD('بنجهّز الألعاب…');await warmGames();if(!view()||!location.hash.startsWith('#/quiz'))return;
   const qg=k=>QGR[k]||QGP[[...k].reduce((a,c)=>a+c.charCodeAt(0),0)%QGP.length];
   view().innerHTML=`<div class="sec"><h2>🧠 جيمر كويز</h2></div><p class="muted">اختار لعبتك — 10 أسئلة، 20 ثانية للسؤال. معاك 3 مساعدات: 50/50 وتخطي و+10 ثواني. كل ما تجاوب صح ورا بعض نقاطك بتتضاعف!</p>
   <div class="gg" style="margin-top:12px">${Object.entries(QG).map(([k,g])=>`<button class="gc ql" style="--g:${qg(k)}" data-a="qstart" data-v="${k}">${g.logo?`<span class="ic gl"><img src="${esc(g.logo)}" alt="${esc(g.name)}"></span>`:`<span class="ic">${g.icon}</span>`}<b>${esc(g.name)}</b><span>أفضل نتيجة: ${S.profile.scores?.['quiz_'+k]||0}</span><em class="go">ابدأ التحدي ←</em></button>`).join('')}</div>`;
@@ -923,11 +1039,14 @@ function playTyping(el){
 ACT.again=()=>viewPlay('typing');
 
 /* ---------- المتصدرين ---------- */
+let LBC={};
 const LBT={xp:{n:'⭐ النقاط',f:'xp',d:'desc',u:' XP'},wins:{n:'🏆 انتصارات',f:'wins',d:'desc',u:' فوز'},quiz:{n:'🧠 كويز',f:'scores.quiz',d:'desc',u:' نقطة'},snake:{n:'🐍 ثعبان',f:'scores.snake',d:'desc',u:' نقطة'},reaction:{n:'⚡ رد الفعل',f:'scores.reaction',d:'asc',u:'ms'},typing:{n:'⌨️ كتابة',f:'scores.typing',d:'desc',u:' ك/د'}};
 function viewLB(){view().innerHTML=`<div class="sec"><h2>🏅 المتصدرين</h2></div><div class="tabs">${Object.entries(LBT).map(([k,v])=>`<button class="btn ghost sm" data-a="lbtab" data-v="${k}">${v.n}</button>`).join('')}</div><div id="lb" class="card"></div>`;ACT.lbtab({dataset:{v:'xp'}})}
-ACT.lbtab=async el=>{const k=el.dataset.v,t=LBT[k];document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===k));const box=$('#lb');if(!box)return;box.innerHTML='<div class="load">⏳</div>';
-  const s=await getDocs(query(collection(db,'users'),orderBy(t.f,t.d),limit(20)));
-  box.innerHTML=s.docs.map((d,i)=>{const u=d.data();return `<div class="rk ${d.id===S.user.uid?'me':''}"><span>${['🥇','🥈','🥉'][i]||i+1}</span><span><a href="#/profile/${d.id}" style="text-decoration:none;color:inherit">${AVH(u.avatar)} ${esc(u.name)}</a> <span class="chip">Lv ${lvl(u.xp)}</span></span><b class="gold">${getp(u,t.f)}${t.u}</b></div>`}).join('')||'<p class="muted center">لسه مفيش نتائج هنا — كن الأول!</p>'};
+ACT.lbtab=async el=>{const k=el.dataset.v,t=LBT[k];document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===k));const box=$('#lb');if(!box)return;
+  const draw=h=>{const b=$('#lb'),on=document.querySelector('.tabs button.on');if(b&&on&&on.dataset.v===k)b.innerHTML=h};
+  const c=LBC[k];box.innerHTML=c?c.h:SK(6);if(c&&Date.now()-c.t<30000)return;
+  let s;try{s=await getDocs(query(collection(db,'users'),orderBy(t.f,t.d),limit(20)))}catch(e){console.error(e);if(!c)draw('<p class="muted center">مش قادر أحمّل المتصدرين دلوقتي… جرّب تاني</p>');return}
+  const h=s.docs.map((d,i)=>{const u=d.data();return `<div class="rk ${d.id===S.user.uid?'me':''}"><span>${['🥇','🥈','🥉'][i]||i+1}</span><span><a href="#/profile/${d.id}" style="text-decoration:none;color:inherit">${AVH(u.avatar)} ${esc(u.name)}</a> <span class="chip">Lv ${lvl(u.xp)}</span></span><b class="gold">${getp(u,t.f)}${t.u}</b></div>`}).join('')||'<p class="muted center">لسه مفيش نتائج هنا — كن الأول!</p>';LBC[k]={h,t:Date.now()};draw(h)};
 
 /* ---------- الفعاليات ---------- */
 const EVI={tournament:'🏆',challenge:'⚡',event:'🎉'},EVN={tournament:'بطولة',challenge:'تحدي',event:'فعالية'};
@@ -968,7 +1087,7 @@ let pickedAv=null,CARD={};
 async function viewProfile(uid){
   const mine=!uid||uid===me(),id=mine?me():uid;let p;
   if(mine)p=S.profile;
-  else{view().innerHTML='<div class="load">⏳</div>';
+  else{view().innerHTML=SK(1,'h')+SK(3);
     try{const sn=await getDoc(doc(db,'users',uid));if(!location.hash.startsWith('#/profile'))return;
       if(!sn.exists()){view().innerHTML='<div class="card center">اللاعب مش موجود</div>';return}p=sn.data()}
     catch{view().innerHTML='<div class="card center">مش قادر أحمّل البروفايل دلوقتي</div>';return}}
@@ -994,7 +1113,7 @@ async function viewProfile(uid){
     ${mo.length?`<div class="mo">${mo.map(([k,v])=>`<div class="${k===MK()?'cur':''}"><i style="height:${Math.max(4,Math.round((+v.xp||0)/mx*80))}px"></i>${new Date(+k.slice(1,5),+k.slice(5)-1,1).toLocaleDateString('ar-EG',{month:'short'})}</div>`).join('')}</div>`:''}</div>
   <div class="card"><b>🎖️ الإنجازات</b><div>${BADGES.map(b=>`<span class="badge ${have.has(b.id)?'':'lock'}" title="${b.d}">${b.n}${have.has(b.id)?'':' — '+b.d}</span>`).join('')}</div></div>
   ${mine?`<div class="card"><b>✏️ تعديل البروفايل</b><div class="av">${AV.map(a=>`<button data-a="pickav" data-v="${a}" class="${a===p.avatar?'on':''}">${a}</button>`).join('')}</div>
-  <div class="avt">🖼️ أفاتارات أساسية</div><div class="avi">${AVIMG.map(([f,n])=>`<button data-a="pickav" data-v="img:${f}" class="${'img:'+f===p.avatar?'on':''}" title="${n}"><img src="${AVDIR}${f}" alt="${n}" loading="lazy" decoding="async"><span>${n}</span></button>`).join('')}</div><input id="pn" value="${esc(p.name)}" maxlength="16"><button class="btn" style="margin-top:6px" data-a="saveprof">حفظ</button></div>
+  <div class="avt">🖼️ أفاتارات أساسية</div><div class="avi">${AVIMG.map(([f,n])=>`<button data-a="pickav" data-v="img:${f}" class="${'img:'+f===p.avatar?'on':''}" title="${n}"><img src="${AVDIR}${f}" alt="${n}" loading="lazy" decoding="async"><span>${n}</span></button>`).join('')}</div>${(p.exAv||[]).filter(v=>avFile(v)&&String(v).startsWith('img:ex/')).length?`<div class="avt">⭐ أفاتارات حصرية ليك</div><div class="avi">${p.exAv.filter(v=>avFile(v)&&String(v).startsWith('img:ex/')).map(v=>`<button data-a="pickav" data-v="${esc(v)}" class="${v===p.avatar?'on':''}"><img src="${AVDIR}${avFile(v)}" alt="" loading="lazy" decoding="async"><span>حصري</span></button>`).join('')}</div>`:''}<input id="pn" value="${esc(p.name)}" maxlength="16"><button class="btn" style="margin-top:6px" data-a="saveprof">حفظ</button></div>
   <button class="btn ghost" data-a="logout" style="width:100%">تسجيل خروج</button>`:`<a class="btn ghost" href="#/leaderboard" style="width:100%;text-align:center">← رجوع للمتصدرين</a>`}`;
   drawCard(p).then(b=>{if(CARD.id===id)CARD.blob=b}).catch(()=>{});
 }
@@ -1042,12 +1161,12 @@ ACT.sharecard=async()=>{
 ACT.copylink=async()=>{const u=profLink(CARD.id);try{await navigator.clipboard.writeText(u);toast('اتنسخ الرابط ✅','ok')}catch{prompt('انسخ الرابط:',u)}};
 
 /* ---------- لوحة الأدمن ---------- */
-let AT='q';
+let AT='q',ADR=null,ADU={},ADRM={};
 function viewAdmin(){
   if(!S.admin){view().innerHTML='<div class="card center">🔒 للأدمن بس</div>';return}
-  view().innerHTML=`<h2>⚙️ لوحة الأدمن</h2><div class="tabs">${[['q','🧠 الأسئلة'],['g','🎮 ألعاب الكويز'],['p','🧩 الألغاز'],['e','📅 الفعاليات'],['u','👥 اللاعبين']].map(([k,n])=>`<button class="btn ghost sm" data-a="atab" data-v="${k}">${n}</button>`).join('')}</div><div id="at"></div>`;adminTab(AT)}
+  view().innerHTML=`<h2>⚙️ لوحة الأدمن</h2><div class="tabs">${[['q','🧠 الأسئلة'],['g','🎮 ألعاب الكويز'],['p','🧩 الألغاز'],['e','📅 الفعاليات'],['r','🚪 الغرف'],['u','👥 اللاعبين']].map(([k,n])=>`<button class="btn ghost sm" data-a="atab" data-v="${k}">${n}</button>`).join('')}</div><div id="at"></div>`;adminTab(AT)}
 ACT.atab=el=>adminTab(el.dataset.v);
-async function adminTab(t){AT=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===t));const box=$('#at');if(!box)return;box.innerHTML='<div class="load">⏳</div>';
+async function adminTab(t){if(ADR){ADR();ADR=null}AT=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===t));const box=$('#at');if(!box)return;box.innerHTML=LD();
   if(t==='q'||t==='g')await loadGames();
   if(t==='g'){
     box.innerHTML=`<div class="card"><b>إضافة لعبة جديدة للكويز</b><input id="gn" placeholder="اسم اللعبة" maxlength="30"><label class="muted" style="display:block;margin:6px 0 2px">شعار اللعبة (PNG / JPG / WEBP / SVG — بيتصغّر تلقائيًا)</label><input id="gf" type="file" accept="image/*"><button class="btn" style="margin-top:6px" data-a="addgame">➕ إضافة اللعبة</button></div>
@@ -1061,8 +1180,14 @@ async function adminTab(t){AT=t;document.querySelectorAll('.tabs button').forEac
     box.innerHTML=`<div class="card"><b>إضافة لغز "خمّن اللعبة"</b><input id="pa" placeholder="اسم اللعبة (الإجابة)"><input id="pal" placeholder="أسماء بديلة مفصولة بفاصلة (اختياري)"><input id="pi" dir="ltr" placeholder="رابط صورة مباشر (اختياري)"><input id="pe" placeholder="أو إيموجي بدل الصورة (اختياري)"><select id="pl"><option value="1">مستوى 1 (سهل)</option><option value="2">مستوى 2</option><option value="3">مستوى 3</option><option value="4">مستوى 4</option><option value="5">مستوى 5 (صعب)</option></select><button class="btn" data-a="addp">➕ إضافة</button></div>
     <div class="list">${s.docs.map(d=>{const x=d.data();return `<div class="item"><span style="font-size:24px">${esc(x.emoji||'🖼️')}</span><div class="g">${esc(x.answer)} <span class="tag">Lv ${x.level}</span></div><button class="btn sm ghost" data-a="del" data-c="puzzles" data-v="${d.id}">🗑</button></div>`}).join('')||'<p class="muted">لسه مفيش ألغاز مضافة (فيه 10 افتراضية)</p>'}</div>`}
   if(t==='e'){box.innerHTML=`<div class="card"><b>إضافة بطولة / تحدي / فعالية</b><select id="et"><option value="tournament">بطولة</option><option value="challenge">تحدي</option><option value="event">فعالية</option></select><input id="etl" placeholder="العنوان"><input id="ed" placeholder="الوصف"><input id="eg" placeholder="اللعبة (اختياري)"><input id="ep" placeholder="الجائزة (اختياري)"><input id="edt" type="datetime-local"><button class="btn" data-a="adde">➕ نشر</button></div><p class="muted">الفعاليات الموجودة بتظهر في صفحة "فعاليات" وتقدر تحذفها أو تعلن فائز من هناك.</p>`}
-  if(t==='u'){const s=await getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(100)));
-    box.innerHTML=`<div class="list">${s.docs.map(d=>{const u=d.data();return `<div class="item"><span style="font-size:24px">${AVH(u.avatar)}</span><div class="g">${esc(u.name)}<div class="muted">Lv ${lvl(u.xp)} • ${u.xp} XP • ${u.wins||0} فوز</div></div><button class="btn sm" data-a="gxp" data-v="${d.id}">+50 XP</button></div>`}).join('')}</div>`}}
+  if(t==='u'){const s=await getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(300)));ADU={};
+    box.innerHTML=`<input id="usr" data-in="usrfilter" placeholder="🔎 دوّر باسم لاعب…" style="margin-bottom:8px"><div class="list" id="ul">${s.docs.map(d=>{const u=d.data();ADU[d.id]=u;const bn=banInfo(u);return `<div class="item" data-n="${esc((u.name||'').toLowerCase())}"><span style="font-size:24px">${AVH(u.avatar)}</span><div class="g">${esc(u.name)} ${bn?(bn.perm?'<span class="chip">🚫 محظور</span>':'<span class="chip">⏳ مطرود</span>'):''}${(u.exAv||[]).length?'<span class="chip gold">⭐ حصري</span>':''}<div class="muted">Lv ${lvl(u.xp)} • ${u.xp} XP • ${u.wins||0} فوز</div></div><button class="btn sm ghost" data-a="gxp" data-v="${d.id}">+50 XP</button><button class="btn sm" data-a="uadm" data-v="${d.id}">⚙️ إدارة</button></div>`}).join('')}</div>`}
+  if(t==='r'){box.innerHTML=SK(3);
+    ADR=onSnapshot(collection(db,'rooms'),sn=>{const b=$('#at');if(!b||AT!=='r')return;ADRM={};
+      const rs=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));rs.forEach(r=>ADRM[r.id]=r);
+      b.innerHTML=`<div class="row" style="justify-content:space-between;margin:6px 0"><span class="muted">${rs.length} غرفة مفتوحة دلوقتي</span><button class="btn sm ghost" data-a="admclean">🧹 قفل الغرف الفاضية والقديمة</button></div>`+(rs.map(r=>`<div class="card"><div class="row" style="justify-content:space-between"><b>${G[r.game]?.icon||'🎮'} ${esc(G[r.game]?.name||r.game)} • #${esc(r.code)}</b><span class="chip">${r.status==='lobby'?'لوبي':'شغالة'}</span></div><div class="muted" style="margin:4px 0">الهوست: ${esc(r.hostName||'—')} • ${(r.playerIds||[]).length} لاعب • ${ago(r.createdAt||0)}</div><div>${(r.playerIds||[]).filter(u=>r.players?.[u]).map(u=>`<span class="chip">${AVH(r.players[u].avatar)} ${esc(r.players[u].name)} <button class="btn sm ghost" style="padding:0 6px;margin-inline-start:4px" data-a="admkick" data-r="${r.id}" data-v="${u}" title="طرد من الغرفة">🚪</button></span>`).join(' ')||'<span class="muted">فاضية</span>'}</div><button class="btn sm ghost" style="margin-top:8px" data-a="admclose" data-v="${r.id}">🗑 قفل الغرفة</button></div>`).join('')||'<p class="muted center">مفيش غرف مفتوحة دلوقتي</p>')},e=>{console.error(e);const b=$('#at');if(b)b.innerHTML='<p class="muted center">مش قادر أحمّل الغرف</p>'});
+    listen(()=>{if(ADR){ADR();ADR=null}})}
+}
 ACT.addq=async()=>{const o=[1,2,3,4].map(i=>$('#qo'+i).value.trim()),q=$('#qq').value.trim();if(!q||o.some(x=>!x))return toast('كمّل كل الخانات','bad');await addDoc(collection(db,'quizQuestions'),{game:$('#qg').value,q,o,c:+$('#qc').value});toast('اتضاف ✅','ok');adminTab('q')};
 ACT.addp=async()=>{const a=$('#pa').value.trim(),i=$('#pi').value.trim(),e=$('#pe').value.trim();if(!a||(!i&&!e))return toast('اكتب الإجابة وصورة أو إيموجي','bad');await addDoc(collection(db,'puzzles'),{answer:a,aliases:$('#pal').value.split(/[,،]/).map(x=>x.trim()).filter(Boolean),img:i,emoji:e,level:+$('#pl').value});toast('اتضاف ✅','ok');adminTab('p')};
 ACT.adde=async()=>{const t=$('#etl').value.trim(),d=$('#edt').value;if(!t||!d)return toast('العنوان والموعد مطلوبين','bad');await addDoc(collection(db,'events'),{type:$('#et').value,title:t,desc:$('#ed').value.trim(),game:$('#eg').value.trim(),prize:$('#ep').value.trim(),date:new Date(d).getTime(),p:{},winner:''});toast('اتنشر ✅','ok');$('#etl').value=''};
@@ -1073,6 +1198,59 @@ ACT.setlogo=async el=>{const k=el.dataset.v,f=el.files[0];if(!f)return;const log
 ACT.rmlogo=async el=>{await deleteDoc(doc(db,'quizGames',el.dataset.v));toast('اتشال الشعار','ok');adminTab('g')};
 ACT.delgame=async el=>{const k=el.dataset.v;if(!confirm('حذف اللعبة وكل أسئلتها؟'))return;const qs=await getDocs(query(collection(db,'quizQuestions'),where('game','==',k)));await Promise.all(qs.docs.map(d=>deleteDoc(d.ref)));await deleteDoc(doc(db,'quizGames',k));toast('اتحذفت','ok');adminTab('g')};
 ACT.gxp=async el=>{await updateDoc(doc(db,'users',el.dataset.v),{xp:increment(50)});toast('+50 XP','ok');adminTab('u')};
+
+/* ---------- صلاحيات الأدمن: الغرف / الحظر / الطرد / الأفاتار الحصري ---------- */
+const DUR=[['15 دقيقة',9e5],['ساعة',36e5],['6 ساعات',216e5],['يوم',864e5],['أسبوع',6048e5]];
+const durBtns=(act,extra)=>`<div class="opts">${DUR.map(([n,ms])=>`<button class="btn sm" data-a="${act}" data-d="${ms}" ${extra}>${n}</button>`).join('')}</div>`;
+const amodal=h=>{$('#modal').innerHTML=`<div class="modal" data-a="closeauth"><div class="card am"><button class="x" data-a="closeauth">✕</button>${h}</div></div>`};
+async function kickFromRoom(id,r,uid,until){const others=(r.playerIds||[]).filter(x=>x!==uid);
+  if(!others.length){await chatPurge(id);await deleteDoc(doc(db,'rooms',id));return}
+  const o={[`players.${uid}`]:deleteField(),playerIds:arrayRemove(uid)};if(until)o[`kicked.${uid}`]=until;
+  if(r.host===uid){o.host=others[0];o.hostName=r.players?.[others[0]]?.name||''}
+  await updateDoc(doc(db,'rooms',id),o)}
+async function evictFromRooms(uid,until){const sn=await getDocs(query(collection(db,'rooms'),where('playerIds','array-contains',uid)));
+  await Promise.all(sn.docs.map(d=>kickFromRoom(d.id,d.data(),uid,until)))}
+const needAdmin=()=>{if(!S.admin){toast('للأدمن بس','bad');return false}return true};
+
+ACT.admclose=async el=>{if(!needAdmin())return;const r=ADRM[el.dataset.v];if(!confirm('قفل الغرفة '+(r?'#'+r.code:'')+'؟ اللاعبين اللي جواها هيتخرجوا.'))return;
+  await chatPurge(el.dataset.v);await deleteDoc(doc(db,'rooms',el.dataset.v));toast('اتقفلت الغرفة ✅','ok')};
+ACT.admclean=async()=>{if(!needAdmin())return;const old=Date.now()-3*36e5,list=Object.values(ADRM).filter(r=>!(r.playerIds||[]).length||(r.createdAt||0)<old);
+  if(!list.length)return toast('مفيش غرف فاضية أو قديمة');if(!confirm('هتقفل '+list.length+' غرفة (فاضية أو أقدم من 3 ساعات). تكمّل؟'))return;
+  for(const r of list){await chatPurge(r.id);await deleteDoc(doc(db,'rooms',r.id))}toast('اتقفل '+list.length+' غرفة ✅','ok')};
+ACT.admkick=el=>{if(!needAdmin())return;const r=ADRM[el.dataset.r],u=el.dataset.v;if(!r||!r.players?.[u])return;
+  if(u===me())return toast('مينفعش تطرد نفسك','bad');
+  amodal(`<h3>🚪 طرد ${esc(r.players[u].name)} من الغرفة #${esc(r.code)}</h3><p class="muted">مش هيقدر يرجع للغرفة دي طول مدة الطرد، لكن يقدر يلعب في غيرها.</p>${durBtns('admkickgo',`data-r="${el.dataset.r}" data-v="${u}"`)}`)};
+ACT.admkickgo=async el=>{if(!needAdmin())return;const r=ADRM[el.dataset.r];if(!r)return;await kickFromRoom(el.dataset.r,r,el.dataset.v,Date.now()+(+el.dataset.d));$('#modal').innerHTML='';toast('اتطرد من الغرفة ✅','ok')};
+
+ACT.usrfilter=el=>{const q=el.value.trim().toLowerCase();document.querySelectorAll('#ul .item').forEach(i=>{i.style.display=!q||i.dataset.n.includes(q)?'':'none'})};
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.in)ACT[t.dataset.in]?.(t)});
+
+ACT.uadm=el=>{if(!needAdmin())return;const id=el.dataset.v,u=ADU[id];if(!u)return;const bn=banInfo(u),self=id===me();
+  amodal(`<div class="row" style="gap:10px"><span style="font-size:34px">${AVH(u.avatar)}</span><div><b>${esc(u.name)}</b><div class="muted">Lv ${lvl(u.xp)} • ${u.xp} XP</div></div></div>
+  ${bn?`<div class="card" style="margin:10px 0">${bn.perm?'🚫 الحساب محظور':'⏳ مطرود لحد بعد '+fmtLeft(bn.until-Date.now())}${bn.reason?'<br><span class="muted">السبب: '+esc(bn.reason)+'</span>':''}<br><button class="btn sm gold" style="margin-top:6px" data-a="uunban" data-v="${id}">✅ فك الحظر / الطرد</button></div>`:''}
+  ${self?'<p class="muted">ده حسابك — مينفعش تحظر أو تطرد نفسك.</p>':`<div class="avt">⏳ طرد مؤقت من الموقع</div><input id="ubr" placeholder="السبب (اختياري، بيظهر للاعب)" maxlength="80">${durBtns('ukick',`data-v="${id}"`)}<div class="avt">🚫 حظر نهائي للحساب</div><button class="btn sm" style="background:var(--bad);color:#fff" data-a="uban" data-v="${id}">حظر الحساب</button>`}
+  <div class="avt">⭐ أفاتار حصري</div><p class="muted" style="margin:0 0 6px">ارفع الصورة على الريبو في <span dir="ltr">assets/avatars/exclusive/</span> وبعدين اكتب اسم الملف هنا.</p>
+  <div class="row" style="gap:8px"><img id="exp" class="aimg" style="width:56px;height:56px;opacity:.25" alt=""><input id="exn" dir="ltr" placeholder="example.png" data-in="expreview" style="flex:1;margin:0"></div>
+  <label class="muted" style="display:block;margin:6px 0"><input type="checkbox" id="exset" checked style="width:auto;margin-inline-end:6px">خليه أفاتاره الحالي</label><button class="btn sm gold" data-a="exgrant" data-v="${id}">⭐ منح الأفاتار</button>
+  ${(u.exAv||[]).map(v=>`<div class="item" style="margin-top:6px"><span>${AVH(v)}</span><div class="g muted" dir="ltr">${esc(String(v).replace('img:ex/',''))}</div><button class="btn sm ghost" data-a="exrevoke" data-v="${id}" data-n="${esc(v)}">سحب</button></div>`).join('')}`)};
+ACT.expreview=el=>{const i=document.getElementById('exp');if(!i)return;const n=el.value.trim();if(!/^[\w.-]+\.(png|webp|jpe?g|gif|svg)$/i.test(n)){i.style.opacity=.25;i.removeAttribute('src');return}
+  i.onload=()=>i.style.opacity=1;i.onerror=()=>{i.style.opacity=.25};i.src=AVDIR+'exclusive/'+n};
+ACT.ukick=async el=>{if(!needAdmin())return;const id=el.dataset.v;if(id===me())return;const until=Date.now()+(+el.dataset.d),reason=($('#ubr')?.value||'').trim().slice(0,80);
+  await updateDoc(doc(db,'users',id),{banned:false,banUntil:until,banReason:reason});await evictFromRooms(id,until);$('#modal').innerHTML='';toast('اتطرد من الموقع مؤقتًا ✅','ok');adminTab('u')};
+ACT.uban=async el=>{if(!needAdmin())return;const id=el.dataset.v;if(id===me())return;if(!confirm('حظر الحساب نهائيًا؟ تقدر تفكه بعدين.'))return;const reason=($('#ubr')?.value||'').trim().slice(0,80);
+  await updateDoc(doc(db,'users',id),{banned:true,banReason:reason});await evictFromRooms(id,0);$('#modal').innerHTML='';toast('اتحظر الحساب ✅','ok');adminTab('u')};
+ACT.uunban=async el=>{if(!needAdmin())return;await updateDoc(doc(db,'users',el.dataset.v),{banned:false,banUntil:deleteField(),banReason:deleteField()});$('#modal').innerHTML='';toast('اتفك الحظر ✅','ok');adminTab('u')};
+ACT.exgrant=async el=>{if(!needAdmin())return;const id=el.dataset.v,name=($('#exn')?.value||'').trim();
+  if(!/^[\w.-]+\.(png|webp|jpe?g|gif|svg)$/i.test(name))return toast('اسم الملف غلط (حروف إنجليزي وأرقام و - _ . بس)','bad');
+  const ok=await new Promise(r=>{const i=new Image();i.onload=()=>r(true);i.onerror=()=>r(false);i.src=AVDIR+'exclusive/'+name});
+  if(!ok)return toast('الصورة مش موجودة في assets/avatars/exclusive — ارفعها على الريبو الأول','bad');
+  const val='img:ex/'+name;
+  const dup=await getDocs(query(collection(db,'users'),where('exAv','array-contains',val)));
+  if(dup.docs.some(d=>d.id!==id)&&!confirm('الأفاتار ده ممنوح للاعب تاني بالفعل — الأفاتار الحصري المفروض يبقى للاعب واحد. تكمّل؟'))return;
+  const o={exAv:arrayUnion(val)};if($('#exset')?.checked)o.avatar=val;
+  await updateDoc(doc(db,'users',id),o);$('#modal').innerHTML='';toast('اتمنح الأفاتار الحصري ⭐','ok');adminTab('u')};
+ACT.exrevoke=async el=>{if(!needAdmin())return;const id=el.dataset.v,val=el.dataset.n,o={exAv:arrayRemove(val)};if(ADU[id]?.avatar===val)o.avatar='😎';
+  await updateDoc(doc(db,'users',id),o);$('#modal').innerHTML='';toast('اتسحب الأفاتار','ok');adminTab('u')};
 </script>
 </body>
 </html>
