@@ -1,199 +1,170 @@
-<div align="center">
+<div align="center"><img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/Logo.png" alt="GZ Arena Logo" width="160" />GZ ARENA
 
-<img src="Logo.png" alt="GZ Arena logo" width="170" />
+Play • Compete • Level Up
 
-# GZ ARENA
+An Arabic-first gaming hub for mini-games, friendly competition, and community challenges.
 
-### العب. نافس. ارفع مستواك. 🏆
+""Play Now" (https://img.shields.io/badge/PLAY%20NOW-GZ%20ARENA-7C3AED?style=for-the-badge&logo=googlechrome&logoColor=white)" (https://g-z-arena.github.io/)
+""GitHub" (https://img.shields.io/badge/SOURCE-GITHUB-242938?style=for-the-badge&logo=github&logoColor=white)" (https://github.com/g-z-arena/g-z-arena.github.io)
 
-**An Arabic-first gaming hub built for quick challenges, friendly competition, and community play.**
+"Arabic First" (https://img.shields.io/badge/ARABIC-FIRST-06B6D4?style=flat-square)
+"RTL" (https://img.shields.io/badge/LAYOUT-RTL-8B5CF6?style=flat-square)
+"Responsive" (https://img.shields.io/badge/DESIGN-RESPONSIVE-10B981?style=flat-square)
+"Live" (https://img.shields.io/badge/STATUS-LIVE-F59E0B?style=flat-square)
 
-<br />
+</div>---
 
-<a href="https://g-z-arena.github.io/">
-  <img src="https://img.shields.io/badge/PLAY%20NOW-Open%20GZ%20Arena-7C3AED?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Play GZ Arena" />
-</a>
-<a href="https://github.com/g-z-arena/g-z-arena.github.io">
-  <img src="https://img.shields.io/badge/SOURCE-GitHub-111827?style=for-the-badge&logo=github&logoColor=white" alt="GitHub source" />
-</a>
+<div align="center"><img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/Banner1.png" alt="GZ Arena — Main Banner" width="100%" /></div>⚡ Welcome to GZ Arena
 
-<br /><br />
+GZ Arena is a browser-based gaming platform that brings together quick mini-games, skill challenges, party games, and player competition in one place.
 
-<img src="https://img.shields.io/badge/ARABIC-FIRST-06B6D4?style=flat-square&logo=googletranslate&logoColor=white" alt="Arabic first" />
-<img src="https://img.shields.io/badge/RTL-Right--to--Left-8B5CF6?style=flat-square" alt="RTL" />
-<img src="https://img.shields.io/badge/RESPONSIVE-Mobile%20%2B%20Desktop-10B981?style=flat-square&logo= responsive&logoColor=white" alt="Responsive" />
-<img src="https://img.shields.io/badge/STATUS-Live-F59E0B?style=flat-square&logo=githubpages&logoColor=white" alt="Live" />
+Built with an Arabic-first experience, a right-to-left interface, and a dark gaming-inspired design, GZ Arena makes it easy to jump into a challenge, track progress, and compete with other players.
 
-</div>
+<div align="center">🎮 "ENTER THE ARENA" (https://g-z-arena.github.io/)
+
+Your next challenge starts here.
+
+</div>🕹️ Game Modes
+
+Game| Description
+🐍 Snake| A classic arcade game focused on timing and control.
+⚡ Reaction Test| Test reaction speed through quick rounds.
+⌨️ Typing Challenge| Challenge typing speed and accuracy.
+🧠 Quiz| Answer questions and earn points.
+🎯 Guess the Game| Identify games through emoji clues.
+🕵️ Spy| A social party game built around hidden roles and deduction.
+💣 Bomb Squad| A group game focused on teamwork and quick decisions.
+
+🏆 Player Progression
+
+- Player Accounts — sign up and log in.
+- Player Profiles — display names and avatars.
+- XP & Levels — earn experience and progress.
+- Achievements — unlock badges through milestones.
+- Player Statistics — track scores and performance.
+- Leaderboards — compare results with other players.
+- Events & Tournaments — participate in community activities.
+- Admin Dashboard — manage supported game content and events.
 
 ---
 
-## ⚡ Welcome to the Arena
+<div align="center"><img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/Banner2.png" alt="GZ Arena — Gaming Banner" width="100%" /></div>✨ Experience & Design
 
-**GZ Arena** is a browser-based gaming space where players can jump into mini-games, challenge their skills, earn XP, unlock achievements, and compete through leaderboards and community events.
-
-The experience is designed Arabic-first, with a right-to-left interface, a dark neon-inspired look, and layouts that adapt to phones and desktops.
-
-<div align="center">
-
-### 🎮 [ENTER THE ARENA](https://g-z-arena.github.io/)
-
-*One place. Different challenges. Your next high score.*
-
-</div>
-
-## 🕹️ Game Zone
-
-| Game / Mode | What to expect |
-|:--|:--|
-| 🐍 **Snake** | Classic arcade gameplay with keyboard and touch controls. |
-| ⚡ **Reaction Test** | Challenge your reaction speed across rounds. |
-| ⌨️ **Typing Challenge** | Test typing speed and accuracy. |
-| 🧠 **Quiz** | Answer game-related questions and collect points. |
-| 🎯 **Guess the Game** | Solve emoji clues and identify games. |
-| 🕵️ **Spy** | A social party game built around hidden roles and deduction. |
-| 💣 **Bomb Squad** | A group challenge where teamwork and quick decisions matter. |
-
-## 🏆 More Than Just Mini-Games
-
-- **Player accounts** — sign up and log in with Firebase Authentication.
-- **Player identity** — choose a display name and avatar.
-- **XP & levels** — earn experience and progress as you play.
-- **Achievements** — unlock badges as you reach milestones.
-- **Personal stats** — keep track of performance and results.
-- **Leaderboards** — compare scores, wins, and progression.
-- **Community events** — join events, challenges, and tournaments.
-- **Admin dashboard** — manage supported questions, puzzles, events, and player tools.
-
-## ✨ Built for the Experience
-
-<div align="center">
-
-<img src="https://img.shields.io/badge/DARK%20MODE-070A1C-6366F1?style=for-the-badge" alt="Dark theme" />
-<img src="https://img.shields.io/badge/NEON%20ACCENTS-Blue%20%2F%20Purple%20%2F%20Gold-A855F7?style=for-the-badge" alt="Neon accents" />
-<img src="https://img.shields.io/badge/TOUCH%20READY-Mobile%20Controls-0D9488?style=for-the-badge" alt="Touch ready" />
-
-</div>
-
-- Arabic-first interface with **RTL** layout.
-- Responsive navigation and game layouts.
+- Arabic-first interface with RTL support.
+- Responsive layouts for mobile and desktop.
+- Dark interface with blue, purple, and gold accents.
 - Touch-friendly controls for supported games.
-- Lightweight static frontend with no frontend build pipeline required by the current structure.
+- Clear game navigation and player progression.
 
-## 🧩 Technology Stack
+🧩 Technology Stack
 
-<div align="center">
+<div align="center">"HTML5" (https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+"CSS3" (https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
+"JavaScript" (https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=111827)
+"Firebase" (https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=111827)
+"Firestore" (https://img.shields.io/badge/Cloud%20Firestore-FF6F00?style=for-the-badge&logo=firebase&logoColor=white)
+"GitHub Pages" (https://img.shields.io/badge/GitHub%20Pages-181717?style=for-the-badge&logo=githubpages&logoColor=white)
 
-<img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5" />
-<img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" alt="CSS3" />
-<img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=111827" alt="JavaScript" />
-<img src="https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=111827" alt="Firebase" />
-<img src="https://img.shields.io/badge/Firestore-FF6F00?style=for-the-badge&logo=firebase&logoColor=white" alt="Cloud Firestore" />
-<img src="https://img.shields.io/badge/GitHub%20Pages-181717?style=for-the-badge&logo=githubpages&logoColor=white" alt="GitHub Pages" />
+</div>Technology| Role
+HTML5| Application structure
+CSS3| Styling and responsive layouts
+Vanilla JavaScript (ES Modules)| Game logic and application behavior
+Firebase Authentication| User authentication
+Cloud Firestore| Player data and game-related data
+Google Fonts| Cairo and Changa typography
+GitHub Pages| Static website hosting
 
-</div>
+🚀 Run Locally
 
-| Technology | Purpose |
-|:--|:--|
-| HTML5 | App structure and screens |
-| CSS3 | Layout, responsive design, and visual effects |
-| Vanilla JavaScript (ES Modules) | Game logic and application interactions |
-| Firebase Authentication | Account registration and sign-in |
-| Cloud Firestore | Player data, scores, questions, puzzles, and events |
-| Google Fonts | Cairo and Changa typography |
-| GitHub Pages | Static site hosting |
+1. Clone the repository
 
-> The current app is implemented in a self-contained `index.html` file and loads Firebase Web SDK modules from Google's hosted CDN.
-
-## 🚀 Run It Locally
-
-### 1. Clone the repository
-
-```bash
 git clone https://github.com/g-z-arena/g-z-arena.github.io.git
 cd g-z-arena.github.io
-```
 
-### 2. Configure Firebase
+2. Configure Firebase
 
-The Firebase web configuration and administrator email are defined near the beginning of the JavaScript module in `index.html`.
+GZ Arena uses Firebase Authentication and Cloud Firestore.
 
-1. Create a project in the [Firebase Console](https://console.firebase.google.com/).
-2. Register a Web App.
-3. Enable **Authentication → Email/Password**.
-4. Create a **Cloud Firestore** database.
-5. Add your Firebase web-app configuration to the `firebaseConfig` object in `index.html`.
-6. Set the intended administrator email in `ADMIN_EMAIL`.
-7. Add your local and production domains to Firebase Authentication's authorized domains.
+1. Create a project in the "Firebase Console" (https://console.firebase.google.com/).
+2. Register a Firebase Web App.
+3. Enable Email/Password authentication.
+4. Create a Cloud Firestore database.
+5. Configure the Firebase web-app settings in the application.
+6. Configure the required administrator permissions in the application and Firestore Security Rules.
+7. Add the development and production domains to Firebase Authentication's authorized domains.
 
-### 3. Start a local server
+Important: Never publish private credentials, service-account keys, or personal administrator account details in public documentation.
 
-The app uses JavaScript ES modules, so run it through a local HTTP server instead of opening the HTML file directly.
+3. Start a local server
 
-```bash
+The application uses JavaScript ES Modules. Run it through a local HTTP server:
+
 python -m http.server 8000
-```
 
-Open **http://localhost:8000** in your browser.
+Open:
 
-### 4. Deploy with GitHub Pages
+http://localhost:8000
 
-1. Open **Settings → Pages** in the repository.
-2. Select **Deploy from a branch**.
-3. Choose the `main` branch and `/ (root)` folder.
-4. Save and wait for the deployment to finish.
+🌐 Deployment
 
-Your site will be available at **https://g-z-arena.github.io/**.
+GZ Arena is designed to run as a static website using GitHub Pages.
 
-## 🗂️ Project Layout
+1. Open the repository's Settings.
+2. Navigate to Pages.
+3. Select Deploy from a branch.
+4. Choose the "main" branch and the root folder "/".
+5. Save the settings and wait for deployment.
 
-```text
+Live Website: https://g-z-arena.github.io/
+
+🗂️ Project Structure
+
 g-z-arena.github.io/
-├── index.html       # App markup, styles, and JavaScript modules
-├── Logo.png         # GZ Arena brand logo
-└── assets/
-    └── avatars/     # Avatar image assets, including exclusive avatars
-```
+│
+├── index.html
+├── README.md
+├── Logo.png
+│
+├── assets/
+│   ├── Banner1.png
+│   ├── Banner2.png
+│   └── avatars/
+│
+└── firestore.rules
 
-The current frontend is intentionally lightweight and primarily self-contained in `index.html`.
+The current frontend is primarily self-contained in "index.html", which includes the application markup, styles, and JavaScript modules.
 
-## 🔐 Security Matters
+🔐 Security
 
-- Firebase client configuration is designed to be present in browser code; it is **not** a replacement for database security.
-- Configure Firestore Security Rules to validate reads and writes and protect player data.
-- Enforce administrator-only operations in Firestore Security Rules or trusted server-side logic.
-- A client-side `ADMIN_EMAIL` check is useful for interface behavior, but it is **not** a secure authorization boundary.
-- Never commit Firebase service-account keys, private credentials, or server-side secrets to this public repository.
+Security is an important part of any Firebase-powered application.
 
-## 🧭 Project Notes
+- Configure Firestore Security Rules to validate database access.
+- Restrict administrative operations to authorized accounts.
+- Do not rely on client-side checks as the only authorization mechanism.
+- Never publish service-account credentials or private keys.
+- Avoid including personal account identifiers in public documentation.
+- Review database permissions before deploying changes.
 
-GZ Arena is a static web frontend backed by Firebase services. There is no Node.js package installation or build command in the current project structure.
+🤝 Contributing
 
-Potential next steps include automated tests for game flows, clearer deployment configuration, accessibility refinements, and further separation of the application into maintainable modules.
-
-## 🤝 Contributing
-
-Ideas, bug reports, and improvements are welcome.
+Contributions, suggestions, and bug reports are welcome.
 
 1. Fork the repository.
 2. Create a feature branch.
-3. Make and test your changes locally.
-4. Open a pull request with a clear summary.
+3. Make your changes.
+4. Test the application locally.
+5. Submit a pull request with a clear description.
 
-## 📄 License
+📄 License
 
-No license file was identified in the repository during this review. Until a license is added, do not assume the project is available for reuse, modification, or redistribution under an open-source license.
+No license file was identified in the repository during this review. Unless a license is added, reuse and redistribution permissions should not be assumed.
 
 ---
 
-<div align="center">
+<div align="center"><img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/Logo.png" alt="GZ Arena" width="90" />Ready to Play?
 
-<img src="Logo.png" alt="GZ Arena" width="76" />
+""Open GZ Arena" (https://img.shields.io/badge/OPEN%20GZ%20ARENA-PLAY%20NOW-7C3AED?style=for-the-badge&logo=googlechrome&logoColor=white)" (https://g-z-arena.github.io/)
 
-### Ready for your next challenge?
-
-**[PLAY GZ ARENA](https://g-z-arena.github.io/)**
-
-<sub>Made for players, powered by friendly competition. 💜</sub>
+GZ Arena — Built for the love of gaming.
 
 </div>
