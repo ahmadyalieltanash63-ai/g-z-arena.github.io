@@ -89,6 +89,7 @@ service cloud.firestore {
       allow create: if signed() && !banned();
       // التعديل: مش محظور + مفيش حد غير الأدمن يغيّر قايمة المطرودين من الغرفة + المطرود مايقدرش يدخل الغرفة تاني
       allow update: if signed() && !banned()
+        && request.resource.data.get('state', {}).get('draw', {}).get('img', '').size() <= 200000
         && (isAdmin() || request.resource.data.get('kicked', {}) == resource.data.get('kicked', {}))
         && !(request.auth.uid in request.resource.data.playerIds
              && request.resource.data.get('kicked', {}).get(request.auth.uid, 0) > request.time.toMillis());

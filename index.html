@@ -290,6 +290,20 @@ header .links{display:none;gap:4px;margin-inline-start:14px}
 .modal .am{width:min(420px,100%);max-height:88vh;overflow:auto;position:relative;text-align:start}
 .am h3{margin:0 0 6px}
 .am .avt{margin:14px 0 6px}
+.wdv{margin:10px 0;padding:8px;border-radius:16px;border:1px solid var(--line);background:#0a0f2a;cursor:zoom-in;text-align:center}
+.wdv img{width:100%;max-height:240px;object-fit:contain;border-radius:10px;background:#fffdf7;display:block}
+#drw{position:fixed;inset:0;z-index:65;background:#020410eb;backdrop-filter:blur(6px);display:flex;align-items:flex-start;justify-content:center;padding:10px;overflow:auto}
+.dw-box{width:min(520px,100%);margin:auto;background:#0a0f2a;border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:0 14px 40px #000a}
+.dw-h{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
+.dw-h button{background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer;padding:4px 8px}
+#dwc{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:14px;background:#fffdf7;touch-action:none;cursor:crosshair}
+.dw-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:10px 0}
+.dw-c{width:30px;height:30px;border-radius:50%;border:3px solid #ffffff55;cursor:pointer;padding:0}
+.dw-c.on{border-color:var(--gold);box-shadow:0 0 0 2px #ffb40066}
+.dw-s{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#111838;display:grid;place-items:center;cursor:pointer;padding:0}
+.dw-s i{display:block;border-radius:50%;background:#fff}
+.dw-s.on{border-color:var(--gold)}
+.dw-box .btn.on{outline:2px solid var(--gold)}
 </style>
 </head>
 <body>
@@ -681,7 +695,7 @@ function viewRoom(id){
     paint(el);
   }));
   const iv=setInterval(()=>{if(CR&&CR.status==='playing'){try{G[CR.game].tick?.(CR)}catch(e){console.error(e)}}},400);
-  listen(()=>clearInterval(iv));listen(chatStop);
+  listen(()=>clearInterval(iv));listen(chatStop);listen(()=>{const d=document.getElementById('drw');if(d)d.remove()});
 }
 function lobbyHTML(r){
   const g=G[r.game],host=r.host===me(),n=r.playerIds.length;
@@ -869,16 +883,66 @@ G.who={name:'خمّن الشخصية',icon:'🎭',desc:'واحد بيفكر في
     if(st.phase==='ask'){const used=new Set(qa.map(([,x])=>x.q)),left=3-(st.wrong?.[me()]||0);
       const feed=qa.map(([k,x])=>`<div class="fq"><div class="fqh"><span class="pav sm">${AVH(r.players[x.u]?.avatar||'')}</span><b>${esc(x.n)}</b>${x.t==='g'?'<span class="tag">تخمين</span>':''}</div><div class="fqt">${esc(x.q)}</div>${x.a?`<div class="ans a-${AQ[x.a]}">${x.a}</div>`:isTh?`<div class="row" style="margin-top:6px">${(x.t==='g'?['صح','غلط']:['نعم','لا','ممكن','مش مهم']).map(a=>`<button class="btn sm ${a==='لا'||a==='غلط'?'ghost':''}" data-a="wans" data-k="${k}" data-v="${a}">${a}</button>`).join('')}</div>`:'<span class="muted">⏳ مستني الإجابة</span>'}</div>`).join('');
       return `<div class="card center"><div class="row"><span class="chip">اللي بيفكر: ${tp?esc(tp.name):'؟'}</span><span class="chip gold" id="wt">⏱ ${clk(st.tEnd-Date.now())}</span><span class="chip">الأسئلة ${nq}/${st.qmax}</span></div><div class="bar" style="margin:8px 0"><i style="width:${nq/st.qmax*100}%"></i></div>
-      ${isTh?`<div class="secret ok" style="font-size:20px">إنت بتفكر في: ${esc(st.secret)}</div><div class="row">${nq>=8&&!st.hint?'<button class="btn ghost sm" data-a="whint">💡 اديهم تلميح</button>':''}<button class="btn ghost sm" data-a="wreveal">🏳 اكشف الإجابة</button></div>`
+      ${isTh?`<div class="secret ok" style="font-size:20px">إنت بتفكر في: ${esc(st.secret)}</div><div class="row">${nq>=8&&!st.hint?'<button class="btn ghost sm" data-a="whint">💡 اديهم تلميح</button>':''}<button class="btn ghost sm" data-a="wdraw">🎨 ${st.draw?'عدّل':'ارسم'} الشخصية</button>${st.draw?'<button class="btn ghost sm" data-a="wdrawdel">🗑 شيل الرسمة</button>':''}<button class="btn ghost sm" data-a="wreveal">🏳 اكشف الإجابة</button></div>`
       :`${left>0?`<div class="row"><input id="wq" placeholder="اكتب سؤالك أو تخمينك" autocomplete="off" data-enter="wask"><button class="btn sm" data-a="wask" data-v="q" ${nq>=st.qmax?'disabled':''}>❓ اسأل</button><button class="btn sm gold" data-a="wask" data-v="g">🎯 خمّن</button></div><p class="muted">محاولات التخمين: ${Array.from({length:3},(_,i)=>`<span class="ms ${i<left?'c-red':'c-mut'}">favorite</span>`).join('')}</p><div>${QQ.map((q,i)=>`<button class="chipb" data-a="wquick" data-v="${i}" ${used.has(q)||nq>=st.qmax?'disabled':''}>${q}</button>`).join('')}</div>`:'<p class="bad">خلصت محاولات التخمين بتاعتك</p>'}`}
       ${st.hint?`<div class="card inner"><span class="ms c-gold">lightbulb</span> تلميح: <b>${esc(st.hint)}</b></div>`:''}
-      <div style="margin-top:10px">${feed||'<p class="muted">لسه مفيش أسئلة — ابدأوا!</p>'}</div></div>`}
+      ${wdv(st)}<div style="margin-top:10px">${feed||'<p class="muted">لسه مفيش أسئلة — ابدأوا!</p>'}</div></div>`}
     const w=st.winner?r.players[st.winner]:null;
-    return `<div class="card center"><h2 class="ch">${w?'🎉 '+esc(w.name)+' خمّنها!':st.noPts?'🏳 اتكشفت الإجابة':'🧠 اللي بيفكر كسب!'}</h2><p>الإجابة: <b class="gold" style="font-size:22px">${esc(st.secret)}</b></p><p class="muted">عدد الأسئلة: ${Object.values(st.qa).filter(x=>x.t==='q').length}</p>
+    return `<div class="card center"><h2 class="ch">${w?'🎉 '+esc(w.name)+' خمّنها!':st.noPts?'🏳 اتكشفت الإجابة':'🧠 اللي بيفكر كسب!'}</h2><p>الإجابة: <b class="gold" style="font-size:22px">${esc(st.secret)}</b></p><p class="muted">عدد الأسئلة: ${Object.values(st.qa).filter(x=>x.t==='q').length}</p>${wdv(st)}
       ${r.host===me()?'<div class="row"><button class="btn gold" data-a="wnew">🔄 جولة جديدة</button><button class="btn ghost" data-a="tolobby">↩ لوبي</button></div>':'<p class="muted">مستني الهوست…</p>'}</div>`},
   tick(r){const st=r.state;
+    const ov=document.getElementById('drw');if(ov&&(st.phase!=='ask'||me()!==st.thinker))ov.remove();
+    if(st.phase==='ask'&&st.draw&&me()!==st.thinker){const k=r.id+'|'+st.v+'|'+st.draw.t;if(k!==WDK){WDK=k;toast('🎨 اللي بيفكر نشر رسمة!');sfx('pop')}}
     if(st.phase==='ask'){const t=$('#wt');if(t)t.textContent='⏱ '+clk(st.tEnd-Date.now());if(r.host===me()&&Date.now()>st.tEnd+500)lock('wt'+st.v,()=>wend(r,null,false))}
     if(st.phase==='result'){const win=st.winner?me()===st.winner:(me()===st.thinker&&!st.noPts);lock('wf'+r.id+st.v,()=>{if(win){confetti(40);sfx('win')}return finalize('w'+r.id+st.v,{xp:win?45:15,win,g:'who'})})}}};
+/* ---------- خمّن الشخصية: الرسم (اختياري) ---------- */
+let WDK='';
+const okImg=u=>typeof u==='string'&&u.length<260000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u);
+const wdv=st=>okImg(st.draw?.img)?`<div class="wdv" data-a="wdzoom"><div class="muted" style="margin-bottom:6px">🎨 رسمة من اللي بيفكر — اضغط للتكبير</div><img src="${st.draw.img}" alt="رسمة الشخصية"></div>`:'';
+ACT.wdzoom=()=>{const u=CR?.state?.draw?.img;if(!okImg(u))return;$('#modal').innerHTML=`<div class="modal" data-a="closeauth"><button class="x" data-a="closeauth" style="position:fixed;top:14px;inset-inline-end:14px;z-index:2">✕</button><img src="${u}" alt="" style="max-width:100%;max-height:86vh;border-radius:16px;background:#fffdf7"></div>`};
+ACT.wdrawdel=()=>upd({'state.draw':deleteField()});
+
+const PAPER='#fffdf7',DCOL=['#111111','#e11d48','#f97316','#eab308','#16a34a','#2563eb','#7c3aed','#92400e','#ec4899'];
+const DRW={v:null,strokes:[],color:'#111111',size:6,tool:'pen',cur:null,base:null};
+function dwStroke(x,s){x.strokeStyle=s.c;x.fillStyle=s.c;x.lineWidth=s.w;x.lineCap=x.lineJoin='round';const p=s.p;
+  if(p.length===1){x.beginPath();x.arc(p[0][0],p[0][1],s.w/2,0,7);x.fill();return}
+  x.beginPath();x.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length-1;i++){x.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2)}
+  x.lineTo(p[p.length-1][0],p[p.length-1][1]);x.stroke()}
+function dwRedraw(){const c=document.getElementById('dwc');if(!c)return;const x=c.getContext('2d');x.fillStyle=PAPER;x.fillRect(0,0,c.width,c.height);
+  if(DRW.base)x.drawImage(DRW.base,0,0,c.width,c.height);DRW.strokes.forEach(st=>dwStroke(x,st))}
+function dwUI(){document.querySelectorAll('#drw .dw-c').forEach(b=>b.classList.toggle('on',DRW.tool==='pen'&&b.dataset.v===DRW.color));
+  document.querySelectorAll('#drw [data-a="dwsz"]').forEach(b=>b.classList.toggle('on',+b.dataset.v===DRW.size));
+  document.querySelectorAll('#drw [data-a="dwtool"]').forEach(b=>b.classList.toggle('on',b.dataset.v===DRW.tool))}
+function dwInit(){const c=document.getElementById('dwc'),x=c.getContext('2d');
+  const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+  c.addEventListener('pointerdown',e=>{e.preventDefault();if(DRW.strokes.length>=300)return toast('الرسمة كبرت — امسح أو انشر','bad');
+    try{c.setPointerCapture(e.pointerId)}catch{}
+    DRW.cur={c:DRW.tool==='eraser'?PAPER:DRW.color,w:DRW.tool==='eraser'?DRW.size*2.4:DRW.size,p:[pos(e)]};DRW.strokes.push(DRW.cur);dwStroke(x,DRW.cur)});
+  c.addEventListener('pointermove',e=>{if(!DRW.cur)return;e.preventDefault();const p=pos(e),a=DRW.cur.p[DRW.cur.p.length-1];if(Math.hypot(p[0]-a[0],p[1]-a[1])<1.5)return;
+    DRW.cur.p.push(p);x.strokeStyle=DRW.cur.c;x.lineWidth=DRW.cur.w;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(p[0],p[1]);x.stroke()});
+  const end=()=>{if(DRW.cur){DRW.cur=null;dwRedraw()}};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  dwRedraw();dwUI()}
+ACT.wdraw=()=>{const st=CR?.state;if(!st||st.phase!=='ask'||me()!==st.thinker||document.getElementById('drw'))return;
+  const key=CR.id+'|'+st.v;if(DRW.v!==key)Object.assign(DRW,{v:key,strokes:[],base:null,color:'#111111',size:6,tool:'pen',cur:null});
+  const d=document.createElement('div');d.id='drw';
+  d.innerHTML=`<div class="dw-box"><div class="dw-h"><div><b>🎨 ارسم الشخصية</b><div class="muted" style="font-size:12px">اختياري — اللاعبين هيشوفوا الرسمة اللي تنشرها</div></div><button data-a="drwclose" aria-label="إغلاق">✕</button></div>
+  <canvas id="dwc" width="480" height="360"></canvas>
+  <div class="dw-tools">${DCOL.map(c=>`<button class="dw-c" style="background:${c}" data-a="dwcol" data-v="${c}" aria-label="لون"></button>`).join('')}</div>
+  <div class="dw-tools"><button class="btn ghost sm" data-a="dwtool" data-v="pen">✏️ قلم</button><button class="btn ghost sm" data-a="dwtool" data-v="eraser">🧽 ممحاة</button>${[3,6,12].map(n=>`<button class="dw-s" data-a="dwsz" data-v="${n}" aria-label="حجم"><i style="width:${n+4}px;height:${n+4}px"></i></button>`).join('')}<button class="btn ghost sm" data-a="dwundo">↩ تراجع</button><button class="btn ghost sm" data-a="dwclear">🗑 مسح</button></div>
+  <div class="row" style="justify-content:center;gap:8px"><button class="btn gold" data-a="dwpub">📤 انشر للاعبين</button><button class="btn ghost" data-a="drwclose">إغلاق</button></div></div>`;
+  document.body.append(d);dwInit();
+  if(!DRW.strokes.length&&okImg(st.draw?.img)){const im=new Image();im.onload=()=>{if(!DRW.strokes.length){DRW.base=im;dwRedraw()}};im.src=st.draw.img}};
+ACT.drwclose=()=>{const d=document.getElementById('drw');if(d)d.remove()};
+ACT.dwcol=el=>{DRW.color=el.dataset.v;DRW.tool='pen';dwUI()};
+ACT.dwsz=el=>{DRW.size=+el.dataset.v;dwUI()};
+ACT.dwtool=el=>{DRW.tool=el.dataset.v;dwUI()};
+ACT.dwundo=()=>{DRW.strokes.pop();dwRedraw()};
+ACT.dwclear=()=>{DRW.strokes=[];DRW.base=null;dwRedraw()};
+ACT.dwpub=async()=>{const st=CR?.state;if(!st||st.phase!=='ask'||me()!==st.thinker)return;
+  if(!DRW.strokes.length&&!DRW.base)return toast('ارسم حاجة الأول 🙂','bad');
+  const c=document.getElementById('dwc');let q=.72,img=c.toDataURL('image/jpeg',q);while(img.length>150000&&q>.3){q-=.12;img=c.toDataURL('image/jpeg',q)}
+  if(img.length>150000)return toast('الرسمة تقيلة — بسّطها شوية','bad');
+  await upd({'state.draw':{img,t:Date.now()}});ACT.drwclose();toast('اتنشرت الرسمة ✅','ok')};
 ACT.wsug=el=>{const l=WHO[el.dataset.v],i=$('#wi');if(l&&i)i.value=pick(l)};
 ACT.wpick=()=>{const v=$('#wi').value.trim();if(!v)return;return upd({'state.secret':v,'state.phase':'ask','state.tEnd':Date.now()+CR.state.mins*60000})};
 const wpush=(t,txt)=>{const k=Date.now()+'_'+me().slice(0,4);sfx('pop');return upd({[`state.qa.${k}`]:{u:me(),n:S.profile.name,t,q:txt,a:null}})};
@@ -1103,7 +1167,7 @@ async function viewProfile(uid){
     <h2 class="pc-name">${esc(p.name)}</h2><div class="pc-title">${mainTitle(p)}</div>${xpBar(p)}
     <div class="pc-stats"><div><b>${p.played||0}</b>ألعاب</div><div><b>${p.wins||0}</b>انتصارات</div><div><b>${st.rate==null?'—':st.rate+'%'}</b>معدل الفوز</div><div><b>${p.xp||0}</b>XP</div></div>
     ${st.top.length?`<div class="pc-top3">${st.top.map(([k])=>`<span class="chip">${GI[k]} ${GN[k]}</span>`).join('')}</div>`:''}
-    <div class="row pc-btns"><button class="btn gold" data-a="sharecard">📤 مشاركة الكارت</button><button class="btn ghost" data-a="copylink">🔗 نسخ الرابط</button></div></div>
+    <div class="row pc-btns"><button class="btn gold" data-a="sharecard">📤 مشاركة الكارت</button><button class="btn ghost" data-a="copyprofile">🔗 نسخ الرابط</button></div></div>
   <div class="card"><b>🏷️ الألقاب</b><div>${TITLES.map(t=>{const on=t.ok(p);return `<span class="badge ${on?'':'lock'}" title="${t.d}">${t.n}${on?'':' — '+t.d}</span>`}).join('')}</div></div>
   <div class="card"><b>🎮 أفضل 3 ألعاب</b>${st.top.map(([k,v],i)=>`<div class="item"><span style="font-size:26px">${['🥇','🥈','🥉'][i]}</span><span style="font-size:26px">${GI[k]}</span><div class="g"><b>${GN[k]}</b><div class="muted">${v.p} مرة لعب • ${WING.has(k)?(v.w||0)+' فوز':bestTxt(k,p)}</div></div></div>`).join('')||'<p class="muted">العب كام لعبة وهتظهر هنا ألعابك المفضلة</p>'}</div>
   <div class="card"><b>📈 معدل الفوز في الألعاب</b>${wr||'<p class="muted">لسه مفيش مباريات متسجّلة</p>'}</div>
@@ -1158,7 +1222,7 @@ ACT.sharecard=async()=>{
   const f=new File([blob],'gz-player-card.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Player Card — '+p.name,text:'كارت '+p.name+' في GZ Arena',url:profLink(CARD.id)});return}catch(e){if(e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gz-player-card.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('اتحمّل الكارت ✅','ok')};
-ACT.copylink=async()=>{const u=profLink(CARD.id);try{await navigator.clipboard.writeText(u);toast('اتنسخ الرابط ✅','ok')}catch{prompt('انسخ الرابط:',u)}};
+ACT.copyprofile=async()=>{const u=profLink(CARD.id);try{await navigator.clipboard.writeText(u);toast('اتنسخ الرابط ✅','ok')}catch{prompt('انسخ الرابط:',u)}};
 
 /* ---------- لوحة الأدمن ---------- */
 let AT='q',ADR=null,ADU={},ADRM={};
