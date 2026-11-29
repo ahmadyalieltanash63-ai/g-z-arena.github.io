@@ -122,6 +122,12 @@ service cloud.firestore {
       }
     }
 
+    // إعدادات الموقع (قايمة الأفاتارات): الكل يقرأ، الأدمن بس يكتب
+    match /config/{doc} {
+      allow read: if signed();
+      allow write: if isAdmin();
+    }
+
     match /events/{id} {
       allow read: if signed();
       allow create, delete: if isAdmin();

@@ -304,6 +304,10 @@ header .links{display:none;gap:4px;margin-inline-start:14px}
 .dw-s i{display:block;border-radius:50%;background:#fff}
 .dw-s.on{border-color:var(--gold)}
 .dw-box .btn.on{outline:2px solid var(--gold)}
+.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:8px}
+.avc{background:#0a0f2a;border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
+.avc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%}
+.avc b{font-size:12px}.avc span{font-size:10px;color:var(--mut);word-break:break-all}
 </style>
 </head>
 <body>
@@ -336,9 +340,17 @@ const pick=a=>a[Math.random()*a.length|0];
 const norm=s=>String(s||'').toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^a-z0-9؀-ۿ]/g,'');
 const lvl=xp=>Math.floor(Math.sqrt((xp||0)/60))+1;
 const lvlBase=l=>(l-1)*(l-1)*60;
-const AVIMG=[['Goku-avatar.png','جوكو'],['Gamer-avatar.png','اللاعب المقنّع'],['Haker-avatar.png','الهاكر'],['Blue-cute-boy.png','الولد الأزرق'],['Alien-avatar.png','الفضائي الملكي'],['Fighter.png','البطريق المحارب'],['Mouse-avatar.png','الجنرال الفأر'],['file_000000002b2882468a9633c52b51678f.png','الثعلب'],['file_00000000aa7c8246b808d70c5fda267f.png','النينجا'],['file_00000000bdec824683d41296bfce6804.png','التنين'],['file_00000000c6508246b40eb6ca3ce2474a.png','الذئب']];
+let AVIMG=[['Goku-avatar.png','جوكو'],['Gamer-avatar.png','اللاعب المقنّع'],['Haker-avatar.png','الهاكر'],['Blue-cute-boy.png','الولد الأزرق'],['Alien-avatar.png','الفضائي الملكي'],['Fighter.png','البطريق المحارب'],['Mouse-avatar.png','الجنرال الفأر'],['file_000000002b2882468a9633c52b51678f.png','الثعلب'],['file_00000000aa7c8246b808d70c5fda267f.png','النينجا'],['file_00000000bdec824683d41296bfce6804.png','التنين'],['file_00000000c6508246b40eb6ca3ce2474a.png','الذئب'],['Cute-duck.png','البطة الملكية'],['Kelua-avatar.png','كيلوا'],['Naruto-avatar.png','ناروتو'],['Roblox-avatar.png','لاعب روبلوكس']];
 const AVDIR='assets/avatars/';
-const avFile=a=>{const t=String(a||'');let m=/^img:ex\/([\w.-]+\.(?:png|webp|jpe?g|gif|svg))$/i.exec(t);if(m)return 'exclusive/'+m[1];m=/^img:([\w.-]+)$/.exec(t);return m&&AVIMG.some(x=>x[0]===m[1])?m[1]:null};
+const validAvFile=f=>/^[\w.-]+\.(?:png|webp|jpe?g|gif)$/i.test(f);
+/* قايمة الأفاتارات الأساسية: الأدمن بيديرها من تاب 🖼️ وبتتخزن في config/avatars (لو مفيش بتستخدم القايمة الافتراضية اللي فوق) */
+let AVW=null,AVT=0;
+const warmAv=force=>{if(force||(AVW&&Date.now()-AVT>300000))AVW=null;
+  return AVW||(AVW=(async()=>{try{const sn=await getDoc(doc(db,'config','avatars'));
+    if(sn.exists()&&Array.isArray(sn.data().list))AVIMG=sn.data().list.filter(x=>x&&validAvFile(String(x.f))).map(x=>[String(x.f),String(x.n||x.f).slice(0,24)])}
+    catch(e){console.error('avatars',e)}AVT=Date.now()})())};
+const saveAv=()=>setDoc(doc(db,'config','avatars'),{list:AVIMG.map(([f,n])=>({f,n})),t:Date.now()});
+const avFile=a=>{const t=String(a||'');let m=/^img:ex\/([\w.-]+\.(?:png|webp|jpe?g|gif|svg))$/i.exec(t);if(m)return 'exclusive/'+m[1];m=/^img:([\w.-]+\.(?:png|webp|jpe?g|gif))$/i.exec(t);return m?m[1]:null};
 const AVH=a=>{const f=avFile(a);return f?`<img class="aimg" src="${AVDIR}${f}" alt="" loading="lazy" decoding="async">`:esc(a)};
 const AV=['😎','🦊','🐯','🦁','🐼','🐸','🤖','👾','🦄','🐲','🥷','🧙','👽','🦅','🐺','🐻'];
 let tt;function toast(m,c=''){const t=$('#toast');t.className='show '+c;t.textContent=m;clearTimeout(tt);tt=setTimeout(()=>t.className='',2300)}
@@ -597,7 +609,7 @@ const newPl=()=>({name:S.profile.name,avatar:S.profile.avatar,score:0});
 ACT.mk=async el=>{const k=el.dataset.v,u=S.user.uid;const r=await addDoc(collection(db,'rooms'),{game:k,code:String(1000+Math.random()*9000|0),host:u,hostName:S.profile.name,status:'lobby',players:{[u]:newPl()},playerIds:[u],state:{},createdAt:Date.now()});location.hash='#/room/'+r.id};
 ACT.join=el=>{location.hash='#/room/'+el.dataset.v};
 ACT.joinCode=async()=>{const c=$('#jc').value.trim();if(!c)return;const s=await getDocs(query(collection(db,'rooms'),where('code','==',c),limit(5)));const d=s.docs.find(x=>x.data().status==='lobby'||x.data().playerIds.includes(S.user.uid));if(!d)return toast('الكود ده مش صح أو الغرفة بدأت','bad');location.hash='#/room/'+d.id};
-function viewGames(){warmGames();
+function viewGames(){warmGames();warmAv();
   view().innerHTML=`<div class="sec"><h2>🌐 ألعاب جماعية مباشرة</h2></div><div class="gg">${gameCards(false,'mp')}</div>
   <div class="card" style="margin-top:18px"><b>ادخل بكود غرفة</b><div class="row"><input id="jc" inputmode="numeric" placeholder="كود من 4 أرقام" data-enter="joinCode"><button class="btn" data-a="joinCode">دخول</button></div></div>
   <div class="sec"><h2>🔴 الغرف المفتوحة</h2></div><div id="rooms" class="list"></div>
@@ -1149,7 +1161,7 @@ const bestTxt=(k,p)=>{const s=p.scores||{};return k==='snake'?'أفضل: '+(s.sn
 
 let pickedAv=null,CARD={};
 async function viewProfile(uid){
-  const mine=!uid||uid===me(),id=mine?me():uid;let p;
+  const mine=!uid||uid===me(),id=mine?me():uid;let p;if(mine)await warmAv();
   if(mine)p=S.profile;
   else{view().innerHTML=SK(1,'h')+SK(3);
     try{const sn=await getDoc(doc(db,'users',uid));if(!location.hash.startsWith('#/profile'))return;
@@ -1228,7 +1240,7 @@ ACT.copyprofile=async()=>{const u=profLink(CARD.id);try{await navigator.clipboar
 let AT='q',ADR=null,ADU={},ADRM={};
 function viewAdmin(){
   if(!S.admin){view().innerHTML='<div class="card center">🔒 للأدمن بس</div>';return}
-  view().innerHTML=`<h2>⚙️ لوحة الأدمن</h2><div class="tabs">${[['q','🧠 الأسئلة'],['g','🎮 ألعاب الكويز'],['p','🧩 الألغاز'],['e','📅 الفعاليات'],['r','🚪 الغرف'],['u','👥 اللاعبين']].map(([k,n])=>`<button class="btn ghost sm" data-a="atab" data-v="${k}">${n}</button>`).join('')}</div><div id="at"></div>`;adminTab(AT)}
+  view().innerHTML=`<h2>⚙️ لوحة الأدمن</h2><div class="tabs">${[['q','🧠 الأسئلة'],['g','🎮 ألعاب الكويز'],['p','🧩 الألغاز'],['e','📅 الفعاليات'],['r','🚪 الغرف'],['av','🖼️ الأفاتارات'],['u','👥 اللاعبين']].map(([k,n])=>`<button class="btn ghost sm" data-a="atab" data-v="${k}">${n}</button>`).join('')}</div><div id="at"></div>`;adminTab(AT)}
 ACT.atab=el=>adminTab(el.dataset.v);
 async function adminTab(t){if(ADR){ADR();ADR=null}AT=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===t));const box=$('#at');if(!box)return;box.innerHTML=LD();
   if(t==='q'||t==='g')await loadGames();
@@ -1246,6 +1258,12 @@ async function adminTab(t){if(ADR){ADR();ADR=null}AT=t;document.querySelectorAll
   if(t==='e'){box.innerHTML=`<div class="card"><b>إضافة بطولة / تحدي / فعالية</b><select id="et"><option value="tournament">بطولة</option><option value="challenge">تحدي</option><option value="event">فعالية</option></select><input id="etl" placeholder="العنوان"><input id="ed" placeholder="الوصف"><input id="eg" placeholder="اللعبة (اختياري)"><input id="ep" placeholder="الجائزة (اختياري)"><input id="edt" type="datetime-local"><button class="btn" data-a="adde">➕ نشر</button></div><p class="muted">الفعاليات الموجودة بتظهر في صفحة "فعاليات" وتقدر تحذفها أو تعلن فائز من هناك.</p>`}
   if(t==='u'){const s=await getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(300)));ADU={};
     box.innerHTML=`<input id="usr" data-in="usrfilter" placeholder="🔎 دوّر باسم لاعب…" style="margin-bottom:8px"><div class="list" id="ul">${s.docs.map(d=>{const u=d.data();ADU[d.id]=u;const bn=banInfo(u);return `<div class="item" data-n="${esc((u.name||'').toLowerCase())}"><span style="font-size:24px">${AVH(u.avatar)}</span><div class="g">${esc(u.name)} ${bn?(bn.perm?'<span class="chip">🚫 محظور</span>':'<span class="chip">⏳ مطرود</span>'):''}${(u.exAv||[]).length?'<span class="chip gold">⭐ حصري</span>':''}<div class="muted">Lv ${lvl(u.xp)} • ${u.xp} XP • ${u.wins||0} فوز</div></div><button class="btn sm ghost" data-a="gxp" data-v="${d.id}">+50 XP</button><button class="btn sm" data-a="uadm" data-v="${d.id}">⚙️ إدارة</button></div>`}).join('')}</div>`}
+  if(t==='av'){box.innerHTML=SK(3);await warmAv(true);if(AT!=='av')return;
+    box.innerHTML=`<div class="card"><b>➕ إضافة أفاتار</b><p class="muted">ارفع الصورة على الريبو في <span dir="ltr">assets/avatars/</span> الأول، وبعدين اكتب اسم الملف هنا.</p>
+      <div class="row" style="gap:8px"><img id="avp" class="aimg" style="width:56px;height:56px;opacity:.25" alt=""><input id="avf" dir="ltr" placeholder="Example.png" data-in="avpreview" style="flex:1;margin:0"></div>
+      <input id="avn" placeholder="الاسم اللي هيظهر للاعبين" maxlength="24" style="margin-top:8px"><button class="btn gold" style="margin-top:6px" data-a="avadd">➕ إضافة</button></div>
+    <div class="card"><b>🖼️ الأفاتارات الحالية (${AVIMG.length})</b><div class="avgrid">${AVIMG.map(([f,n])=>`<div class="avc"><img src="${AVDIR}${esc(f)}" loading="lazy" decoding="async" alt=""><b>${esc(n)}</b><span dir="ltr">${esc(f)}</span><div class="row" style="justify-content:center;gap:6px"><button class="btn sm ghost" data-a="avren" data-f="${esc(f)}">✏️ الاسم</button><button class="btn sm ghost" data-a="avdel" data-f="${esc(f)}">🗑 حذف</button></div></div>`).join('')}</div>
+      <p class="muted" style="margin-top:8px">الأفاتار الحصري للاعب معين بتديره من تاب 👥 اللاعبين ← ⚙️ إدارة.</p></div>`}
   if(t==='r'){box.innerHTML=SK(3);
     ADR=onSnapshot(collection(db,'rooms'),sn=>{const b=$('#at');if(!b||AT!=='r')return;ADRM={};
       const rs=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));rs.forEach(r=>ADRM[r.id]=r);
@@ -1262,6 +1280,29 @@ ACT.setlogo=async el=>{const k=el.dataset.v,f=el.files[0];if(!f)return;const log
 ACT.rmlogo=async el=>{await deleteDoc(doc(db,'quizGames',el.dataset.v));toast('اتشال الشعار','ok');adminTab('g')};
 ACT.delgame=async el=>{const k=el.dataset.v;if(!confirm('حذف اللعبة وكل أسئلتها؟'))return;const qs=await getDocs(query(collection(db,'quizQuestions'),where('game','==',k)));await Promise.all(qs.docs.map(d=>deleteDoc(d.ref)));await deleteDoc(doc(db,'quizGames',k));toast('اتحذفت','ok');adminTab('g')};
 ACT.gxp=async el=>{await updateDoc(doc(db,'users',el.dataset.v),{xp:increment(50)});toast('+50 XP','ok');adminTab('u')};
+
+/* ---------- إدارة الأفاتارات الأساسية (أدمن) ---------- */
+ACT.avpreview=el=>{const i=document.getElementById('avp');if(!i)return;const n=el.value.trim();if(!validAvFile(n)){i.style.opacity=.25;i.removeAttribute('src');return}
+  i.onload=()=>i.style.opacity=1;i.onerror=()=>{i.style.opacity=.25};i.src=AVDIR+n};
+ACT.avadd=async()=>{if(!needAdmin())return;const f=($('#avf')?.value||'').trim(),n=($('#avn')?.value||'').trim().slice(0,24);
+  if(!validAvFile(f))return toast('اسم الملف غلط (إنجليزي وأرقام و - _ . بامتداد png/webp/jpg/gif)','bad');
+  if(n.length<2)return toast('اكتب اسم للأفاتار','bad');
+  if(AVIMG.some(x=>x[0].toLowerCase()===f.toLowerCase()))return toast('الأفاتار ده موجود بالفعل','bad');
+  const ok=await new Promise(r=>{const i=new Image();i.onload=()=>r(true);i.onerror=()=>r(false);i.src=AVDIR+f});
+  if(!ok)return toast('الصورة مش موجودة في assets/avatars — ارفعها على الريبو الأول','bad');
+  AVIMG=[...AVIMG,[f,n]];try{await saveAv()}catch(e){console.error(e);AVIMG=AVIMG.slice(0,-1);return toast('مقدرتش أحفظ — اتأكد من نشر القواعد','bad')}
+  AVT=Date.now();toast('اتضاف الأفاتار ✅','ok');adminTab('av')};
+ACT.avren=async el=>{if(!needAdmin())return;const f=el.dataset.f,it=AVIMG.find(x=>x[0]===f);if(!it)return;
+  const n=(prompt('الاسم الجديد للأفاتار:',it[1])||'').trim().slice(0,24);if(n.length<2||n===it[1])return;
+  const old=AVIMG;AVIMG=AVIMG.map(x=>x[0]===f?[f,n]:x);try{await saveAv()}catch(e){console.error(e);AVIMG=old;return toast('مقدرتش أحفظ','bad')}
+  AVT=Date.now();toast('اتغيّر الاسم ✅','ok');adminTab('av')};
+ACT.avdel=async el=>{if(!needAdmin())return;const f=el.dataset.f,it=AVIMG.find(x=>x[0]===f);if(!it)return;
+  if(!confirm('حذف الأفاتار "'+it[1]+'" من القايمة؟ (الملف نفسه هيفضل على الريبو)'))return;
+  const val='img:'+f;let reset=false;
+  if(confirm('ترجّع اللاعبين اللي بيستخدموه حاليًا لأفاتار إيموجي؟\nموافق = يتغيّر عندهم  •  إلغاء = يفضل ظاهر عندهم لحد ما يغيّروه'))reset=true;
+  const old=AVIMG;AVIMG=AVIMG.filter(x=>x[0]!==f);try{await saveAv()}catch(e){console.error(e);AVIMG=old;return toast('مقدرتش أحفظ','bad')}
+  if(reset){try{const sn=await getDocs(query(collection(db,'users'),where('avatar','==',val),limit(400)));await Promise.all(sn.docs.map(d=>updateDoc(d.ref,{avatar:'😎'})));if(sn.size)toast('اتغيّر أفاتار '+sn.size+' لاعب','ok')}catch(e){console.error(e)}}
+  AVT=Date.now();toast('اتحذف الأفاتار ✅','ok');adminTab('av')};
 
 /* ---------- صلاحيات الأدمن: الغرف / الحظر / الطرد / الأفاتار الحصري ---------- */
 const DUR=[['15 دقيقة',9e5],['ساعة',36e5],['6 ساعات',216e5],['يوم',864e5],['أسبوع',6048e5]];
