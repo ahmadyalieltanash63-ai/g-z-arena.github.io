@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<script>
+/* GitHub Pages بيعرض الملف ده لأي مسار مش موجود كملف.
+   لو المسار ده صفحة من صفحات الموقع (زي /admin/rooms أو /room/xxx) بنرجّعه للتطبيق اللي بيفتحه بنفسه،
+   ولو غلط فعلًا بنعرض صفحة الـ 404 اللي تحت. */
+(function () {
+  var p = location.pathname;
+  if (/^\/(home|games|room|leaderboard|events|profile|admin|play|quiz)(\/|$)/.test(p)) {
+    try { sessionStorage.setItem('gz_redirect', p + location.search + location.hash); } catch (e) {}
+    document.documentElement.style.display = 'none';
+    location.replace('/');
+  }
+})();
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070a1c">
+<title>404 • الصفحة مش موجودة — GZ Arena</title>
+<link rel="icon" href="Logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Changa:wght@500;700;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a1c;--line:#26307a;--blue:#2f7bff;--purple:#8b3dff;--gold:#ffb400;--text:#eef1ff;--mut:#97a0d0}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--text);font-family:Cairo,system-ui,sans-serif;overflow:hidden;position:relative;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+/* خلفية: توهج + شبكة + نجوم */
+.bg{position:fixed;inset:0;z-index:0;background:
+  radial-gradient(circle at 18% 12%,#2a117066,transparent 45%),
+  radial-gradient(circle at 85% 90%,#1b3fa666,transparent 50%),
+  radial-gradient(circle at 50% 50%,#12104a,var(--bg) 70%)}
+.grid{position:fixed;inset:0;z-index:0;opacity:.35;background-image:linear-gradient(#26307a55 1px,transparent 1px),linear-gradient(90deg,#26307a55 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(circle at 50% 55%,#000 15%,transparent 70%);mask-image:radial-gradient(circle at 50% 55%,#000 15%,transparent 70%);transform:perspective(500px) rotateX(55deg) translateY(30%);transform-origin:bottom}
+.st{position:fixed;z-index:0;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.2;animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.9;transform:scale(1.6)}}
+
+.wrap{position:relative;z-index:2;text-align:center;padding:22px;width:min(560px,100%)}
+.brand{display:inline-flex;align-items:center;gap:10px;margin-bottom:10px;text-decoration:none;color:#fff;font:800 20px Changa,sans-serif;letter-spacing:3px}
+.brand img{width:40px;height:40px;border-radius:12px;box-shadow:0 0 22px #8b3dff88}
+
+/* 4 [لوجو] 4 */
+.code{display:flex;align-items:center;justify-content:center;gap:clamp(2px,1vw,10px);direction:ltr;font:800 clamp(96px,26vw,180px)/1 Changa,sans-serif;margin:4px 0 6px}
+.n{position:relative;background:linear-gradient(180deg,#fff 8%,var(--gold) 55%,#ff7a00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px #ffb40066)}
+.n::before,.n::after{content:attr(data-t);position:absolute;inset:0;background:none;-webkit-background-clip:border-box;background-clip:border-box;opacity:0}
+.n::before{color:#2f7bff;clip-path:inset(0 0 58% 0);animation:gl1 3.6s infinite steps(1)}
+.n::after{color:#ff3d81;clip-path:inset(58% 0 0 0);animation:gl2 3.6s infinite steps(1)}
+@keyframes gl1{0%,84%,94%,100%{opacity:0;transform:none}86%{opacity:1;transform:translate(-5px,2px)}90%{opacity:1;transform:translate(4px,-2px)}}
+@keyframes gl2{0%,78%,90%,100%{opacity:0;transform:none}80%{opacity:1;transform:translate(5px,-2px)}86%{opacity:1;transform:translate(-4px,2px)}}
+.orb{width:clamp(78px,21vw,150px);aspect-ratio:1;border-radius:50%;padding:6px;background:conic-gradient(from 0deg,var(--blue),var(--purple),var(--gold),var(--blue));animation:spin 6s linear infinite;box-shadow:0 0 40px #8b3dff66}
+.orb img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#0a0f2a;animation:spin 6s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+h1{font:800 clamp(24px,5.4vw,34px)/1.4 Changa,sans-serif;margin:10px 0 6px}
+p{color:var(--mut);line-height:1.9;margin:0 0 14px;font-size:15px}
+.path{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;padding:6px 16px;border-radius:99px;background:#0a0f2a;border:1px solid var(--line);color:var(--gold);font:600 13px ui-monospace,Menlo,Consolas,monospace}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
+.b{display:inline-flex;align-items:center;gap:6px;padding:12px 22px;border-radius:14px;text-decoration:none;font:700 15px Cairo,sans-serif;border:1px solid var(--line);color:var(--text);background:#111838;transition:transform .2s,box-shadow .2s,border-color .2s}
+.b:hover{transform:translateY(-2px);border-color:var(--blue);box-shadow:0 8px 22px #2f7bff33}
+.b.p{background:linear-gradient(135deg,var(--gold),#ff7a00);color:#070a1c;border:0;box-shadow:0 8px 26px #ff7a0055}
+.b.p:hover{box-shadow:0 10px 30px #ff7a0088}
+.start{margin-top:26px;font:700 12px 'Courier New',monospace;color:var(--mut);letter-spacing:4px;animation:blink 1.2s steps(2) infinite;direction:ltr}
+.start a{color:var(--gold);text-decoration:none}
+@keyframes blink{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.st,.n::before,.n::after,.orb,.orb img,.start{animation:none}.n::before,.n::after{display:none}}
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="grid"></div>
+<main class="wrap">
+  <a class="brand" href="/"><img src="Logo.png" alt="" onerror="this.style.display='none'"><span>GZ ARENA</span></a>
+  <div class="code" aria-label="404">
+    <span class="n" data-t="4">4</span>
+    <div class="orb"><img src="Logo.png" alt="" onerror="this.style.visibility='hidden'"></div>
+    <span class="n" data-t="4">4</span>
+  </div>
+  <h1>الصفحة دي خرجت من الساحة!</h1>
+  <p>اللينك اللي فتحته مش موجود أو اتنقل. ممكن تكون الغرفة اتقفلت، أو الرابط فيه غلطة صغيرة.</p>
+  <code class="path" id="path"></code>
+  <div class="btns">
+    <a class="b p" href="/">🏠 الرئيسية</a>
+    <a class="b" href="/games">🎮 الألعاب</a>
+    <a class="b" href="/leaderboard">🏅 المتصدرين</a>
+  </div>
+  <div class="start">▶ <a href="/">PRESS START</a></div>
+</main>
+<script>
+document.getElementById('path').textContent = decodeURIComponent(location.pathname).slice(0, 80) || '/';
+for (var i = 0; i < 38; i++) {
+  var s = document.createElement('i'); s.className = 'st';
+  s.style.left = Math.random() * 100 + 'vw'; s.style.top = Math.random() * 100 + 'vh';
+  s.style.animationDelay = (Math.random() * 3).toFixed(2) + 's';
+  s.style.animationDuration = (2 + Math.random() * 3).toFixed(2) + 's';
+  document.body.appendChild(s);
+}
+</script>
+</body>
+</html>

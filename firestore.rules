@@ -91,11 +91,38 @@ service cloud.firestore {
       allow update: if signed() && !banned()
         && request.resource.data.get('state', {}).get('draw', {}).get('img', '').size() <= 200000
         && (isAdmin() || request.resource.data.get('kicked', {}) == resource.data.get('kicked', {}))
+        && postOk()
         && !(request.auth.uid in request.resource.data.playerIds
              && request.resource.data.get('kicked', {}).get(request.auth.uid, 0) > request.time.toMillis());
       allow delete: if signed();
 
+      // خمّن الشخصية: كل سؤال/تخمين بيزوّد state.seq بواحد بالظبط، ووقت السيرفر (lastT) لازم يكون بعد آخر رسالة بثانية على الأقل
+      // (لو الـ seq مابيزيدش أو بيرجع لصفر — زي بداية جولة جديدة — مفيش قيد)
+      function postOk() {
+        let a = request.resource.data.get('state', {});
+        let b = resource.data.get('state', {});
+        return a.get('seq', 0) <= b.get('seq', 0)
+          || (a.get('seq', 0) == b.get('seq', 0) + 1
+              && a.get('lastT', null) == request.time
+              && (!('lastT' in b) || request.time >= b.lastT + duration.value(1, 's')));
+      }
+
       function room() { return get(/databases/$(database)/documents/rooms/$(id)).data; }
+
+      // عدّاد الشات: rooms/{id}/meta/chat — رقم تسلسلي بيزيد 1 بس، ورسالتين مايتبعتوش في نفس الثانية في الغرفة
+      match /meta/{m} {
+        allow read: if signed() && (isAdmin() || request.auth.uid in room().playerIds);
+        allow create, update: if signed() && !banned()
+          && request.auth.uid in room().playerIds
+          && room().get('opts', {}).get('chat', 'on') != 'off'
+          && request.resource.data.keys().hasOnly(['seq', 't'])
+          && request.resource.data.t == request.time
+          && request.resource.data.seq == (resource == null ? 0 : resource.data.seq) + 1
+          && (resource == null || request.time >= resource.data.t + duration.value(1, 's'));
+        allow delete: if signed() && (isAdmin()
+          || !exists(/databases/$(database)/documents/rooms/$(id))
+          || request.auth.uid in room().playerIds);
+      }
 
       // شات الغرفة: rooms/{id}/messages
       match /messages/{mid} {
@@ -106,7 +133,9 @@ service cloud.firestore {
         allow create: if signed() && !banned()
           && request.auth.uid in room().playerIds
           && room().get('opts', {}).get('chat', 'on') != 'off'
-          && request.resource.data.keys().hasOnly(['u', 'n', 'a', 'x', 't'])
+          && request.resource.data.keys().hasOnly(['u', 'n', 'a', 'x', 't', 's'])
+          && existsAfter(/databases/$(database)/documents/rooms/$(id)/meta/chat)
+          && request.resource.data.s == getAfter(/databases/$(database)/documents/rooms/$(id)/meta/chat).data.seq
           && request.resource.data.u == request.auth.uid
           && request.resource.data.n == room().players[request.auth.uid].name
           && request.resource.data.a == room().players[request.auth.uid].avatar

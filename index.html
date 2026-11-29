@@ -2,8 +2,18 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<base href="/">
+<script>
+/* مسارات نظيفة: استرجاع المسار من 404.html + تحويل الروابط القديمة (#/room/..) + /home و /index.html → / */
+(function(){try{var r=sessionStorage.getItem('gz_redirect');if(r){sessionStorage.removeItem('gz_redirect');history.replaceState(null,'',r)}
+if(location.hash.indexOf('#/')===0)history.replaceState(null,'',location.hash.slice(1));
+if(/^\/(home|index\.html)\/?$/.test(location.pathname))history.replaceState(null,'','/'+location.search)}catch(e){}})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GZ Arena</title>
+<meta name="description" content="GZ Arena — ساحة ألعاب جماعية مباشرة: العب مع صحابك، نافس في المتصدرين، واكسب ألقاب.">
+<meta property="og:site_name" content="GZ Arena"><meta property="og:type" content="website"><meta property="og:title" content="GZ Arena — ساحة الألعاب">
+<meta property="og:description" content="العب مع صحابك في غرف مباشرة ونافس في المتصدرين."><meta property="og:image" content="https://g-z-arena.github.io/Logo.png">
 <meta name="theme-color" content="#070a1c">
 <link rel="icon" href="Logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Changa:wght@500;700;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
@@ -308,7 +318,22 @@ header .links{display:none;gap:4px;margin-inline-start:14px}
 .avc{background:#0a0f2a;border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
 .avc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%}
 .avc b{font-size:12px}.avc span{font-size:10px;color:var(--mut);word-break:break-all}
+.sq{margin-inline-start:auto;font-size:11px;color:var(--mut)}
+
+.avf.fresh{opacity:0;animation:avshow 0s 6s forwards}
+.avf.fresh.rdy{opacity:1;animation:none;transition:opacity .3s ease}
+@keyframes avshow{to{opacity:1}}
+
+.nf{text-align:center;padding:30px 12px}
+.nf-code{display:flex;align-items:center;justify-content:center;gap:6px;direction:ltr;font:800 clamp(80px,22vw,150px)/1 Changa}
+.nf-code span{background:linear-gradient(180deg,#fff 10%,var(--gold) 55%,#ff7a00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 20px #ffb40066)}
+.nf-orb{display:grid;place-items:center;width:clamp(70px,19vw,130px);aspect-ratio:1;border-radius:50%;background:conic-gradient(from 0deg,var(--blue),var(--purple),var(--gold),var(--blue));padding:5px;animation:gzspin 6s linear infinite}
+.nf-orb img{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#0a0f2a;animation:gzspin 6s linear infinite reverse}
+.nf h2{margin:8px 0 4px}
+.nf-path{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 14px;border-radius:99px;background:#0a0f2a;border:1px solid var(--line);color:var(--gold);font-size:13px}
+@media(prefers-reduced-motion:reduce){.nf-orb,.nf-orb img{animation:none}}
 </style>
+<script>try{var _a=localStorage.getItem('gz_myav');if(_a&&/^[\w\/.-]+\.(png|webp|jpe?g|gif)$/i.test(_a)){var _l=document.createElement('link');_l.rel='preload';_l.as='image';_l.href='assets/avatars/'+_a;document.head.appendChild(_l)}}catch(e){}</script>
 </head>
 <body>
 <div id="app"><div class="boot"><div class="boot-logo"><img src="Logo.png" alt=""></div><div class="boot-t">GZ ARENA</div>
@@ -324,7 +349,7 @@ setTimeout(function(){var b=document.getElementById('bootSlow');if(b)b.style.dis
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,updateDoc,addDoc,deleteDoc,collection,query,where,orderBy,limit,onSnapshot,getDocs,increment,arrayUnion,arrayRemove,deleteField,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,updateDoc,addDoc,deleteDoc,collection,query,where,orderBy,limit,onSnapshot,getDocs,increment,arrayUnion,arrayRemove,deleteField,serverTimestamp,runTransaction} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ========= الإعدادات: عدّل القيم دي بس ========= */
 const firebaseConfig={apiKey:"AIzaSyAOYX7jwtYps5H8hHf22CmF0FaSyw9o8BM",authDomain:"g-z-arena.firebaseapp.com",projectId:"g-z-arena",storageBucket:"g-z-arena.firebasestorage.app",messagingSenderId:"223114732611",appId:"1:223114732611:web:b58d6e2d0b1717609460f6",measurementId:"G-5K8668S1YS"};
@@ -351,12 +376,36 @@ const warmAv=force=>{if(force||(AVW&&Date.now()-AVT>300000))AVW=null;
     catch(e){console.error('avatars',e)}AVT=Date.now()})())};
 const saveAv=()=>setDoc(doc(db,'config','avatars'),{list:AVIMG.map(([f,n])=>({f,n})),t:Date.now()});
 const avFile=a=>{const t=String(a||'');let m=/^img:ex\/([\w.-]+\.(?:png|webp|jpe?g|gif|svg))$/i.exec(t);if(m)return 'exclusive/'+m[1];m=/^img:([\w.-]+\.(?:png|webp|jpe?g|gif))$/i.exec(t);return m?m[1]:null};
-const AVH=a=>{const f=avFile(a);return f?`<img class="aimg" src="${AVDIR}${f}" alt="" loading="lazy" decoding="async">`:esc(a)};
+/* ===== تحميل الأفاتارات: مرة واحدة بس ===== */
+let AVSEEN=new Set();try{AVSEEN=new Set(JSON.parse(localStorage.getItem('gz_avseen')||'[]'))}catch{}
+let AVST=null;
+const markSeen=u=>{if(!u||AVSEEN.has(u))return;AVSEEN.add(u);clearTimeout(AVST);AVST=setTimeout(()=>{try{localStorage.setItem('gz_avseen',JSON.stringify([...AVSEEN].slice(-120)))}catch{}},800)};
+const avCls=u=>'avf'+(AVSEEN.has(u)?'':' fresh'); /* fresh = أول مرة: مخفية لحد ما تتحمّل كلها وبعدين fade-in ناعم بدل ظهور سطر سطر */
+document.addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.classList&&t.classList.contains('avf')){markSeen(t.getAttribute('src'));t.classList.add('rdy')}},true);
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.classList&&t.classList.contains('avf'))t.classList.add('rdy')},true);
+const AVPRE=new Set();
+function preloadAv(files){files.forEach(f=>{const u=AVDIR+f;if(AVPRE.has(u))return;AVPRE.add(u);const i=new Image();i.decoding='async';i.onload=()=>markSeen(u);i.src=u;if(i.decode)i.decode().catch(()=>{})})}
+function warmAllAv(){const c=navigator.connection;if(c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||'')))return; /* توفير باقة: ما نحمّلش الكل */
+  (window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>preloadAv(AVIMG.map(x=>x[0])))}
+let AVBOOT=false;
+function avBoot(){const f=avFile(S.profile?.avatar);try{f?localStorage.setItem('gz_myav',f):localStorage.removeItem('gz_myav')}catch{}
+  if(f)preloadAv([f]);if(!AVBOOT){AVBOOT=true;warmAv().then(warmAllAv)}}
+/* Service Worker: بيخزّن صور الأفاتارات على جهاز اللاعب (ملف sw.js جنب index.html) */
+(()=>{const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){document.readyState==='complete'?reg():addEventListener('load',reg)}})();
+const AVH=a=>{const f=avFile(a);if(!f)return esc(a);const u=AVDIR+f;return `<img class="aimg ${avCls(u)}" src="${u}" alt="" decoding="async">`};
 const AV=['😎','🦊','🐯','🦁','🐼','🐸','🤖','👾','🦄','🐲','🥷','🧙','👽','🦅','🐺','🐻'];
 let tt;function toast(m,c=''){const t=$('#toast');t.className='show '+c;t.textContent=m;clearTimeout(tt);tt=setTimeout(()=>t.className='',2300)}
 let unsubs=[];const listen=f=>unsubs.push(f);const cleanup=()=>{unsubs.forEach(f=>{try{f()}catch{}});unsubs=[]};
 const locks={};const lock=(k,f)=>{if(locks[k])return;locks[k]=1;Promise.resolve().then(f).catch(()=>{delete locks[k]})};
 const view=()=>$('#view');
+/* روابط المشاركة: https://<الموقع>/room/<id> و /profile/<id> */
+const siteBase=()=>{const o=location.origin;return(!o||o==='null')?location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,''):o};
+const roomLink=id=>siteBase()+'/room/'+id;
+const profLink=id=>siteBase()+'/profile/'+id;
+async function copyText(t){
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);return true}}catch{}
+  try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');a.remove();return ok}catch{return false}}
 /* تحميل لطيف: بيظهر بس لو التحميل اتأخر أكتر من ثُلث ثانية (مفيش وميض) */
 const LD=m=>`<div class="ld"><div class="ld-ring"></div>${m?`<span>${m}</span>`:''}</div>`;
 const SK=(n=4,c='')=>`<div class="sk">${Array.from({length:n},()=>`<i class="${c}"></i>`).join('')}</div>`;
@@ -470,7 +519,7 @@ const BADGES=[
 {id:'sn',n:'🐍 ثعبان محترف',d:'15 نقطة في الثعبان',ok:p=>(p.scores?.snake||0)>=15},
 {id:'spy',n:'🕵️ جاسوس ماهر',d:'اكسب كجاسوس في برا السالفة',ok:p=>p.spyWins>=1}];
 const GRAD={guess:'linear-gradient(135deg,#1e5bff,#7a2cff)',spy:'linear-gradient(135deg,#7a2cff,#c0267a)',memory:'linear-gradient(135deg,#0a9a9a,#2f7bff)',who:'linear-gradient(135deg,#ff7a00,#c0267a)'};
-const SOLO=[{href:'#/quiz',icon:'🧠',name:'جيمر كويز',desc:'أسئلة عن لعبتك المفضلة: Hollow Knight وPUBG وRoblox وBomb Squad',g:'linear-gradient(135deg,#16a36b,#2f7bff)'},{href:'#/play/snake',icon:'🐍',name:'ثعبان',desc:'كل تفاحة نقطة… لحد ما تخسر',g:'linear-gradient(135deg,#0b8f4d,#6fb800)'},{href:'#/play/reaction',icon:'⚡',name:'رد الفعل',desc:'مين أسرع إيد في الشلة؟',g:'linear-gradient(135deg,#ff4d6d,#ff7a00)'},{href:'#/play/typing',icon:'⌨️',name:'سرعة الكتابة',desc:'اكتب بالعربي بأسرع ما تقدر',g:'linear-gradient(135deg,#8b3dff,#2f7bff)'}];
+const SOLO=[{href:'/quiz',icon:'🧠',name:'جيمر كويز',desc:'أسئلة عن لعبتك المفضلة: Hollow Knight وPUBG وRoblox وBomb Squad',g:'linear-gradient(135deg,#16a36b,#2f7bff)'},{href:'/play/snake',icon:'🐍',name:'ثعبان',desc:'كل تفاحة نقطة… لحد ما تخسر',g:'linear-gradient(135deg,#0b8f4d,#6fb800)'},{href:'/play/reaction',icon:'⚡',name:'رد الفعل',desc:'مين أسرع إيد في الشلة؟',g:'linear-gradient(135deg,#ff4d6d,#ff7a00)'},{href:'/play/typing',icon:'⌨️',name:'سرعة الكتابة',desc:'اكتب بالعربي بأسرع ما تقدر',g:'linear-gradient(135deg,#8b3dff,#2f7bff)'}];
 const ERR={'auth/invalid-credential':'الإيميل أو الباسورد غلط','auth/user-not-found':'الحساب مش موجود','auth/wrong-password':'الباسورد غلط','auth/email-already-in-use':'الإيميل ده مسجل قبل كده','auth/weak-password':'الباسورد ضعيف (6 حروف على الأقل)','auth/invalid-email':'الإيميل مش صحيح','auth/network-request-failed':'مشكلة في النت','auth/too-many-requests':'محاولات كتير، استنى شوية'};
 
 /* ---------- الدخول ---------- */
@@ -486,7 +535,7 @@ onAuthStateChanged(auth,async u=>{
   S.pu=onSnapshot(ref,s=>{if(!s.exists())return;S.profile=s.data();
     const bn=banInfo(S.profile);if(bn){S.banned=true;showBan(bn);return}
     if(S.banned){S.banned=false;first=true}
-    badgeCheck();if(first){first=false;buildShell();route()}else updateHeader()});
+    avBoot();badgeCheck();if(first){first=false;buildShell();route()}else updateHeader()});
 });
 /* ---------- الحظر والطرد المؤقت ---------- */
 function banInfo(p){if(!p)return null;if(p.banned===true)return{perm:true,reason:p.banReason||''};const u=+p.banUntil||0;return u>Date.now()?{perm:false,until:u,reason:p.banReason||''}:null}
@@ -512,30 +561,50 @@ ACT.closeauth=(t,e)=>{if(t.classList.contains('modal')&&e&&e.target!==t)return;$
 ACT.login=async()=>{try{await signInWithEmailAndPassword(auth,$('#em').value.trim(),$('#pw').value)}catch(e){toast(ERR[e.code]||e.code,'bad')}};
 ACT.register=async()=>{const n=$('#nm').value.trim();if(n.length<2)return toast('اكتب اسمك','bad');S.reg={name:n};
   try{const c=await createUserWithEmailAndPassword(auth,$('#em').value.trim(),$('#pw').value);await updateProfile(c.user,{displayName:n})}catch(e){S.reg=null;toast(ERR[e.code]||e.code,'bad')}};
-ACT.logout=()=>signOut(auth).then(()=>{location.hash='#/home'});
+ACT.logout=()=>signOut(auth).then(()=>go('/'));
 
 /* ---------- الهيكل والراوتر ---------- */
 const NAVI={home:'🏠',games:'🎮',leaderboard:'🏅',events:'📅',profile:'👤',admin:'⚙️'},NAVN={home:'الرئيسية',games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',profile:'حسابي',admin:'الأدمن'};
 function buildShell(){
   const ks=['home','games','leaderboard','events',...(S.user?['profile']:[]),...(S.admin?['admin']:[])];
-  $('#app').innerHTML=`<header><a href="#/home" style="display:flex;align-items:center;gap:10px;text-decoration:none"><img src="${LOGO}"><span class="t">GZ ARENA</span></a><nav class="links">${ks.map(k=>`<a href="#/${k}">${NAVN[k]}</a>`).join('')}</nav><span class="sp"></span><span id="hd"></span></header>
+  $('#app').innerHTML=`<header><a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none"><img src="${LOGO}"><span class="t">GZ ARENA</span></a><nav class="links">${ks.map(k=>`<a href="${pth(k)}">${NAVN[k]}</a>`).join('')}</nav><span class="sp"></span><span id="hd"></span></header>
   <main id="view"></main>
-  <nav class="nav">${ks.map(k=>`<a href="#/${k}"><span>${NAVI[k]}</span>${NAVN[k]}</a>`).join('')}${S.user?'':'<a href="#" data-a="authopen" data-v="login"><span>🔑</span>دخول</a>'}</nav>`;
+  <nav class="nav">${ks.map(k=>`<a href="${pth(k)}"><span>${NAVI[k]}</span>${NAVN[k]}</a>`).join('')}${S.user?'':'<a href="#" data-a="authopen" data-v="login"><span>🔑</span>دخول</a>'}</nav>`;
   updateHeader();
 }
 function updateHeader(){const h=$('#hd');if(!h)return;const p=S.profile;
-  h.innerHTML=S.user&&p?`<a href="#/profile" class="chip" style="text-decoration:none;color:inherit">${AVH(p.avatar)} ${esc(p.name)} • Lv ${lvl(p.xp)}</a>`:`<button class="btn ghost sm" data-a="authopen" data-v="login">دخول</button> <button class="btn sm" data-a="authopen" data-v="reg">إنشاء حساب</button>`}
+  h.innerHTML=S.user&&p?`<a href="/profile" class="chip" style="text-decoration:none;color:inherit">${AVH(p.avatar)} ${esc(p.name)} • Lv ${lvl(p.xp)}</a>`:`<button class="btn ghost sm" data-a="authopen" data-v="login">دخول</button> <button class="btn sm" data-a="authopen" data-v="reg">إنشاء حساب</button>`}
+const pth=k=>k==='home'?'/':'/'+k;
+const ADMIN_TABS={questions:'q','quiz-games':'g',puzzles:'p',events:'e',rooms:'r',avatars:'av',players:'u'};
+const ADMIN_SLUG=Object.fromEntries(Object.entries(ADMIN_TABS).map(([k,v])=>[v,k]));
+const PAGE_T={games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',profile:'البروفايل',admin:'لوحة الأدمن',room:'غرفة لعب',play:'لعب فردي',quiz:'جيمر كويز'};
+/* التنقل: بنغيّر المسار بدون reload (History API) */
+function go(p,replace){const cur=location.pathname+location.search;if(p===cur&&!replace){Promise.resolve().then(route);return}
+  history[replace?'replaceState':'pushState'](null,'',p);Promise.resolve().then(route)}
+function view404(){document.title='404 • GZ Arena';
+  view().innerHTML=`<div class="nf"><div class="nf-code"><span>4</span><i class="nf-orb"><img src="${LOGO}" alt=""></i><span>4</span></div><h2>الصفحة دي خرجت من الساحة!</h2><p class="muted">اللينك مش موجود أو اتنقل — ممكن تكون الغرفة اتقفلت أو الرابط فيه غلطة.</p><code class="nf-path" dir="ltr">${esc(location.pathname)}</code><div class="row" style="justify-content:center;gap:10px;margin-top:18px"><a class="btn gold" href="/">🏠 الرئيسية</a><a class="btn ghost" href="/games">🎮 الألعاب</a><a class="btn ghost" href="/leaderboard">🏅 المتصدرين</a></div></div>`;window.scrollTo(0,0)}
+const SEG_MAX={home:0,games:0,leaderboard:0,events:0,profile:1,room:1,admin:1,play:1,quiz:1};
 function route(){
   cleanup();if(!view())return;
   if(S.user&&!S.profile)return;
-  const [,page,arg]=(location.hash||'#/home').split('/');
-  if(!S.user&&page&&page!=='home'){location.replace('#/home');showAuth('login');toast('🔒 سجّل دخولك الأول عشان تدخل','bad');return}
-  const nav=['room','play','quiz'].includes(page)?'games':(page||'home');
-  document.querySelectorAll('.nav a,.links a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#/'+nav));
+  if(S.user){const nx=sessionStorage.getItem('gz_next');if(nx){sessionStorage.removeItem('gz_next');history.replaceState(null,'',nx)}}
+  const seg=location.pathname.split('/').filter(Boolean).map(x=>{try{return decodeURIComponent(x)}catch{return x}});
+  const page=seg[0]||'home',arg=seg[1];
   const V={home:viewHome,games:viewGames,room:viewRoom,leaderboard:viewLB,events:viewEvents,profile:viewProfile,admin:viewAdmin,play:viewPlay,quiz:viewQuiz};
-  (V[page]||viewHome)(arg);window.scrollTo(0,0);
+  const bad=!V[page]||seg.length-1>SEG_MAX[page]||((page==='room'||page==='play')&&!arg)||(page==='play'&&!['snake','reaction','typing'].includes(arg))||(page==='admin'&&arg&&!ADMIN_TABS[arg]);
+  document.querySelectorAll('.nav a,.links a').forEach(a=>a.classList.remove('on'));
+  if(bad){view404();return}
+  if(!S.user&&page!=='home'){sessionStorage.setItem('gz_next',location.pathname+location.search);history.replaceState(null,'','/');showAuth('login');toast('🔒 سجّل دخولك الأول عشان تدخل','bad');return route()}
+  const nav=['room','play','quiz'].includes(page)?'games':page;
+  document.querySelectorAll('.nav a,.links a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===pth(nav)));
+  document.title=(PAGE_T[page]?PAGE_T[page]+' • ':'')+'GZ Arena';
+  V[page](arg);window.scrollTo(0,0);
 }
-window.addEventListener('hashchange',route);
+window.addEventListener('popstate',route);
+/* روابط داخلية عادية (<a href="/games">) بتتنقل من غير reload */
+document.addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  const a=e.target.closest('a[href]');if(!a||a.target||a.hasAttribute('download')||a.dataset.a)return;
+  const h=a.getAttribute('href');if(!h||h[0]!=='/'||h[1]==='/')return;e.preventDefault();go(h)});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||!e.isTrusted)return;const f=ACT[t.dataset.a];if(f){if(t.tagName==='A')e.preventDefault();Promise.resolve(f(t,e)).catch(er=>{console.error(er);toast('حصل خطأ: '+(er.code||er.message),'bad')})}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.enter){e.preventDefault();ACT[e.target.dataset.enter]?.(e.target)}});
 
@@ -595,8 +664,8 @@ function viewHome(){
   <div class="cols"><div><div class="sec"><h2>🏅 أعلى لاعبين</h2></div><div id="top" class="list"></div></div>
   <div><div class="sec"><h2>📅 فعاليات قادمة</h2></div><div id="ev" class="list"></div></div></div>`;
   roomsLive($('#rooms'));
-  getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(5))).then(s=>{const t=$('#top');if(t)t.innerHTML=s.docs.map((d,i)=>{const u=d.data();return `<div class="rk ${d.id===S.user.uid?'me':''}"><span>${['🥇','🥈','🥉'][i]||i+1}</span><span><a href="#/profile/${d.id}" style="text-decoration:none;color:inherit">${AVH(u.avatar)} ${esc(u.name)}</a></span><b>${u.xp} XP</b></div>`}).join('')||'<p class="muted">لسه مفيش لاعبين</p>'}).catch(()=>{});
-  getDocs(query(collection(db,'events'),orderBy('date','desc'),limit(10))).then(s=>{const a=s.docs.map(d=>d.data()).filter(e=>e.date>=Date.now()).slice(-2);const t=$('#ev');if(t)t.innerHTML=a.map(e=>`<a class="item" href="#/events" style="text-decoration:none"><span style="font-size:24px">${EVI[e.type]||'📅'}</span><div class="g"><b>${esc(e.title)}</b><div class="muted">${fmtD(e.date)}</div></div></a>`).join('')||'<p class="muted">مفيش فعاليات قريبة</p>'}).catch(()=>{});
+  getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(5))).then(s=>{const t=$('#top');if(t)t.innerHTML=s.docs.map((d,i)=>{const u=d.data();return `<div class="rk ${d.id===S.user.uid?'me':''}"><span>${['🥇','🥈','🥉'][i]||i+1}</span><span><a href="/profile/${d.id}" style="text-decoration:none;color:inherit">${AVH(u.avatar)} ${esc(u.name)}</a></span><b>${u.xp} XP</b></div>`}).join('')||'<p class="muted">لسه مفيش لاعبين</p>'}).catch(()=>{});
+  getDocs(query(collection(db,'events'),orderBy('date','desc'),limit(10))).then(s=>{const a=s.docs.map(d=>d.data()).filter(e=>e.date>=Date.now()).slice(-2);const t=$('#ev');if(t)t.innerHTML=a.map(e=>`<a class="item" href="/events" style="text-decoration:none"><span style="font-size:24px">${EVI[e.type]||'📅'}</span><div class="g"><b>${esc(e.title)}</b><div class="muted">${fmtD(e.date)}</div></div></a>`).join('')||'<p class="muted">مفيش فعاليات قريبة</p>'}).catch(()=>{});
 }
 
 /* ---------- الغرف ---------- */
@@ -606,9 +675,9 @@ function roomsLive(el){
     el.innerHTML=a.map(r=>`<div class="item"><span style="font-size:26px">${G[r.game].icon}</span><div class="g"><b>${G[r.game].name}</b><div class="muted">الهوست: ${esc(r.hostName)} • ${r.playerIds.length}/${G[r.game].max}</div></div><button class="btn sm" data-a="join" data-v="${r.id}">ادخل</button></div>`).join('')||'<p class="muted">مفيش غرف مفتوحة — اعمل غرفتك من صفحة الألعاب</p>'}));
 }
 const newPl=()=>({name:S.profile.name,avatar:S.profile.avatar,score:0});
-ACT.mk=async el=>{const k=el.dataset.v,u=S.user.uid;const r=await addDoc(collection(db,'rooms'),{game:k,code:String(1000+Math.random()*9000|0),host:u,hostName:S.profile.name,status:'lobby',players:{[u]:newPl()},playerIds:[u],state:{},createdAt:Date.now()});location.hash='#/room/'+r.id};
-ACT.join=el=>{location.hash='#/room/'+el.dataset.v};
-ACT.joinCode=async()=>{const c=$('#jc').value.trim();if(!c)return;const s=await getDocs(query(collection(db,'rooms'),where('code','==',c),limit(5)));const d=s.docs.find(x=>x.data().status==='lobby'||x.data().playerIds.includes(S.user.uid));if(!d)return toast('الكود ده مش صح أو الغرفة بدأت','bad');location.hash='#/room/'+d.id};
+ACT.mk=async el=>{const k=el.dataset.v,u=S.user.uid;const r=await addDoc(collection(db,'rooms'),{game:k,code:String(1000+Math.random()*9000|0),host:u,hostName:S.profile.name,status:'lobby',players:{[u]:newPl()},playerIds:[u],state:{},createdAt:Date.now()});go('/room/'+r.id)};
+ACT.join=el=>{go('/room/'+el.dataset.v)};
+ACT.joinCode=async()=>{const c=$('#jc').value.trim();if(!c)return;const s=await getDocs(query(collection(db,'rooms'),where('code','==',c),limit(5)));const d=s.docs.find(x=>x.data().status==='lobby'||x.data().playerIds.includes(S.user.uid));if(!d)return toast('الكود ده مش صح أو الغرفة بدأت','bad');go('/room/'+d.id)};
 function viewGames(){warmGames();warmAv();
   view().innerHTML=`<div class="sec"><h2>🌐 ألعاب جماعية مباشرة</h2></div><div class="gg">${gameCards(false,'mp')}</div>
   <div class="card" style="margin-top:18px"><b>ادخل بكود غرفة</b><div class="row"><input id="jc" inputmode="numeric" placeholder="كود من 4 أرقام" data-enter="joinCode"><button class="btn" data-a="joinCode">دخول</button></div></div>
@@ -641,7 +710,7 @@ const RX={fire:['local_fire_department','c-orange'],clap:['thumb_up','c-blue'],l
 function spawnFx(f){const e=document.createElement('div');e.className='fl';e.style.left=(8+Math.random()*78)+'%';const x=RX[f.k]||['star',''];e.innerHTML=`<span class="ms ${x[1]}">${x[0]}</span><span>${esc(f.n)}</span>`;document.body.append(e);sfx('pop');setTimeout(()=>e.remove(),2500)}
 ACT.react=el=>upd({fx:{u:me(),n:S.profile.name,k:el.dataset.v,t:Date.now()}});
 ACT.sfx=()=>{SFX_ON=!SFX_ON;try{localStorage.setItem('gz_sfx',SFX_ON?'1':'0')}catch{}if(CR)paint(view())};
-ACT.copylink=()=>{const u=location.href.split('#')[0]+'#/room/'+CR.id;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('اتنسخ رابط الغرفة','ok')).catch(()=>toast('كود الغرفة: '+CR.code))};
+ACT.copylink=async()=>{if(!CR)return;const u=roomLink(CR.id);if(await copyText(u))toast('اتنسخ رابط الغرفة ✅','ok');else prompt('انسخ رابط الغرفة:',u)};
 const optRow=(r,key,label,arr)=>{const host=r.host===me(),cur=String(opt(r,key,arr[0][0]));return `<div class="opts"><span class="muted">${label}</span>${arr.map(([v,t])=>`<button class="btn sm ${cur===String(v)?'':'ghost'}" data-a="setopt" data-k="${key}" data-v="${v}" ${host?'':'disabled'}>${t}</button>`).join('')}</div>`};
 ACT.setopt=el=>upd({[`opts.${el.dataset.k}`]:el.dataset.v});
 
@@ -656,7 +725,7 @@ function chatSync(r){
   CHAT.on=want;
   if(!want){if(CHAT.unsub){CHAT.unsub();CHAT.unsub=null}CHAT.msgs=[];CHAT.unread=0;CHAT.ready=false;const e=document.getElementById('chat');if(e)e.remove();return}
   if(!CHAT.unsub){
-    CHAT.unsub=onSnapshot(query(collection(db,'rooms',r.id,'messages'),orderBy('t','desc'),limit(60)),sn=>{
+    CHAT.unsub=onSnapshot(query(collection(db,'rooms',r.id,'messages'),orderBy('s','desc'),limit(60)),sn=>{
       const arr=sn.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})})).reverse();
       const fresh=CHAT.ready?arr.filter(m=>m.u!==me()&&!CHAT.msgs.some(o=>o.id===m.id)):[];
       CHAT.msgs=arr;CHAT.ready=true;
@@ -687,21 +756,32 @@ ACT.chsend=async()=>{
   const i=document.getElementById('chm');if(!i||!CR||!chatOn(CR))return;
   const x=i.value.replace(/\s+/g,' ').trim().slice(0,200),me_=CR.players[me()];if(!x||!me_)return;
   const now=Date.now();if(now-CHAT.last<1200)return toast('براحة شوية 😅');CHAT.last=now;i.value='';
-  try{await addDoc(collection(db,'rooms',CR.id,'messages'),{u:me(),n:me_.name,a:me_.avatar,x,t:serverTimestamp()})}
-  catch(e){console.error(e);i.value=x;toast('مقدرتش أبعت الرسالة','bad')}
+  const rid=CR.id;
+  for(let n=0;n<5;n++){
+    if(!CR||CR.id!==rid||!chatOn(CR))return;
+    try{
+      /* كل رسالة بتاخد رقم تسلسلي من السيرفر، والقواعد بتمنع رسالتين في نفس الثانية — اللي يتأخر بيتبعت أوتوماتيك بعدها */
+      await runTransaction(db,async tx=>{
+        const mref=doc(db,'rooms',rid,'meta','chat'),ms=await tx.get(mref),seq=(ms.exists()?ms.data().seq||0:0)+1;
+        tx.set(mref,{seq,t:serverTimestamp()});
+        tx.set(doc(db,'rooms',rid,'messages',String(seq).padStart(6,'0')),{u:me(),n:me_.name,a:me_.avatar,x,t:serverTimestamp(),s:seq})});
+      return}
+    catch(e){if(RETRY.includes(e.code)&&n<4){await sleep(1100+Math.random()*500);continue}
+      console.error(e);const j=document.getElementById('chm');if(j&&!j.value)j.value=x;toast('مقدرتش أبعت الرسالة','bad');return}
+  }
 };
-async function chatPurge(id){try{const sn=await getDocs(query(collection(db,'rooms',id,'messages'),limit(300)));await Promise.all(sn.docs.map(d=>deleteDoc(d.ref)))}catch(e){console.error(e)}}
+async function chatPurge(id){try{const sn=await getDocs(query(collection(db,'rooms',id,'messages'),limit(300)));await Promise.all(sn.docs.map(d=>deleteDoc(d.ref)));await deleteDoc(doc(db,'rooms',id,'meta','chat'))}catch(e){console.error(e)}}
 
 function viewRoom(id){
   const el=view();el.innerHTML=LD('داخل الغرفة…');CR=null;LASTFX=null;SIG='';
   listen(onSnapshot(doc(db,'rooms',id),async s=>{
-    if(!s.exists()){toast('الغرفة اتقفلت');location.hash='#/games';return}
+    if(!s.exists()){toast('الغرفة اتقفلت');go('/games');return}
     const r={id:s.id,...s.data()};
-    if(!G[r.game]){location.hash='#/games';return}
+    if(!G[r.game]){go('/games');return}
     if(!r.players[me()]){
-      if((r.kicked&&r.kicked[me()]||0)>Date.now()){toast('⛔ اتطردت من الغرفة دي مؤقتًا','bad');location.hash='#/games';return}
+      if((r.kicked&&r.kicked[me()]||0)>Date.now()){toast('⛔ اتطردت من الغرفة دي مؤقتًا','bad');go('/games');return}
       if(r.status==='lobby'&&r.playerIds.length<G[r.game].max){CR=r;await updateDoc(doc(db,'rooms',id),{[`players.${me()}`]:newPl(),playerIds:arrayUnion(me())});return}
-      toast('الغرفة دي شغالة أو كاملة','bad');location.hash='#/games';return}
+      toast('الغرفة دي شغالة أو كاملة','bad');go('/games');return}
     CR=r;chatSync(r);
     if(LASTFX===null)LASTFX=r.fx?.t||0;else if(r.fx&&r.fx.t>LASTFX){LASTFX=r.fx.t;spawnFx(r.fx)}
     paint(el);
@@ -731,8 +811,8 @@ function paint(el){
 }
 ACT.start=async()=>{const g=G[CR.game];if(CR.playerIds.length<g.min)return toast(`محتاجين ${g.min} لاعبين على الأقل`,'bad');const st=await g.start(CR);const o={status:'playing',state:st};CR.playerIds.forEach(u=>o[`players.${u}.score`]=0);await upd(o)};
 ACT.tolobby=()=>{const o={status:'lobby',state:{}};CR.playerIds.forEach(u=>o[`players.${u}.score`]=0);return upd(o)};
-ACT.delroom=async()=>{const id=CR.id;await chatPurge(id);await deleteDoc(doc(db,'rooms',id));location.hash='#/games'};
-ACT.leave=async()=>{const r=CR,others=r.playerIds.filter(u=>u!==me());location.hash='#/games';
+ACT.delroom=async()=>{const id=CR.id;await chatPurge(id);await deleteDoc(doc(db,'rooms',id));go('/games')};
+ACT.leave=async()=>{const r=CR,others=r.playerIds.filter(u=>u!==me());go('/games');
   if(!others.length){await chatPurge(r.id);await deleteDoc(doc(db,'rooms',r.id));return}
   const o={[`players.${me()}`]:deleteField(),playerIds:arrayRemove(me())};if(r.host===me()){o.host=others[0];o.hostName=r.players[others[0]].name}
   await updateDoc(doc(db,'rooms',r.id),o)};
@@ -890,10 +970,10 @@ G.who={name:'خمّن الشخصية',icon:'🎭',desc:'واحد بيفكر في
   lobby:r=>optRow(r,'qmax','عدد الأسئلة',[['15','15'],['20','20'],['30','30']])+optRow(r,'mins','مدة الجولة',[['4','4 دقايق'],['6','6 دقايق'],['10','10 دقايق']]),
   start(r){return{phase:'pick',thinker:pick(r.playerIds),secret:'',qa:{},wrong:{},hint:'',qmax:+opt(r,'qmax','20'),mins:+opt(r,'mins','6'),v:Date.now()}},
   render(r){const st=r.state,th=st.thinker,isTh=me()===th,tp=r.players[th];
-    const qa=Object.entries(st.qa).sort((a,b)=>a[0].localeCompare(b[0])),nq=qa.filter(([,x])=>x.t==='q').length;
+    const qa=Object.entries(st.qa).sort((a,b)=>(b[1].s||0)-(a[1].s||0)||b[0].localeCompare(a[0])),nq=qa.filter(([,x])=>x.t==='q').length;
     if(st.phase==='pick')return `<div class="card center"><h2 class="ch">🎭 اللي بيفكر: ${tp?esc(tp.name):'؟'}</h2>${isTh?`<p class="muted">اكتب حاجة في دماغك أو اختار فئة واضغط عشان نقترح لك (محدش هيشوفها)</p><div>${Object.keys(WHO).map(c=>`<button class="chipb" data-a="wsug" data-v="${esc(c)}">${c}</button>`).join('')}</div><input id="wi" placeholder="مثال: ميسي" autocomplete="off" data-enter="wpick"><button class="btn gold" data-a="wpick">تمام</button>`:'<p class="muted">⏳ مستنيينه يختار…</p>'}</div>`;
     if(st.phase==='ask'){const used=new Set(qa.map(([,x])=>x.q)),left=3-(st.wrong?.[me()]||0);
-      const feed=qa.map(([k,x])=>`<div class="fq"><div class="fqh"><span class="pav sm">${AVH(r.players[x.u]?.avatar||'')}</span><b>${esc(x.n)}</b>${x.t==='g'?'<span class="tag">تخمين</span>':''}</div><div class="fqt">${esc(x.q)}</div>${x.a?`<div class="ans a-${AQ[x.a]}">${x.a}</div>`:isTh?`<div class="row" style="margin-top:6px">${(x.t==='g'?['صح','غلط']:['نعم','لا','ممكن','مش مهم']).map(a=>`<button class="btn sm ${a==='لا'||a==='غلط'?'ghost':''}" data-a="wans" data-k="${k}" data-v="${a}">${a}</button>`).join('')}</div>`:'<span class="muted">⏳ مستني الإجابة</span>'}</div>`).join('');
+      const feed=qa.map(([k,x])=>`<div class="fq"><div class="fqh"><span class="pav sm">${AVH(r.players[x.u]?.avatar||'')}</span><b>${esc(x.n)}</b>${x.t==='g'?'<span class="tag">تخمين</span>':''}${x.s?`<span class="sq">#${x.s}</span>`:''}</div><div class="fqt">${esc(x.q)}</div>${x.a?`<div class="ans a-${AQ[x.a]}">${x.a}</div>`:isTh?`<div class="row" style="margin-top:6px">${(x.t==='g'?['صح','غلط']:['نعم','لا','ممكن','مش مهم']).map(a=>`<button class="btn sm ${a==='لا'||a==='غلط'?'ghost':''}" data-a="wans" data-k="${k}" data-v="${a}">${a}</button>`).join('')}</div>`:'<span class="muted">⏳ مستني الإجابة</span>'}</div>`).join('');
       return `<div class="card center"><div class="row"><span class="chip">اللي بيفكر: ${tp?esc(tp.name):'؟'}</span><span class="chip gold" id="wt">⏱ ${clk(st.tEnd-Date.now())}</span><span class="chip">الأسئلة ${nq}/${st.qmax}</span></div><div class="bar" style="margin:8px 0"><i style="width:${nq/st.qmax*100}%"></i></div>
       ${isTh?`<div class="secret ok" style="font-size:20px">إنت بتفكر في: ${esc(st.secret)}</div><div class="row">${nq>=8&&!st.hint?'<button class="btn ghost sm" data-a="whint">💡 اديهم تلميح</button>':''}<button class="btn ghost sm" data-a="wdraw">🎨 ${st.draw?'عدّل':'ارسم'} الشخصية</button>${st.draw?'<button class="btn ghost sm" data-a="wdrawdel">🗑 شيل الرسمة</button>':''}<button class="btn ghost sm" data-a="wreveal">🏳 اكشف الإجابة</button></div>`
       :`${left>0?`<div class="row"><input id="wq" placeholder="اكتب سؤالك أو تخمينك" autocomplete="off" data-enter="wask"><button class="btn sm" data-a="wask" data-v="q" ${nq>=st.qmax?'disabled':''}>❓ اسأل</button><button class="btn sm gold" data-a="wask" data-v="g">🎯 خمّن</button></div><p class="muted">محاولات التخمين: ${Array.from({length:3},(_,i)=>`<span class="ms ${i<left?'c-red':'c-mut'}">favorite</span>`).join('')}</p><div>${QQ.map((q,i)=>`<button class="chipb" data-a="wquick" data-v="${i}" ${used.has(q)||nq>=st.qmax?'disabled':''}>${q}</button>`).join('')}</div>`:'<p class="bad">خلصت محاولات التخمين بتاعتك</p>'}`}
@@ -957,8 +1037,36 @@ ACT.dwpub=async()=>{const st=CR?.state;if(!st||st.phase!=='ask'||me()!==st.think
   await upd({'state.draw':{img,t:Date.now()}});ACT.drwclose();toast('اتنشرت الرسمة ✅','ok')};
 ACT.wsug=el=>{const l=WHO[el.dataset.v],i=$('#wi');if(l&&i)i.value=pick(l)};
 ACT.wpick=()=>{const v=$('#wi').value.trim();if(!v)return;return upd({'state.secret':v,'state.phase':'ask','state.tEnd':Date.now()+CR.state.mins*60000})};
-const wpush=(t,txt)=>{const k=Date.now()+'_'+me().slice(0,4);sfx('pop');return upd({[`state.qa.${k}`]:{u:me(),n:S.profile.name,t,q:txt,a:null}})};
-ACT.wask=el=>{const i=$('#wq');if(!i)return;const t=el.dataset?.v==='g'?'g':'q',txt=i.value.trim();if(!txt)return;i.value='';return wpush(t,txt)};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const RETRY=['permission-denied','aborted','failed-precondition'];
+/* إرسال سؤال/تخمين: Transaction بيدّي كل رسالة رقم تسلسلي (#1, #2…) من السيرفر، والقواعد بتمنع رسالتين في نفس الثانية في الغرفة —
+   لو حد سبقك بنفس اللحظة رسالتك بتتبعت أوتوماتيك في الثانية اللي بعدها بدل ما تضيع */
+let WBUSY=false;
+async function wpush(t,txt){
+  if(WBUSY||!CR)return false;WBUSY=true;const rid=CR.id;
+  try{
+    for(let i=0;i<5;i++){
+      let res;
+      try{
+        res=await runTransaction(db,async tx=>{
+          const ref=doc(db,'rooms',rid),sn=await tx.get(ref);if(!sn.exists())return 'gone';
+          const st=sn.data().state||{};
+          if(st.phase!=='ask'||st.thinker===me())return 'closed';
+          const qa=Object.values(st.qa||{});
+          if(qa.some(x=>x.q===txt))return 'dup';
+          if(t==='q'&&qa.filter(x=>x.t==='q').length>=(st.qmax||20))return 'full';
+          if(t==='g'&&(st.wrong?.[me()]||0)>=3)return 'nog';
+          const seq=(st.seq||0)+1;
+          tx.update(ref,{[`state.qa.${String(seq).padStart(5,'0')}`]:{u:me(),n:S.profile.name,t,q:txt,a:null,s:seq},'state.seq':seq,'state.lastT':serverTimestamp()});
+          return 'ok'});
+      }catch(e){
+        if(RETRY.includes(e.code)&&i<4){await sleep(1100+Math.random()*500);continue}
+        console.error(e);toast('مقدرتش أبعت — جرّب تاني','bad');return false}
+      if(res==='ok'){sfx('pop');return true}
+      toast({dup:'السؤال ده اتسأل قبل كده',full:'الأسئلة خلصت',nog:'خلصت تخميناتك',closed:'الجولة مش شغالة دلوقتي',gone:'الغرفة اتقفلت'}[res]||'مقدرتش أبعت','bad');return false}
+    return false
+  }finally{WBUSY=false}}
+ACT.wask=el=>{const i=$('#wq');if(!i)return;const t=el.dataset?.v==='g'?'g':'q',txt=i.value.trim();if(!txt)return;i.value='';return wpush(t,txt).then(ok=>{const j=$('#wq');if(!ok&&j&&!j.value)j.value=txt})};
 ACT.wquick=el=>wpush('q',QQ[+el.dataset.v]);
 function wend(r,winner,noPts){const st=r.state,nq=Object.values(st.qa).filter(x=>x.t==='q').length,o={'state.phase':'result','state.winner':winner||null,'state.noPts':!!noPts};
   if(!noPts){if(winner){o[`players.${winner}.score`]=increment(Math.max(30,100-nq*4));o[`players.${st.thinker}.score`]=increment(30)}else o[`players.${st.thinker}.score`]=increment(60)}return upd(o)}
@@ -974,7 +1082,7 @@ ACT.wnew=()=>{const st=CR.state,ids=CR.playerIds,n=ids[(ids.indexOf(st.thinker)+
 const QGP=['linear-gradient(135deg,#8b3dff,#2f7bff)','linear-gradient(135deg,#0a9a9a,#2f7bff)','linear-gradient(135deg,#ff7a00,#c0267a)','linear-gradient(135deg,#16a36b,#6fb800)','linear-gradient(135deg,#c0267a,#7a2cff)'];
 const QGR={hollow:'linear-gradient(135deg,#3a4a8a,#0f1b4d)',bomb:'linear-gradient(135deg,#ff4d6d,#ff7a00)',pubg:'linear-gradient(135deg,#ffb400,#b85c00)',roblox:'linear-gradient(135deg,#2f7bff,#00b2ff)'};
 async function viewQuiz(){
-  view().innerHTML=QGW?'':LD('بنجهّز الألعاب…');await warmGames();if(!view()||!location.hash.startsWith('#/quiz'))return;
+  view().innerHTML=QGW?'':LD('بنجهّز الألعاب…');await warmGames();if(!view()||!location.pathname.startsWith('/quiz'))return;
   const qg=k=>QGR[k]||QGP[[...k].reduce((a,c)=>a+c.charCodeAt(0),0)%QGP.length];
   view().innerHTML=`<div class="sec"><h2>🧠 جيمر كويز</h2></div><p class="muted">اختار لعبتك — 10 أسئلة، 20 ثانية للسؤال. معاك 3 مساعدات: 50/50 وتخطي و+10 ثواني. كل ما تجاوب صح ورا بعض نقاطك بتتضاعف!</p>
   <div class="gg" style="margin-top:12px">${Object.entries(QG).map(([k,g])=>`<button class="gc ql" style="--g:${qg(k)}" data-a="qstart" data-v="${k}">${g.logo?`<span class="ic gl"><img src="${esc(g.logo)}" alt="${esc(g.name)}"></span>`:`<span class="ic">${g.icon}</span>`}<b>${esc(g.name)}</b><span>أفضل نتيجة: ${S.profile.scores?.['quiz_'+k]||0}</span><em class="go">ابدأ التحدي ←</em></button>`).join('')}</div>`;
@@ -1018,7 +1126,7 @@ function answer(i){if(!Q||Q.locked)return;if(i>=0&&Date.now()-Q.t0<700)return to
 async function endQuiz(){const {k,score,right,qs,log}=Q,tot=qs.length;Q.locked=true;
   const stars=right>=tot?3:right>=tot*.7?2:right>=tot*.4?1:0,prev=S.profile.scores?.['quiz_'+k]||0;
   view().innerHTML=`<div class="card center"><div class="stars">${[1,2,3].map(n=>`<span class="ms star ${n<=stars?'on':''}" style="animation-delay:${n*.25}s">star</span>`).join('')}</div><h2 class="ch">خلصت! ${right}/${tot} صح</h2><h1 class="gold">${score} نقطة</h1>
-  <p class="muted">${score>prev?'🏆 رقم قياسي جديد!':'أفضل نتيجة: '+prev} • أطول سلسلة: ${Q.best}</p><div class="row"><button class="btn" data-a="qstart" data-v="${k}">🔄 تاني</button><a class="btn ghost" href="#/quiz">لعبة تانية</a></div></div>
+  <p class="muted">${score>prev?'🏆 رقم قياسي جديد!':'أفضل نتيجة: '+prev} • أطول سلسلة: ${Q.best}</p><div class="row"><button class="btn" data-a="qstart" data-v="${k}">🔄 تاني</button><a class="btn ghost" href="/quiz">لعبة تانية</a></div></div>
   <div class="card"><b>مراجعة الإجابات</b>${log.map(x=>`<div class="qa">${esc(x.q)}<br>${x.sk?'⏭':x.ok?'✅':'❌'} الإجابة الصح: <b>${esc(x.c)}</b>${!x.ok&&!x.sk&&x.a?` <span class="muted">— إجابتك: ${esc(x.a)}</span>`:''}</div>`).join('')}</div>`;
   if(right>=tot*.7){confetti();sfx('win')}
   await finalize('q'+Date.now(),{xp:score,win:right>=tot*.7,g:'quiz',sc:(QG[k]?.name||'')+' • '+right+'/'+tot,extra:right===tot?{'scores.quizPerfect':increment(1)}:{}});await best('quiz',score);await best('quiz_'+k,score)}
@@ -1095,7 +1203,7 @@ function playReaction(el){
 const TXT=['الصبر مفتاح الفرج واللي يجتهد يوصل لهدفه','لعبنا واتحمسنا وكسبنا الجولة في آخر ثانية','الفريق القوي بيتبني بالتعاون مش بالأسماء','كل لاعب محترف بدأ مرة من الصفر وكمل','سرعة الأصابع مع تركيز العقل بتصنع البطل'];
 function playTyping(el){
   const t=pick(TXT);let st=0,done=false,prev=0,strikes=0;
-  el.innerHTML=`<div class="card center"><h2 class="ch">⌨️ سرعة الكتابة</h2><p class="muted">اكتب الجملة بإيدك — اللصق والنسخ ممنوعين • أفضل سرعة: ${S.profile.scores?.typing||0} كلمة/دقيقة</p><div class="ttxt nocopy" id="tt"></div><div class="bar"><i id="tp" style="width:0%"></i></div><textarea id="ti" rows="2" placeholder="ابدأ الكتابة هنا…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea><div id="tr" class="chip">⏱ 0.0ث</div><br><a class="btn ghost sm" href="#/play/typing" data-a="again" style="margin-top:8px">🔄 جملة جديدة</a></div>`;
+  el.innerHTML=`<div class="card center"><h2 class="ch">⌨️ سرعة الكتابة</h2><p class="muted">اكتب الجملة بإيدك — اللصق والنسخ ممنوعين • أفضل سرعة: ${S.profile.scores?.typing||0} كلمة/دقيقة</p><div class="ttxt nocopy" id="tt"></div><div class="bar"><i id="tp" style="width:0%"></i></div><textarea id="ti" rows="2" placeholder="ابدأ الكتابة هنا…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea><div id="tr" class="chip">⏱ 0.0ث</div><br><a class="btn ghost sm" href="/play/typing" data-a="again" style="margin-top:8px">🔄 جملة جديدة</a></div>`;
   const ti=$('#ti');
   const paintT=v=>{$('#tt').innerHTML=[...t].map((ch,i)=>`<span class="${i<v.length?(v[i]===ch?'tk':'tb'):''}">${esc(ch)}</span>`).join('');$('#tp').style.width=Math.min(100,v.length/t.length*100)+'%'};
   paintT('');
@@ -1122,7 +1230,7 @@ ACT.lbtab=async el=>{const k=el.dataset.v,t=LBT[k];document.querySelectorAll('.t
   const draw=h=>{const b=$('#lb'),on=document.querySelector('.tabs button.on');if(b&&on&&on.dataset.v===k)b.innerHTML=h};
   const c=LBC[k];box.innerHTML=c?c.h:SK(6);if(c&&Date.now()-c.t<30000)return;
   let s;try{s=await getDocs(query(collection(db,'users'),orderBy(t.f,t.d),limit(20)))}catch(e){console.error(e);if(!c)draw('<p class="muted center">مش قادر أحمّل المتصدرين دلوقتي… جرّب تاني</p>');return}
-  const h=s.docs.map((d,i)=>{const u=d.data();return `<div class="rk ${d.id===S.user.uid?'me':''}"><span>${['🥇','🥈','🥉'][i]||i+1}</span><span><a href="#/profile/${d.id}" style="text-decoration:none;color:inherit">${AVH(u.avatar)} ${esc(u.name)}</a> <span class="chip">Lv ${lvl(u.xp)}</span></span><b class="gold">${getp(u,t.f)}${t.u}</b></div>`}).join('')||'<p class="muted center">لسه مفيش نتائج هنا — كن الأول!</p>';LBC[k]={h,t:Date.now()};draw(h)};
+  const h=s.docs.map((d,i)=>{const u=d.data();return `<div class="rk ${d.id===S.user.uid?'me':''}"><span>${['🥇','🥈','🥉'][i]||i+1}</span><span><a href="/profile/${d.id}" style="text-decoration:none;color:inherit">${AVH(u.avatar)} ${esc(u.name)}</a> <span class="chip">Lv ${lvl(u.xp)}</span></span><b class="gold">${getp(u,t.f)}${t.u}</b></div>`}).join('')||'<p class="muted center">لسه مفيش نتائج هنا — كن الأول!</p>';LBC[k]={h,t:Date.now()};draw(h)};
 
 /* ---------- الفعاليات ---------- */
 const EVI={tournament:'🏆',challenge:'⚡',event:'🎉'},EVN={tournament:'بطولة',challenge:'تحدي',event:'فعالية'};
@@ -1164,7 +1272,7 @@ async function viewProfile(uid){
   const mine=!uid||uid===me(),id=mine?me():uid;let p;if(mine)await warmAv();
   if(mine)p=S.profile;
   else{view().innerHTML=SK(1,'h')+SK(3);
-    try{const sn=await getDoc(doc(db,'users',uid));if(!location.hash.startsWith('#/profile'))return;
+    try{const sn=await getDoc(doc(db,'users',uid));if(!location.pathname.startsWith('/profile'))return;
       if(!sn.exists()){view().innerHTML='<div class="card center">اللاعب مش موجود</div>';return}p=sn.data()}
     catch{view().innerHTML='<div class="card center">مش قادر أحمّل البروفايل دلوقتي</div>';return}}
   pickedAv=p.avatar;CARD={id,p,blob:null};
@@ -1189,8 +1297,8 @@ async function viewProfile(uid){
     ${mo.length?`<div class="mo">${mo.map(([k,v])=>`<div class="${k===MK()?'cur':''}"><i style="height:${Math.max(4,Math.round((+v.xp||0)/mx*80))}px"></i>${new Date(+k.slice(1,5),+k.slice(5)-1,1).toLocaleDateString('ar-EG',{month:'short'})}</div>`).join('')}</div>`:''}</div>
   <div class="card"><b>🎖️ الإنجازات</b><div>${BADGES.map(b=>`<span class="badge ${have.has(b.id)?'':'lock'}" title="${b.d}">${b.n}${have.has(b.id)?'':' — '+b.d}</span>`).join('')}</div></div>
   ${mine?`<div class="card"><b>✏️ تعديل البروفايل</b><div class="av">${AV.map(a=>`<button data-a="pickav" data-v="${a}" class="${a===p.avatar?'on':''}">${a}</button>`).join('')}</div>
-  <div class="avt">🖼️ أفاتارات أساسية</div><div class="avi">${AVIMG.map(([f,n])=>`<button data-a="pickav" data-v="img:${f}" class="${'img:'+f===p.avatar?'on':''}" title="${n}"><img src="${AVDIR}${f}" alt="${n}" loading="lazy" decoding="async"><span>${n}</span></button>`).join('')}</div>${(p.exAv||[]).filter(v=>avFile(v)&&String(v).startsWith('img:ex/')).length?`<div class="avt">⭐ أفاتارات حصرية ليك</div><div class="avi">${p.exAv.filter(v=>avFile(v)&&String(v).startsWith('img:ex/')).map(v=>`<button data-a="pickav" data-v="${esc(v)}" class="${v===p.avatar?'on':''}"><img src="${AVDIR}${avFile(v)}" alt="" loading="lazy" decoding="async"><span>حصري</span></button>`).join('')}</div>`:''}<input id="pn" value="${esc(p.name)}" maxlength="16"><button class="btn" style="margin-top:6px" data-a="saveprof">حفظ</button></div>
-  <button class="btn ghost" data-a="logout" style="width:100%">تسجيل خروج</button>`:`<a class="btn ghost" href="#/leaderboard" style="width:100%;text-align:center">← رجوع للمتصدرين</a>`}`;
+  <div class="avt">🖼️ أفاتارات أساسية</div><div class="avi">${AVIMG.map(([f,n])=>`<button data-a="pickav" data-v="img:${f}" class="${'img:'+f===p.avatar?'on':''}" title="${n}"><img class="${avCls(AVDIR+f)}" src="${AVDIR}${f}" alt="${n}" decoding="async"><span>${n}</span></button>`).join('')}</div>${(p.exAv||[]).filter(v=>avFile(v)&&String(v).startsWith('img:ex/')).length?`<div class="avt">⭐ أفاتارات حصرية ليك</div><div class="avi">${p.exAv.filter(v=>avFile(v)&&String(v).startsWith('img:ex/')).map(v=>`<button data-a="pickav" data-v="${esc(v)}" class="${v===p.avatar?'on':''}"><img class="${avCls(AVDIR+avFile(v))}" src="${AVDIR}${avFile(v)}" alt="" decoding="async"><span>حصري</span></button>`).join('')}</div>`:''}<input id="pn" value="${esc(p.name)}" maxlength="16"><button class="btn" style="margin-top:6px" data-a="saveprof">حفظ</button></div>
+  <button class="btn ghost" data-a="logout" style="width:100%">تسجيل خروج</button>`:`<a class="btn ghost" href="/leaderboard" style="width:100%;text-align:center">← رجوع للمتصدرين</a>`}`;
   drawCard(p).then(b=>{if(CARD.id===id)CARD.blob=b}).catch(()=>{});
 }
 ACT.pickav=el=>{pickedAv=el.dataset.v;document.querySelectorAll('.av button,.avi button').forEach(b=>b.classList.toggle('on',b.dataset.v===pickedAv));$('#bigav').innerHTML=AVH(pickedAv)};
@@ -1228,20 +1336,20 @@ async function drawCard(p){
   x.fillStyle='#97a0d0';x.font='600 26px Cairo,sans-serif';x.fillText(new Date().toLocaleDateString('ar-EG',{month:'long',year:'numeric'}),W/2,1285);
   return await new Promise(r=>c.toBlob(r,'image/png'));
 }
-const profLink=id=>location.origin+location.pathname+'#/profile/'+id;
 ACT.sharecard=async()=>{
   const p=CARD.p;if(!p)return;let blob=CARD.blob;if(!blob){toast('بجهّز الكارت…');blob=await drawCard(p)}
   const f=new File([blob],'gz-player-card.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Player Card — '+p.name,text:'كارت '+p.name+' في GZ Arena',url:profLink(CARD.id)});return}catch(e){if(e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gz-player-card.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('اتحمّل الكارت ✅','ok')};
-ACT.copyprofile=async()=>{const u=profLink(CARD.id);try{await navigator.clipboard.writeText(u);toast('اتنسخ الرابط ✅','ok')}catch{prompt('انسخ الرابط:',u)}};
+ACT.copyprofile=async()=>{if(!CARD.id)return;const u=profLink(CARD.id);if(await copyText(u))toast('اتنسخ رابط البروفايل ✅','ok');else prompt('انسخ رابط البروفايل:',u)};
 
 /* ---------- لوحة الأدمن ---------- */
 let AT='q',ADR=null,ADU={},ADRM={};
-function viewAdmin(){
+function viewAdmin(arg){
   if(!S.admin){view().innerHTML='<div class="card center">🔒 للأدمن بس</div>';return}
+  if(arg)AT=ADMIN_TABS[arg]||AT;else history.replaceState(null,'','/admin/'+ADMIN_SLUG[AT||'q']);
   view().innerHTML=`<h2>⚙️ لوحة الأدمن</h2><div class="tabs">${[['q','🧠 الأسئلة'],['g','🎮 ألعاب الكويز'],['p','🧩 الألغاز'],['e','📅 الفعاليات'],['r','🚪 الغرف'],['av','🖼️ الأفاتارات'],['u','👥 اللاعبين']].map(([k,n])=>`<button class="btn ghost sm" data-a="atab" data-v="${k}">${n}</button>`).join('')}</div><div id="at"></div>`;adminTab(AT)}
-ACT.atab=el=>adminTab(el.dataset.v);
+ACT.atab=el=>{const t=el.dataset.v;if(ADMIN_SLUG[t])history.pushState(null,'','/admin/'+ADMIN_SLUG[t]);adminTab(t)};
 async function adminTab(t){if(ADR){ADR();ADR=null}AT=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===t));const box=$('#at');if(!box)return;box.innerHTML=LD();
   if(t==='q'||t==='g')await loadGames();
   if(t==='g'){
@@ -1262,7 +1370,7 @@ async function adminTab(t){if(ADR){ADR();ADR=null}AT=t;document.querySelectorAll
     box.innerHTML=`<div class="card"><b>➕ إضافة أفاتار</b><p class="muted">ارفع الصورة على الريبو في <span dir="ltr">assets/avatars/</span> الأول، وبعدين اكتب اسم الملف هنا.</p>
       <div class="row" style="gap:8px"><img id="avp" class="aimg" style="width:56px;height:56px;opacity:.25" alt=""><input id="avf" dir="ltr" placeholder="Example.png" data-in="avpreview" style="flex:1;margin:0"></div>
       <input id="avn" placeholder="الاسم اللي هيظهر للاعبين" maxlength="24" style="margin-top:8px"><button class="btn gold" style="margin-top:6px" data-a="avadd">➕ إضافة</button></div>
-    <div class="card"><b>🖼️ الأفاتارات الحالية (${AVIMG.length})</b><div class="avgrid">${AVIMG.map(([f,n])=>`<div class="avc"><img src="${AVDIR}${esc(f)}" loading="lazy" decoding="async" alt=""><b>${esc(n)}</b><span dir="ltr">${esc(f)}</span><div class="row" style="justify-content:center;gap:6px"><button class="btn sm ghost" data-a="avren" data-f="${esc(f)}">✏️ الاسم</button><button class="btn sm ghost" data-a="avdel" data-f="${esc(f)}">🗑 حذف</button></div></div>`).join('')}</div>
+    <div class="card"><b>🖼️ الأفاتارات الحالية (${AVIMG.length})</b><div class="avgrid">${AVIMG.map(([f,n])=>`<div class="avc"><img class="${avCls(AVDIR+f)}" src="${AVDIR}${esc(f)}" decoding="async" alt=""><b>${esc(n)}</b><span dir="ltr">${esc(f)}</span><div class="row" style="justify-content:center;gap:6px"><button class="btn sm ghost" data-a="avren" data-f="${esc(f)}">✏️ الاسم</button><button class="btn sm ghost" data-a="avdel" data-f="${esc(f)}">🗑 حذف</button></div></div>`).join('')}</div>
       <p class="muted" style="margin-top:8px">الأفاتار الحصري للاعب معين بتديره من تاب 👥 اللاعبين ← ⚙️ إدارة.</p></div>`}
   if(t==='r'){box.innerHTML=SK(3);
     ADR=onSnapshot(collection(db,'rooms'),sn=>{const b=$('#at');if(!b||AT!=='r')return;ADRM={};
