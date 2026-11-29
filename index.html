@@ -332,6 +332,15 @@ header .links{display:none;gap:4px;margin-inline-start:14px}
 .nf h2{margin:8px 0 4px}
 .nf-path{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 14px;border-radius:99px;background:#0a0f2a;border:1px solid var(--line);color:var(--gold);font-size:13px}
 @media(prefers-reduced-motion:reduce){.nf-orb,.nf-orb img{animation:none}}
+.cvz{border:2px dashed var(--line);border-radius:16px;padding:20px 14px;text-align:center;color:var(--mut);transition:border-color .2s,background .2s}
+.cvz.on{border-color:var(--gold);background:#ffb40012}.cvz label{cursor:pointer;display:block;font-weight:600}
+.cvopt{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:12px 0}
+.cvopt label{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.cvopt select{width:auto;margin:0;padding:6px 8px;font-size:13px}.cvopt input[type=range]{width:110px;margin:0}
+.cvi{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:14px;margin:8px 0;background:#0a0f2a}
+.cvi>img,.cvph{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;background:#111838;display:grid;place-items:center;font-size:22px}
+.cvi .g{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.cvi input{margin:0;padding:6px 8px;font-size:13px}
+.cvi .sz{font-size:12px;color:var(--mut);direction:ltr;text-align:right}.cvi .sz b{color:var(--ok)}
 </style>
 <script>try{var _a=localStorage.getItem('gz_myav');if(_a&&/^[\w\/.-]+\.(png|webp|jpe?g|gif)$/i.test(_a)){var _l=document.createElement('link');_l.rel='preload';_l.as='image';_l.href='assets/avatars/'+_a;document.head.appendChild(_l)}}catch(e){}</script>
 </head>
@@ -1367,11 +1376,15 @@ async function adminTab(t){if(ADR){ADR();ADR=null}AT=t;document.querySelectorAll
   if(t==='u'){const s=await getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(300)));ADU={};
     box.innerHTML=`<input id="usr" data-in="usrfilter" placeholder="🔎 دوّر باسم لاعب…" style="margin-bottom:8px"><div class="list" id="ul">${s.docs.map(d=>{const u=d.data();ADU[d.id]=u;const bn=banInfo(u);return `<div class="item" data-n="${esc((u.name||'').toLowerCase())}"><span style="font-size:24px">${AVH(u.avatar)}</span><div class="g">${esc(u.name)} ${bn?(bn.perm?'<span class="chip">🚫 محظور</span>':'<span class="chip">⏳ مطرود</span>'):''}${(u.exAv||[]).length?'<span class="chip gold">⭐ حصري</span>':''}<div class="muted">Lv ${lvl(u.xp)} • ${u.xp} XP • ${u.wins||0} فوز</div></div><button class="btn sm ghost" data-a="gxp" data-v="${d.id}">+50 XP</button><button class="btn sm" data-a="uadm" data-v="${d.id}">⚙️ إدارة</button></div>`}).join('')}</div>`}
   if(t==='av'){box.innerHTML=SK(3);await warmAv(true);if(AT!=='av')return;
-    box.innerHTML=`<div class="card"><b>➕ إضافة أفاتار</b><p class="muted">ارفع الصورة على الريبو في <span dir="ltr">assets/avatars/</span> الأول، وبعدين اكتب اسم الملف هنا.</p>
+    box.innerHTML=`<div class="card"><b>🪄 محوّل الصور</b><p class="muted">اختار صور بأي حجم من جهازك، وهنقصّها مربعة ونصغّرها ونضغطها بالمواصفات المطلوبة، وتنزّلها ZIP جاهز. فكّه وارفع محتواه على الريبو (بنفس مسار <span dir="ltr">assets/avatars/</span>)، وبعدين دوس "ضيفهم للقايمة".</p>
+      <div class="cvz" id="cvz"><label>📂 اختار الصور أو اسحبها هنا<input type="file" accept="image/*" multiple hidden data-ch="cvfiles"></label></div>
+      <div class="cvopt">${cvOptsHTML()}</div><div id="cvl"></div>
+      <div class="row" style="gap:8px;margin-top:8px"><button class="btn gold" data-a="cvzip">⬇️ تنزيل الكل ZIP</button><button class="btn" data-a="cvadd">➕ ضيفهم للقايمة (بعد رفعهم)</button><button class="btn ghost" data-a="cvclear">مسح</button></div></div>
+    <div class="card"><b>➕ إضافة أفاتار</b><p class="muted">ارفع الصورة على الريبو في <span dir="ltr">assets/avatars/</span> الأول، وبعدين اكتب اسم الملف هنا.</p>
       <div class="row" style="gap:8px"><img id="avp" class="aimg" style="width:56px;height:56px;opacity:.25" alt=""><input id="avf" dir="ltr" placeholder="Example.png" data-in="avpreview" style="flex:1;margin:0"></div>
       <input id="avn" placeholder="الاسم اللي هيظهر للاعبين" maxlength="24" style="margin-top:8px"><button class="btn gold" style="margin-top:6px" data-a="avadd">➕ إضافة</button></div>
     <div class="card"><b>🖼️ الأفاتارات الحالية (${AVIMG.length})</b><div class="avgrid">${AVIMG.map(([f,n])=>`<div class="avc"><img class="${avCls(AVDIR+f)}" src="${AVDIR}${esc(f)}" decoding="async" alt=""><b>${esc(n)}</b><span dir="ltr">${esc(f)}</span><div class="row" style="justify-content:center;gap:6px"><button class="btn sm ghost" data-a="avren" data-f="${esc(f)}">✏️ الاسم</button><button class="btn sm ghost" data-a="avdel" data-f="${esc(f)}">🗑 حذف</button></div></div>`).join('')}</div>
-      <p class="muted" style="margin-top:8px">الأفاتار الحصري للاعب معين بتديره من تاب 👥 اللاعبين ← ⚙️ إدارة.</p></div>`}
+      <p class="muted" style="margin-top:8px">الأفاتار الحصري للاعب معين بتديره من تاب 👥 اللاعبين ← ⚙️ إدارة.</p></div>`;cvInit()}
   if(t==='r'){box.innerHTML=SK(3);
     ADR=onSnapshot(collection(db,'rooms'),sn=>{const b=$('#at');if(!b||AT!=='r')return;ADRM={};
       const rs=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));rs.forEach(r=>ADRM[r.id]=r);
@@ -1464,6 +1477,110 @@ ACT.exgrant=async el=>{if(!needAdmin())return;const id=el.dataset.v,name=($('#ex
   await updateDoc(doc(db,'users',id),o);$('#modal').innerHTML='';toast('اتمنح الأفاتار الحصري ⭐','ok');adminTab('u')};
 ACT.exrevoke=async el=>{if(!needAdmin())return;const id=el.dataset.v,val=el.dataset.n,o={exAv:arrayRemove(val)};if(ADU[id]?.avatar===val)o.avatar='😎';
   await updateDoc(doc(db,'users',id),o);$('#modal').innerHTML='';toast('اتسحب الأفاتار','ok');adminTab('u')};
+/* ---------- محوّل الصور (أدمن): قص مربع + تصغير + ضغط + ZIP — كله على جهاز الأدمن ---------- */
+const CV={items:[],opts:{size:256,fmt:'webp',q:82,dest:'basic'},busy:false};
+const CV_MIME={webp:'image/webp',png:'image/png',jpg:'image/jpeg'};
+const fmtKB=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const imgOk=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(true);i.onerror=()=>r(false);i.src=u});
+const cvSlug=n=>String(n||'').replace(/\.[^.]*$/,'').normalize('NFKD').replace(/[^\w-]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'avatar';
+async function cvEncode(file,size,fmt,q){
+  const bmp=await createImageBitmap(file);
+  const s=Math.min(bmp.width,bmp.height),sx=(bmp.width-s)/2,sy=(bmp.height-s)/2;   /* قص مربع من النص */
+  let cur=document.createElement('canvas');cur.width=cur.height=s;cur.getContext('2d').drawImage(bmp,sx,sy,s,s,0,0,s,s);if(bmp.close)bmp.close();
+  const target=Math.min(size,s);                                                   /* مفيش تكبير */
+  while(cur.width/2>=target){const n=document.createElement('canvas');n.width=n.height=Math.floor(cur.width/2);const x=n.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(cur,0,0,n.width,n.height);cur=n}
+  const out=document.createElement('canvas');out.width=out.height=target;const ox=out.getContext('2d');
+  if(fmt==='jpg'){ox.fillStyle='#fff';ox.fillRect(0,0,target,target)}
+  ox.imageSmoothingQuality='high';ox.drawImage(cur,0,0,target,target);
+  const mime=CV_MIME[fmt];
+  const blob=await new Promise(r=>out.toBlob(r,mime,fmt==='png'?undefined:q/100));
+  if(!blob)throw new Error('encode');
+  const real=Object.keys(CV_MIME).find(k=>CV_MIME[k]===blob.type)||'png';          /* لو المتصفح مش بيدعم الصيغة بيرجع PNG */
+  return{blob,w:target,fmt:real};
+}
+const CRC32T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u8=>{let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC32T[(c^u8[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function makeZip(files){ /* files:[{name,data:Uint8Array}] — ضغط "store" لأن الصور مضغوطة أصلًا */
+  const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  const d=new Date(),dt=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),dd=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  for(const f of files){const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+    const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(10,dt,true);lh.setUint16(12,dd,true);lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);lh.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(lh.buffer),nm,f.data);
+    const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(12,dt,true);ch.setUint16(14,dd,true);ch.setUint32(16,crc,true);ch.setUint32(20,sz,true);ch.setUint32(24,sz,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+    cd.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+sz}
+  const cds=cd.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cds,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type:'application/zip'});
+}
+
+/* ---- واجهة المحوّل ---- */
+const cvSig=o=>[o.size,o.fmt,o.q].join('|');
+const cvTimer={t:null};
+function cvFix(){const seen=new Set();CV.items.forEach(it=>{if(!it.fmt&&!it.blob)return;let base=it.file.replace(/\.[^.]*$/,''),ext='.'+(it.fmt||CV.opts.fmt),n=base,k=2;while(seen.has((n+ext).toLowerCase()))n=base+'-'+(k++);it.file=n+ext;seen.add(it.file.toLowerCase())})}
+async function cvEncodeAll(){
+  if(CV.busy){CV.again=true;return}CV.busy=true;
+  try{do{CV.again=false;const o={...CV.opts};
+    for(const it of CV.items){if(it.blob&&it.sig===cvSig(o))continue;it.busy=true;cvRender();
+      try{const r=await cvEncode(it.src,o.size,o.fmt,o.q);if(it.url)URL.revokeObjectURL(it.url);
+        it.blob=r.blob;it.w=r.w;it.fmt=r.fmt;it.url=URL.createObjectURL(r.blob);it.sig=cvSig(o);it.err=null;
+        it.file=(it.fileEdited?it.file.replace(/\.[^.]*$/,''):cvSlug(it.srcName))+'.'+r.fmt}
+      catch(e){console.error(e);it.err='الصيغة مش مدعومة أو الملف تالف'}
+      it.busy=false}
+    cvRender()}while(CV.again)}
+  finally{CV.busy=false;cvRender()}}
+function cvAdd(files){
+  const imgs=[...files].filter(f=>/^image\//.test(f.type)||/\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(f.name));
+  if(!imgs.length)return toast('اختار ملفات صور','bad');
+  if(CV.items.length+imgs.length>40)return toast('الحد الأقصى 40 صورة في المرة','bad');
+  imgs.forEach(f=>CV.items.push({src:f,srcName:f.name,name:f.name.replace(/\.[^.]*$/,'').replace(/[-_]+/g,' ').trim().slice(0,24)||'أفاتار',file:cvSlug(f.name)+'.'+CV.opts.fmt,orig:f.size}));
+  cvEncodeAll()}
+function cvRender(){
+  const box=document.getElementById('cvl');if(!box)return;cvFix();
+  const tot=CV.items.reduce((a,i)=>a+i.orig,0),out=CV.items.reduce((a,i)=>a+(i.blob?i.blob.size:0),0);
+  box.innerHTML=CV.items.length?CV.items.map((it,i)=>{
+    const ex=CV.opts.dest==='basic'&&it.blob&&AVIMG.some(x=>x[0].toLowerCase()===it.file.toLowerCase());
+    return `<div class="cvi">${it.url?`<img src="${it.url}" alt="">`:`<div class="cvph">${it.err?'⚠️':'⏳'}</div>`}<div class="g"><input data-ch="cvname" data-i="${i}" value="${esc(it.name)}" maxlength="24" placeholder="الاسم اللي هيظهر للاعبين"><input dir="ltr" data-ch="cvfile" data-i="${i}" value="${esc(it.file)}" placeholder="file-name">${it.err?`<div class="sz" style="color:var(--bad)">${it.err}</div>`:it.blob&&!it.busy?`<div class="sz">${fmtKB(it.orig)} ← <b>${fmtKB(it.blob.size)}</b> (−${Math.max(0,Math.round((1-it.blob.size/it.orig)*100))}%) • ${it.w}×${it.w}${ex?' • <span style="color:var(--gold)">هيستبدل ملف موجود</span>':''}</div>`:'<div class="sz">بيتحوّل…</div>'}</div><button class="btn sm ghost" data-a="cvdel" data-i="${i}" aria-label="شيل">✕</button></div>`}).join('')
+    +`<p class="muted" style="margin-top:8px">الإجمالي: <span dir="ltr">${fmtKB(tot)} ← <b style="color:var(--ok)">${fmtKB(out)}</b></span></p>`:'';
+}
+const cvOptsHTML=()=>{const o=CV.opts,sel=(v,x)=>v==x?' selected':'';return `<label>المقاس<select id="cvs" data-ch="cvopt">${[192,256,320,512].map(n=>`<option value="${n}"${sel(o.size,n)}>${n}×${n}${n===256?' (موصى به)':''}</option>`).join('')}</select></label>
+  <label>الصيغة<select id="cvfm" data-ch="cvopt"><option value="webp"${sel(o.fmt,'webp')}>WebP (الأخف)</option><option value="jpg"${sel(o.fmt,'jpg')}>JPG</option><option value="png"${sel(o.fmt,'png')}>PNG (أتقل)</option></select></label>
+  <label id="cvqw" style="${o.fmt==='png'?'display:none':''}">الجودة <input id="cvq" type="range" min="50" max="95" value="${o.q}" data-in="cvopt" data-ch="cvopt" style="width:110px"><b id="cvqv">${o.q}</b></label>
+  <label>الوجهة<select id="cvd" data-ch="cvopt"><option value="basic"${sel(o.dest,'basic')}>أفاتار أساسي</option><option value="exclusive"${sel(o.dest,'exclusive')}>أفاتار حصري</option></select></label>`};
+function cvInit(){
+  const z=document.getElementById('cvz');
+  if(z){['dragenter','dragover'].forEach(ev=>z.addEventListener(ev,e=>{e.preventDefault();z.classList.add('on')}));
+    ['dragleave','drop'].forEach(ev=>z.addEventListener(ev,e=>{e.preventDefault();z.classList.remove('on')}));
+    z.addEventListener('drop',e=>cvAdd(e.dataTransfer.files))}
+  cvRender();if(CV.items.some(i=>!i.blob))cvEncodeAll()}
+ACT.cvfiles=el=>{if(!el.files||!el.files.length)return;cvAdd(el.files);el.value=''};
+ACT.cvopt=()=>{const g=id=>document.getElementById(id);if(!g('cvs'))return;
+  CV.opts={size:+g('cvs').value,fmt:g('cvfm').value,q:+g('cvq').value,dest:g('cvd').value};
+  g('cvqv').textContent=CV.opts.q;g('cvqw').style.display=CV.opts.fmt==='png'?'none':'';
+  clearTimeout(cvTimer.t);cvTimer.t=setTimeout(cvEncodeAll,300);cvRender()};
+ACT.cvname=el=>{const it=CV.items[+el.dataset.i];if(it)it.name=el.value.trim().slice(0,24)};
+ACT.cvfile=el=>{const it=CV.items[+el.dataset.i];if(!it)return;it.file=cvSlug(el.value)+'.'+(it.fmt||CV.opts.fmt);it.fileEdited=true;cvRender()};
+ACT.cvdel=el=>{const i=+el.dataset.i,it=CV.items[i];if(!it)return;if(it.url)URL.revokeObjectURL(it.url);CV.items.splice(i,1);cvRender()};
+ACT.cvclear=()=>{CV.items.forEach(it=>it.url&&URL.revokeObjectURL(it.url));CV.items=[];cvRender()};
+ACT.cvzip=async()=>{
+  const ready=CV.items.filter(i=>i.blob&&!i.busy);
+  if(!ready.length)return toast('مفيش صور جاهزة لسه','bad');
+  if(CV.busy)return toast('استنى لحظة لحد ما التحويل يخلص');
+  const dir='assets/avatars/'+(CV.opts.dest==='exclusive'?'exclusive/':'');
+  const files=await Promise.all(ready.map(async i=>({name:dir+i.file,data:new Uint8Array(await i.blob.arrayBuffer())})));
+  const a=document.createElement('a');a.href=URL.createObjectURL(makeZip(files));a.download='avatars-ready.zip';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),8000);toast('اتحمّل الـ ZIP ✅ فكّه وارفع المحتوى على الريبو','ok')};
+ACT.cvadd=async()=>{
+  if(!needAdmin())return;
+  if(CV.opts.dest!=='basic')return toast('الأفاتار الحصري بيتمنح للاعب من تاب 👥 اللاعبين ← ⚙️ إدارة','bad');
+  const ready=CV.items.filter(i=>i.blob);if(!ready.length)return toast('مفيش صور','bad');
+  const ok=[],miss=[],dup=[];
+  for(const it of ready){if(AVIMG.some(x=>x[0].toLowerCase()===it.file.toLowerCase())){dup.push(it);continue}
+    (await imgOk(AVDIR+it.file+'?'+Date.now())?ok:miss).push(it)}
+  if(!ok.length){return toast(miss.length?'ارفع الصور على الريبو الأول — لسه مش موجودة في assets/avatars':'كلها موجودة في القايمة بالفعل','bad')}
+  const old=AVIMG;AVIMG=[...AVIMG,...ok.map(i=>[i.file,(i.name||i.file).slice(0,24)])];
+  try{await saveAv()}catch(e){console.error(e);AVIMG=old;return toast('مقدرتش أحفظ — اتأكد من نشر القواعد','bad')}
+  AVT=Date.now();CV.items=CV.items.filter(i=>!ok.includes(i));
+  toast('اتضاف '+ok.length+' أفاتار ✅'+(miss.length?' — '+miss.length+' لسه مش مرفوعين':''),'ok');adminTab('av')};
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.ch)ACT[t.dataset.ch]?.(t)});
 </script>
 </body>
 </html>
