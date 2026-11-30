@@ -6,7 +6,7 @@
 
 ### Play • Compete • Level Up
 
-**An Arabic-first gaming hub for mini-games, friendly competition, and community challenges.**
+**An Arabic gaming hub for mini-games, friendly competition, and community challenges.**
 
 <br>
 
