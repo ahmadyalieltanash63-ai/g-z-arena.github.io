@@ -399,6 +399,24 @@ html.sl .avf.fresh.lg{opacity:1;animation:none}
 .ibtn{width:38px;height:38px;flex:none;border-radius:12px;border:1px solid var(--line);background:#ffffff0d;color:#fff;display:grid;place-items:center;cursor:pointer;transition:background .2s,opacity .2s,transform .15s}
 .ibtn:hover{background:#ffffff1c}.ibtn:active{transform:scale(.92)}
 .ibtn .ms{font-size:22px}.ibtn.off{opacity:.55}
+/* username + الأصحاب + الدعوات */
+.unin{display:flex;align-items:center;gap:6px;direction:ltr;margin:6px 0}
+.unin>span{font:800 20px Changa;color:var(--gold);padding:0 4px}
+.unin input{flex:1;margin:0;min-width:0}
+.unw{border-color:var(--gold);background:linear-gradient(135deg,#ffb40022,#ff7a0014);box-shadow:0 0 22px #ffb40033}
+.unrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.unv{font:800 22px Changa;color:var(--gold);letter-spacing:.5px;word-break:break-all}
+.pc-un{position:relative;font:700 15px Changa;color:var(--gold);letter-spacing:.5px;margin:-2px 0 4px}
+.fav{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:26px;background:#0a0f2a;border:2px solid var(--line);overflow:hidden;text-decoration:none}
+.fav .aimg{width:100%;height:100%;object-fit:cover}
+.frl{margin-top:8px;max-height:420px;overflow:auto}
+.dotb{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-inline-start:6px;border-radius:99px;background:var(--bad);color:#fff;font:800 11px Changa;box-shadow:0 0 10px #ff4d6d99}
+.invc{margin:12px 0 4px;text-align:start;background:#0a0f2a}
+.invl{max-height:220px;overflow:auto;margin-top:6px}
+.invb{position:fixed;inset-inline:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:70;max-width:440px;margin:auto;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:#0d1230;border:1px solid var(--gold);box-shadow:0 0 30px #ffb40055,0 10px 30px #000a;animation:invin .35s}
+.invb .g{flex:1;font-size:14px;line-height:1.5}
+@keyframes invin{from{transform:translateY(30px);opacity:0}}
+@media(min-width:760px){.invb{bottom:24px}}
 .rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
 .rv.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.hx .hb,.hx .spk i,.hx .btn.gold,.shine:after,.gc.play .gi{animation:none}.rv{opacity:1;transform:none;transition:none}.hx .bar i{transition:none}}
@@ -422,7 +440,7 @@ setTimeout(function(){var b=document.getElementById('bootSlow');if(b)b.style.dis
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,updateDoc,addDoc,deleteDoc,collection,query,where,orderBy,limit,onSnapshot,getDocs,increment,arrayUnion,arrayRemove,deleteField,serverTimestamp,runTransaction} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,updateDoc,addDoc,deleteDoc,collection,query,where,orderBy,limit,onSnapshot,getDocs,increment,arrayUnion,arrayRemove,deleteField,serverTimestamp,runTransaction,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ========= الإعدادات: عدّل القيم دي بس ========= */
 const firebaseConfig={apiKey:"AIzaSyAOYX7jwtYps5H8hHf22CmF0FaSyw9o8BM",authDomain:"g-z-arena.firebaseapp.com",projectId:"g-z-arena",storageBucket:"g-z-arena.firebasestorage.app",messagingSenderId:"223114732611",appId:"1:223114732611:web:b58d6e2d0b1717609460f6",measurementId:"G-5K8668S1YS"};
@@ -599,17 +617,22 @@ const ERR={'auth/invalid-credential':'الإيميل أو الباسورد غل�
 /* ---------- الدخول ---------- */
 const newProfile=n=>({name:n,avatar:pick(AV),xp:0,wins:0,played:0,spyWins:0,badges:[],scores:{},createdAt:Date.now()});
 onAuthStateChanged(auth,async u=>{
-  cleanup();S.pu&&S.pu();S.pu=null;
+  cleanup();S.pu&&S.pu();S.pu=null;stopSocial();
   if(!u){S.user=null;S.profile=null;S.admin=false;S.reg=null;buildShell();route();return}
   S.user=u;S.admin=(u.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase();$('#modal').innerHTML='';
   const ref=doc(db,'users',u.uid);
-  try{const sn=await getDoc(ref);if(!sn.exists())await setDoc(ref,newProfile(S.reg?.name||u.displayName||u.email.split('@')[0]))}
+  try{const sn=await getDoc(ref);if(!sn.exists()){
+    const pr=newProfile(S.reg?.name||u.displayName||u.email.split('@')[0]),un=S.reg?.un;
+    if(un){ /* حساب جديد: البروفايل واليوزرنيم بيتكتبوا مع بعض (batch) */
+      try{const b=writeBatch(db);b.set(ref,{...pr,username:un});b.set(doc(db,'usernames',un),{uid:u.uid,t:Date.now()});await b.commit()}
+      catch(e){await setDoc(ref,pr);toast('اليوزرنيم اتاخد قبل ما تكمّل — اختار غيره من بروفايلك','bad')}
+    }else await setDoc(ref,pr)}}
   catch(e){toast('تأكد من قواعد Firestore: '+(e.code||''),'bad')}
   let first=true;
   S.pu=onSnapshot(ref,s=>{if(!s.exists())return;S.profile=s.data();
     const bn=banInfo(S.profile);if(bn){S.banned=true;showBan(bn);return}
     if(S.banned){S.banned=false;first=true}
-    avBoot();badgeCheck();if(first){first=false;buildShell();route()}else updateHeader()});
+    avBoot();badgeCheck();if(first){first=false;buildShell();route();startSocial()}else updateHeader()});
 });
 /* ---------- الحظر والطرد المؤقت ---------- */
 function banInfo(p){if(!p)return null;if(p.banned===true)return{perm:true,reason:p.banReason||''};const u=+p.banUntil||0;return u>Date.now()?{perm:false,until:u,reason:p.banReason||''}:null}
@@ -622,7 +645,7 @@ function showAuth(mode='login'){
   const reg=mode==='reg';
   $('#modal').innerHTML=`<div class="modal" data-a="closeauth"><div class="card center"><button class="x" data-a="closeauth">✕</button>${LOGOH('width:90px;border-radius:20px;box-shadow:0 0 30px #8b3dff88')}
   <h2>${reg?'إنشاء حساب جديد':'تسجيل الدخول'}</h2><p class="muted">${reg?'انضم للأرينا والعب مع صحابك':'أهلاً بعودتك يا بطل'}</p>
-  ${reg?'<input id="nm" placeholder="اسمك في الأرينا" maxlength="16">':''}
+  ${reg?'<input id="nm" placeholder="اسمك في الأرينا" maxlength="16"><div class="unin"><span>@</span><input id="un" placeholder="username (إنجليزي)" dir="ltr" maxlength="16" autocapitalize="off" autocomplete="off" spellcheck="false" data-a-input="unfmt"></div><p class="muted" style="font-size:12px;margin:0 0 4px">اليوزرنيم بيستخدمه صحابك عشان يضيفوك — حروف إنجليزي وأرقام و _ (3 لـ 16) ومش بيتغيّر بعد كده</p>':''}
   <input id="em" type="email" placeholder="الإيميل" dir="ltr"><input id="pw" type="password" placeholder="الباسورد" dir="ltr" data-enter="${reg?'register':'login'}">
   <button class="btn" style="width:100%;margin-top:8px" data-a="${reg?'register':'login'}">${reg?'إنشاء حساب':'دخول'}</button>
   <p class="muted" style="margin-top:12px">${reg?'عندك حساب؟':'معندكش حساب؟'} <a href="#" data-a="authtab" data-v="${reg?'login':'reg'}" style="color:var(--gold)">${reg?'ادخل هنا':'سجّل هنا'}</a></p></div></div>`;
@@ -633,9 +656,99 @@ ACT.authopen=el=>showAuth(el.dataset.v);
 ACT.needauth=()=>{toast('🔒 سجّل دخولك الأول عشان تلعب','bad');showAuth('reg')};
 ACT.closeauth=(t,e)=>{if(t.classList.contains('modal')&&e&&e.target!==t)return;$('#modal').innerHTML=''};
 ACT.login=async()=>{try{await signInWithEmailAndPassword(auth,$('#em').value.trim(),$('#pw').value)}catch(e){toast(ERR[e.code]||e.code,'bad')}};
-ACT.register=async()=>{const n=$('#nm').value.trim();if(n.length<2)return toast('اكتب اسمك','bad');S.reg={name:n};
+/* ---------- username (إجباري في التسجيل) ---------- */
+const UN_RE=/^[a-z0-9_]{3,16}$/;
+const unNorm=s=>String(s||'').trim().replace(/^@+/,'').toLowerCase();
+const unErr=u=>UN_RE.test(u)?'':'اليوزرنيم من 3 لـ 16 حرف إنجليزي صغير أو أرقام أو _ بس';
+const unTaken=async u=>(await getDoc(doc(db,'usernames',u))).exists();
+/* بيحوّل اللي بيتكتب في خانة اليوزرنيم لحروف صغيرة وبيشيل أي حرف مش مسموح */
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.aInput==='unfmt'){const v=t.value.toLowerCase().replace(/[^a-z0-9_]/g,'');if(v!==t.value)t.value=v}});
+ACT.register=async()=>{const n=$('#nm').value.trim();if(n.length<2)return toast('اكتب اسمك','bad');
+  const un=unNorm($('#un').value);if(!un)return toast('اكتب اليوزرنيم — إجباري','bad');const ue=unErr(un);if(ue)return toast(ue,'bad');
+  try{if(await unTaken(un))return toast('اليوزرنيم ده اتاخد، جرّب غيره','bad')}catch(e){return toast('مشكلة في الاتصال، جرّب تاني','bad')}
+  S.reg={name:n,un};
   try{const c=await createUserWithEmailAndPassword(auth,$('#em').value.trim(),$('#pw').value);await updateProfile(c.user,{displayName:n})}catch(e){S.reg=null;toast(ERR[e.code]||e.code,'bad')}};
 ACT.logout=()=>signOut(auth).then(()=>go('/'));
+
+/* ---------- username في البروفايل (للحسابات القديمة) ---------- */
+const unCardHTML=p=>p.username
+  ?`<div class="card unc"><b>🪪 اليوزرنيم بتاعك</b><div class="unrow"><span class="unv" dir="ltr">@${esc(p.username)}</span><button class="btn ghost sm" data-a="copyun">📋 نسخ</button></div><p class="muted" style="font-size:12px;margin-top:6px">ابعته لصحابك عشان يضيفوك</p></div>`
+  :`<div class="card unw"><b>⚠️ لازم تحط يوزرنيم</b><p class="muted" style="margin:4px 0 8px">من غيره مش هتقدر تضيف أصحاب ولا حد هيقدر يضيفك. اختاره بعناية — مش بيتغيّر بعد ما تحفظه.</p><div class="unin"><span>@</span><input id="unin" placeholder="username" dir="ltr" maxlength="16" autocapitalize="off" autocomplete="off" spellcheck="false" data-a-input="unfmt" data-enter="saveun"></div><button class="btn gold" style="width:100%;margin-top:6px" data-a="saveun">حفظ اليوزرنيم</button></div>`;
+ACT.saveun=async()=>{const p=S.profile;if(p.username)return;const u=unNorm($('#unin').value);if(!u)return toast('اكتب اليوزرنيم','bad');const e=unErr(u);if(e)return toast(e,'bad');
+  if(!confirm('اليوزرنيم @'+u+' مش هتقدر تغيّره بعد كده. متأكد؟'))return;
+  if(await unTaken(u))return toast('اليوزرنيم ده اتاخد، جرّب غيره','bad');
+  const b=writeBatch(db);b.set(doc(db,'usernames',u),{uid:me(),t:Date.now()});b.update(doc(db,'users',me()),{username:u});
+  try{await b.commit()}catch(er){return toast(er.code==='permission-denied'?'اليوزرنيم ده اتاخد أو غير مسموح':'حصل خطأ: '+(er.code||er.message),'bad')}
+  S.profile.username=u;toast('اتحفظ ✅ @'+u,'ok');viewProfile()};
+ACT.copyun=async()=>{toast(await copyText('@'+S.profile.username)?'اتنسخ ✅':'مقدرتش أنسخ','ok')};
+
+/* ---------- الأصحاب والدعوات ----------
+   requests/{من_إلى}: طلب صداقة • users/{uid}/friends/{صديق}: قايمة الأصحاب • users/{uid}/invites/{اللي_دعاك}: دعوة لغرفة */
+const FR={fr:new Set(),inc:[],out:[],inv:[],users:{},un:[],ready:{},sent:{}};
+function stopSocial(){FR.un.forEach(f=>{try{f()}catch{}});Object.assign(FR,{fr:new Set(),inc:[],out:[],inv:[],users:{},un:[],ready:{},sent:{}});const b=document.getElementById('invb');if(b)b.remove()}
+async function loadFrUsers(force){const need=[...FR.fr].filter(i=>force||!FR.users[i]);
+  await Promise.all(need.map(async i=>{try{const s=await getDoc(doc(db,'users',i));if(s.exists())FR.users[i]=s.data()}catch{}}))}
+function startSocial(){stopSocial();const u=me(),er=n=>e=>console.error(n,e);
+  FR.un.push(onSnapshot(collection(db,'users',u,'friends'),s=>{
+    const added=FR.ready.fr?s.docChanges().filter(c=>c.type==='added').map(c=>c.doc.id):[];FR.ready.fr=1;
+    FR.fr=new Set(s.docs.map(d=>d.id));socialUI();
+    loadFrUsers().then(()=>{socialUI();added.forEach(i=>toast('🎉 '+(FR.users[i]?.name||'لاعب')+' بقى صديقك','ok'))})},er('friends')));
+  FR.un.push(onSnapshot(query(collection(db,'requests'),where('to','==',u)),s=>{
+    if(FR.ready.inc)s.docChanges().forEach(c=>{if(c.type==='added')toast('👋 '+(c.doc.data().fn||'لاعب')+' بعتلك طلب صداقة','ok')});
+    FR.ready.inc=1;FR.inc=s.docs.map(d=>({id:d.id,...d.data()}));socialUI()},er('req-in')));
+  FR.un.push(onSnapshot(query(collection(db,'requests'),where('from','==',u)),s=>{FR.out=s.docs.map(d=>({id:d.id,...d.data()}));socialUI()},er('req-out')));
+  FR.un.push(onSnapshot(collection(db,'users',u,'invites'),s=>{FR.inv=s.docs.map(d=>({id:d.id,...d.data()}));socialUI()},er('invites')));
+}
+function socialUI(){updateHeader();frDraw();invDraw()}
+const frAv=x=>AVH(x&&x.avatar||'😎');
+function frHTML(){const p=S.profile,has=!!p.username;
+  const lst=[...FR.fr].map(id=>({id,...(FR.users[id]||{name:'لاعب'})})).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));
+  return `<b>👥 الأصحاب <span class="chip">${FR.fr.size}</span></b>
+  ${has?`<div class="unin" style="margin-top:8px"><span>@</span><input id="fru" placeholder="يوزرنيم صاحبك" dir="ltr" maxlength="17" autocapitalize="off" autocomplete="off" spellcheck="false" data-a-input="unfmt" data-enter="addfr"><button class="btn sm" data-a="addfr">➕ أضف</button></div>`:`<div class="unw" style="margin-top:8px">⚠️ حط اليوزرنيم بتاعك فوق الأول عشان تضيف أصحاب أو حد يضيفك</div>`}
+  ${FR.inc.length?`<div class="avt">📩 طلبات صداقة (${FR.inc.length})</div>`+FR.inc.map(r=>`<div class="item"><span class="fav">${frAv({avatar:r.fa})}</span><div class="g"><b>${esc(r.fn)}</b><div class="muted" dir="ltr">@${esc(r.fu)}</div></div><button class="btn sm gold" data-a="accfr" data-f="${esc(r.from)}">✅ قبول</button><button class="btn sm ghost" data-a="decfr" data-v="${esc(r.id)}">❌</button></div>`).join(''):''}
+  ${FR.out.length?`<div class="avt">⏳ طلبات مستنية رد</div>`+FR.out.map(r=>`<div class="item"><div class="g"><b dir="ltr">@${esc(r.tu||'')}</b></div><button class="btn sm ghost" data-a="decfr" data-v="${esc(r.id)}">إلغاء</button></div>`).join(''):''}
+  <div class="frl">${lst.map(x=>`<div class="item"><a class="fav" href="/profile/${esc(x.id)}">${frAv(x)}</a><div class="g"><a href="/profile/${esc(x.id)}" style="text-decoration:none"><b>${esc(x.name)}</b></a><div class="muted"><span dir="ltr">${x.username?'@'+esc(x.username):''}</span>${x.xp!=null?' • Lv '+lvl(x.xp):''}</div></div><button class="btn sm ghost" data-a="rmfr" data-v="${esc(x.id)}" title="إزالة">🗑</button></div>`).join('')||'<p class="muted" style="margin-top:8px">لسه معندكش أصحاب — ضيف صاحبك بالـ @username بتاعه 👆</p>'}</div>`}
+/* زرار الصداقة في بروفايل لاعب تاني */
+function frbHTML(){const id=CARD.id,p=CARD.p||{},m=S.profile;
+  if(FR.fr.has(id))return '<span class="ok">✅ أصدقاء</span>';
+  if(!m.username)return '<a class="muted" href="/profile" style="color:var(--gold)">⚠️ حط يوزرنيم من بروفايلك عشان تضيف أصحاب</a>';
+  if(!p.username)return '<span class="muted">اللاعب ده لسه ماحطش يوزرنيم</span>';
+  if(FR.inc.some(r=>r.from===id))return `<button class="btn gold" data-a="accfr" data-f="${esc(id)}">✅ اقبل طلب الصداقة</button>`;
+  if(FR.out.some(r=>r.to===id))return '<span class="muted">⏳ طلب الصداقة اتبعت — مستني الرد</span>';
+  return `<button class="btn" data-a="addfrto">➕ أضف صديق</button>`}
+function frDraw(){const a=document.getElementById('frc');if(a&&S.profile)a.innerHTML=frHTML();const b=document.getElementById('frb');if(b&&S.profile&&CARD.p)b.innerHTML=frbHTML()}
+async function sendReq(to,tu){const p=S.profile;if(!p.username)return toast('حط اليوزرنيم بتاعك الأول','bad');
+  if(FR.fr.has(to))return toast('أصحاب بالفعل ✅','ok');
+  if(FR.inc.some(r=>r.from===to))return acceptFr(to);
+  if(FR.out.some(r=>r.to===to))return toast('الطلب اتبعت قبل كده ⏳');
+  await setDoc(doc(db,'requests',me()+'_'+to),{from:me(),to,fn:p.name,fa:p.avatar,fu:p.username,tu,t:Date.now()});toast('اتبعت طلب الصداقة ✅','ok')}
+ACT.addfr=async()=>{const p=S.profile;if(!p.username)return toast('حط اليوزرنيم بتاعك الأول','bad');
+  const inp=$('#fru'),un=unNorm(inp.value);if(!un)return;const e=unErr(un);if(e)return toast(e,'bad');
+  if(un===p.username)return toast('ده يوزرنيمك إنت 😅','bad');
+  const s=await getDoc(doc(db,'usernames',un));if(!s.exists())return toast('مفيش لاعب بالاسم ده','bad');
+  await sendReq(s.data().uid,un);inp.value=''};
+ACT.addfrto=()=>sendReq(CARD.id,CARD.p.username);
+async function acceptFr(from){const u=me(),b=writeBatch(db),t=Date.now();
+  b.set(doc(db,'users',u,'friends',from),{t});b.set(doc(db,'users',from,'friends',u),{t});await b.commit();
+  try{await deleteDoc(doc(db,'requests',from+'_'+u))}catch{}toast('بقيتوا أصحاب 🎉','ok')}
+ACT.accfr=el=>acceptFr(el.dataset.f);
+ACT.decfr=el=>deleteDoc(doc(db,'requests',el.dataset.v));
+ACT.rmfr=async el=>{const f=el.dataset.v,n=FR.users[f]?.name||'اللاعب ده';if(!confirm('تشيل '+n+' من أصحابك؟'))return;
+  const b=writeBatch(db);b.delete(doc(db,'users',me(),'friends',f));b.delete(doc(db,'users',f,'friends',me()));await b.commit();toast('اتشال من الأصحاب')};
+/* دعوة صديق للغرفة */
+const inviteHTML=r=>{const ids=[...FR.fr].filter(i=>!r.players[i]);if(!ids.length)return '';
+  return `<div class="card invc"><b>👥 ادعي صحابك</b><div class="invl">${ids.map(i=>{const x=FR.users[i]||{name:'لاعب'},s=FR.sent[r.id+i];return `<div class="item"><span class="fav">${frAv(x)}</span><div class="g"><b>${esc(x.name)}</b></div><button class="btn sm ${s?'ghost':''}" data-a="invite" data-f="${esc(i)}" ${s?'disabled':''}>${s?'اتبعتت ✓':'ادعيه'}</button></div>`}).join('')}</div></div>`};
+ACT.invite=async el=>{const f=el.dataset.f,r=CR;if(!r||!FR.fr.has(f))return;
+  await setDoc(doc(db,'users',f,'invites',me()),{rid:r.id,code:r.code,gm:r.game,fn:S.profile.name,t:Date.now()});
+  FR.sent[r.id+f]=1;el.disabled=true;el.classList.add('ghost');el.textContent='اتبعتت ✓';toast('اتبعتت الدعوة 🎮','ok')};
+function invDraw(){let b=document.getElementById('invb');if(!S.user)return;const now=Date.now(),OLD=10*60*1000;
+  FR.inv.filter(i=>now-(+i.t||0)>=OLD).forEach(i=>deleteDoc(doc(db,'users',me(),'invites',i.id)).catch(()=>{}));
+  const x=FR.inv.filter(i=>now-(+i.t||0)<OLD).sort((a,c)=>(+c.t||0)-(+a.t||0))[0];
+  if(!x){if(b)b.remove();return}
+  if(!b){b=document.createElement('div');b.id='invb';b.className='invb';document.body.append(b)}
+  b.innerHTML=`<span class="ms c-gold">sports_esports</span><div class="g"><b>${esc(x.fn)}</b> بيدعوك للعب <b>${esc(G[x.gm]?.name||'')}</b></div><button class="btn sm gold" data-a="accinv" data-v="${esc(x.id)}" data-r="${esc(x.rid)}">انضم</button><button class="ibtn" data-a="decinv" data-v="${esc(x.id)}" aria-label="تجاهل">✕</button>`}
+ACT.accinv=async el=>{await deleteDoc(doc(db,'users',me(),'invites',el.dataset.v)).catch(()=>{});go('/room/'+el.dataset.r)};
+ACT.decinv=el=>deleteDoc(doc(db,'users',me(),'invites',el.dataset.v));
 
 /* ---------- الهيكل والراوتر ---------- */
 const NAVI={home:'🏠',games:'🎮',leaderboard:'🏅',events:'📅',profile:'👤',admin:'⚙️'},NAVN={home:'الرئيسية',games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',profile:'حسابي',admin:'الأدمن'};
@@ -647,7 +760,7 @@ function buildShell(){
   updateHeader();sfxUI();
 }
 function updateHeader(){const h=$('#hd');if(!h)return;const p=S.profile;
-  h.innerHTML=S.user&&p?`<a href="/profile" class="chip" style="text-decoration:none;color:inherit">${AVH(p.avatar)} ${esc(p.name)} • Lv ${lvl(p.xp)}</a>`:`<button class="btn ghost sm" data-a="authopen" data-v="login">دخول</button> <button class="btn sm" data-a="authopen" data-v="reg">إنشاء حساب</button>`}
+  h.innerHTML=S.user&&p?`<a href="/profile" class="chip" style="text-decoration:none;color:inherit">${AVH(p.avatar)} ${esc(p.name)} • Lv ${lvl(p.xp)}${FR.inc.length?`<b class="dotb">${FR.inc.length}</b>`:''}</a>`:`<button class="btn ghost sm" data-a="authopen" data-v="login">دخول</button> <button class="btn sm" data-a="authopen" data-v="reg">إنشاء حساب</button>`}
 const pth=k=>k==='home'?'/':'/'+k;
 const ADMIN_TABS={questions:'q','quiz-games':'g',puzzles:'p',events:'e',rooms:'r',avatars:'av',players:'u'};
 const ADMIN_SLUG=Object.fromEntries(Object.entries(ADMIN_TABS).map(([k,v])=>[v,k]));
@@ -741,6 +854,7 @@ function viewHome(){
   <div class="hc"><div class="hrow"><div class="av2 hav">${AVH(p.avatar)}</div><div class="hinfo"><span class="hpill">🔥 المستوى ${l}</span><h1>أهلاً يا ${esc(p.name)} 👋</h1>${xpBar(p)}</div></div>
   <div class="cta hcta"><button class="btn lg gold shine" data-a="scrollgames">🎮 العب دلوقتي</button><a class="btn lg ghost" href="/leaderboard">🏅 المتصدرين</a></div></div></section>
   <div class="qstats">${st.map(([i,t,v])=>`<div class="qs"><i>${i}</i><div><b data-n="${v}">${v}</b><span>${t}</span></div></div>`).join('')}</div>
+  ${p.username?'':`<a class="card unw" href="/profile" style="display:block;text-decoration:none;color:inherit;margin-top:14px">⚠️ <b>حط اليوزرنيم بتاعك</b> عشان تضيف أصحاب ويضيفوك — دوس هنا</a>`}
   <div class="sec" id="games"><h2>🎮 العب دلوقتي</h2></div><div class="gg">${gameCards(false)}</div>
   <div class="cols"><div><div class="sec"><h2>🔴 غرف مفتوحة</h2></div><div id="rooms" class="list"></div>
   <div class="sec"><h2>📅 فعاليات قادمة</h2></div><div id="ev" class="list"></div></div>
@@ -906,6 +1020,7 @@ function lobbyHTML(r){
   return `<div class="card center"><div class="lobi">${g.icon}</div><h2 class="ch">${g.name}</h2><p class="muted">${g.desc}</p><div class="code">كود الغرفة <b>${r.code}</b></div>
   <div class="plg">${r.playerIds.filter(u=>r.players[u]).map(u=>`<div class="pcard"><span class="pav">${AVH(r.players[u].avatar)}</span><b>${esc(r.players[u].name)}</b>${u===r.host?'<span class="chip gold">الهوست</span>':''}</div>`).join('')}</div>
   <p class="muted">${n}/${g.max} لاعبين • لازم ${g.min} على الأقل</p>${g.lobby?g.lobby(r):''}${optRow(r,'chat','💬 شات الغرفة',[['on','مفعّل'],['off','مقفول']])}
+  ${inviteHTML(r)}
   ${host?`<button class="btn gold lg" data-a="start" ${n<g.min?'disabled':''}>▶ ابدأ اللعب</button>`:'<p>⏳ مستني الهوست يبدأ…</p>'}</div>`;
 }
 function paint(el){
@@ -1396,10 +1511,11 @@ async function viewProfile(uid){
   view().innerHTML=`<div class="pcard"><div class="pc-glow"></div>
     <div class="pc-top"><span class="pc-brand">GZ ARENA</span><span class="pc-tag">PLAYER CARD</span></div>
     <div class="pc-av"><span id="bigav">${AVH(p.avatar)}</span><i>${l}</i></div>
-    <h2 class="pc-name">${esc(p.name)}</h2><div class="pc-title">${mainTitle(p)}</div>${xpBar(p)}
+    <h2 class="pc-name">${esc(p.name)}</h2>${p.username?`<div class="pc-un" dir="ltr">@${esc(p.username)}</div>`:''}<div class="pc-title">${mainTitle(p)}</div>${xpBar(p)}
     <div class="pc-stats"><div><b>${p.played||0}</b>ألعاب</div><div><b>${p.wins||0}</b>انتصارات</div><div><b>${st.rate==null?'—':st.rate+'%'}</b>معدل الفوز</div><div><b>${p.xp||0}</b>XP</div></div>
     ${st.top.length?`<div class="pc-top3">${st.top.map(([k])=>`<span class="chip">${GI[k]} ${GN[k]}</span>`).join('')}</div>`:''}
     <div class="row pc-btns"><button class="btn gold" data-a="sharecard">📤 مشاركة الكارت</button><button class="btn ghost" data-a="copyprofile">🔗 نسخ الرابط</button></div></div>
+  ${mine?unCardHTML(p)+'<div class="card" id="frc"></div>':'<div class="card center" id="frb"></div>'}
   <div class="card"><b>🏷️ الألقاب</b><div>${TITLES.map(t=>{const on=t.ok(p);return `<span class="badge ${on?'':'lock'}" title="${t.d}">${t.n}${on?'':' — '+t.d}</span>`}).join('')}</div></div>
   <div class="card"><b>🎮 أفضل 3 ألعاب</b>${st.top.map(([k,v],i)=>`<div class="item"><span style="font-size:26px">${['🥇','🥈','🥉'][i]}</span><span style="font-size:26px">${GI[k]}</span><div class="g"><b>${GN[k]}</b><div class="muted">${v.p} مرة لعب • ${WING.has(k)?(v.w||0)+' فوز':bestTxt(k,p)}</div></div></div>`).join('')||'<p class="muted">العب كام لعبة وهتظهر هنا ألعابك المفضلة</p>'}</div>
   <div class="card"><b>📈 معدل الفوز في الألعاب</b>${wr||'<p class="muted">لسه مفيش مباريات متسجّلة</p>'}</div>
@@ -1411,6 +1527,7 @@ async function viewProfile(uid){
   ${mine?`<div class="card"><b>✏️ تعديل البروفايل</b><div class="av">${AV.map(a=>`<button data-a="pickav" data-v="${a}" class="${a===p.avatar?'on':''}">${a}</button>`).join('')}</div>
   <div class="avt">🖼️ أفاتارات أساسية</div><div class="avi">${AVIMG.map(([f,n])=>`<button data-a="pickav" data-v="img:${f}" class="${'img:'+f===p.avatar?'on':''}" title="${n}"><img class="${avCls(AVDIR+f)}" src="${AVDIR}${f}" alt="${n}" decoding="async"><span>${n}</span></button>`).join('')}</div>${(p.exAv||[]).filter(v=>avFile(v)&&String(v).startsWith('img:ex/')).length?`<div class="avt">⭐ أفاتارات حصرية ليك</div><div class="avi">${p.exAv.filter(v=>avFile(v)&&String(v).startsWith('img:ex/')).map(v=>`<button data-a="pickav" data-v="${esc(v)}" class="${v===p.avatar?'on':''}"><img class="${avCls(AVDIR+avFile(v))}" src="${AVDIR}${avFile(v)}" alt="" decoding="async"><span>حصري</span></button>`).join('')}</div>`:''}<input id="pn" value="${esc(p.name)}" maxlength="16"><button class="btn" style="margin-top:6px" data-a="saveprof">حفظ</button></div>
   <button class="btn ghost" data-a="logout" style="width:100%">تسجيل خروج</button>`:`<a class="btn ghost" href="/leaderboard" style="width:100%;text-align:center">← رجوع للمتصدرين</a>`}`;
+  frDraw();if(mine)loadFrUsers(true).then(frDraw);
   drawCard(p).then(b=>{if(CARD.id===id)CARD.blob=b}).catch(()=>{});
 }
 ACT.pickav=el=>{pickedAv=el.dataset.v;document.querySelectorAll('.av button,.avi button').forEach(b=>b.classList.toggle('on',b.dataset.v===pickedAv));$('#bigav').innerHTML=AVH(pickedAv)};
