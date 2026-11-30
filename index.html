@@ -322,6 +322,7 @@ header .links{display:none;gap:4px;margin-inline-start:14px}
 
 .avf.fresh{opacity:0;animation:avshow 0s 6s forwards}
 .avf.fresh.rdy{opacity:1;animation:none;transition:opacity .3s ease}
+html.sl .avf.fresh.lg{opacity:1;animation:none}
 @keyframes avshow{to{opacity:1}}
 
 .nf{text-align:center;padding:30px 12px}
@@ -342,10 +343,12 @@ header .links{display:none;gap:4px;margin-inline-start:14px}
 .cvi .g{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.cvi input{margin:0;padding:6px 8px;font-size:13px}
 .cvi .sz{font-size:12px;color:var(--mut);direction:ltr;text-align:right}.cvi .sz b{color:var(--ok)}
 </style>
+<link rel="preload" as="image" href="Logo.png" fetchpriority="high">
+<script>try{if((localStorage.getItem('gz_avseen')||'').indexOf('"Logo.png"')>-1)document.documentElement.classList.add('sl')}catch(e){}</script>
 <script>try{var _a=localStorage.getItem('gz_myav');if(_a&&/^[\w\/.-]+\.(png|webp|jpe?g|gif)$/i.test(_a)){var _l=document.createElement('link');_l.rel='preload';_l.as='image';_l.href='assets/avatars/'+_a;document.head.appendChild(_l)}}catch(e){}</script>
 </head>
 <body>
-<div id="app"><div class="boot"><div class="boot-logo"><img src="Logo.png" alt=""></div><div class="boot-t">GZ ARENA</div>
+<div id="app"><div class="boot"><div class="boot-logo"><img class="avf fresh lg" src="Logo.png" alt="" fetchpriority="high" onload="this.classList.add('rdy')" onerror="this.classList.add('rdy')"></div><div class="boot-t">GZ ARENA</div>
 <div class="boot-more"><div class="boot-bar"><i></i></div><div class="boot-tip" id="bootTip"></div>
 <div class="boot-slow" id="bootSlow"><p>الاتصال بطيء شوية…</p><button class="btn ghost sm" onclick="location.reload()">إعادة المحاولة</button></div></div></div></div>
 <div id="toast"></div><div id="modal"></div>
@@ -365,6 +368,7 @@ const firebaseConfig={apiKey:"AIzaSyAOYX7jwtYps5H8hHf22CmF0FaSyw9o8BM",authDomai
 const ADMIN_EMAIL="opaidamazed@gmail.com";
 /* =============================================== */
 const LOGO="Logo.png";
+const LOGOH=(st='',alt='')=>`<img class="${avCls(LOGO)} lg" src="${LOGO}" alt="${alt}" decoding="async"${st?` style="${st}"`:''}>`;
 
 /* ---------- أدوات ---------- */
 const $=(s,r=document)=>r.querySelector(s);
@@ -441,7 +445,7 @@ icoize(document.body);
 
 /* ---------- لو Firebase مش مضبوط ---------- */
 if(firebaseConfig.apiKey.startsWith('PASTE')){
-  $('#app').innerHTML=`<main><div class="card"><img src="${LOGO}" style="width:80px;border-radius:18px"><h2>⚙️ خطوة أخيرة قبل التشغيل</h2>
+  $('#app').innerHTML=`<main><div class="card">${LOGOH('width:80px;border-radius:18px')}<h2>⚙️ خطوة أخيرة قبل التشغيل</h2>
   <p class="muted">افتح الملف index.html وعدّل قيم firebaseConfig و ADMIN_EMAIL في أول السكريبت:</p>
   <ol style="line-height:2;padding-inline-start:20px">
   <li>ادخل console.firebase.google.com وأنشئ مشروع جديد.</li>
@@ -555,7 +559,7 @@ function showBan(b){cleanup();clearTimeout(BANT);$('#modal').innerHTML='';const 
   if(!b.perm)BANT=setTimeout(()=>location.reload(),Math.max(1000,b.until-Date.now()+800))}
 function showAuth(mode='login'){
   const reg=mode==='reg';
-  $('#modal').innerHTML=`<div class="modal" data-a="closeauth"><div class="card center"><button class="x" data-a="closeauth">✕</button><img src="${LOGO}" style="width:90px;border-radius:20px;box-shadow:0 0 30px #8b3dff88">
+  $('#modal').innerHTML=`<div class="modal" data-a="closeauth"><div class="card center"><button class="x" data-a="closeauth">✕</button>${LOGOH('width:90px;border-radius:20px;box-shadow:0 0 30px #8b3dff88')}
   <h2>${reg?'إنشاء حساب جديد':'تسجيل الدخول'}</h2><p class="muted">${reg?'انضم للأرينا والعب مع صحابك':'أهلاً بعودتك يا بطل'}</p>
   ${reg?'<input id="nm" placeholder="اسمك في الأرينا" maxlength="16">':''}
   <input id="em" type="email" placeholder="الإيميل" dir="ltr"><input id="pw" type="password" placeholder="الباسورد" dir="ltr" data-enter="${reg?'register':'login'}">
@@ -576,7 +580,7 @@ ACT.logout=()=>signOut(auth).then(()=>go('/'));
 const NAVI={home:'🏠',games:'🎮',leaderboard:'🏅',events:'📅',profile:'👤',admin:'⚙️'},NAVN={home:'الرئيسية',games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',profile:'حسابي',admin:'الأدمن'};
 function buildShell(){
   const ks=['home','games','leaderboard','events',...(S.user?['profile']:[]),...(S.admin?['admin']:[])];
-  $('#app').innerHTML=`<header><a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none"><img src="${LOGO}"><span class="t">GZ ARENA</span></a><nav class="links">${ks.map(k=>`<a href="${pth(k)}">${NAVN[k]}</a>`).join('')}</nav><span class="sp"></span><span id="hd"></span></header>
+  $('#app').innerHTML=`<header><a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none">${LOGOH()}<span class="t">GZ ARENA</span></a><nav class="links">${ks.map(k=>`<a href="${pth(k)}">${NAVN[k]}</a>`).join('')}</nav><span class="sp"></span><span id="hd"></span></header>
   <main id="view"></main>
   <nav class="nav">${ks.map(k=>`<a href="${pth(k)}"><span>${NAVI[k]}</span>${NAVN[k]}</a>`).join('')}${S.user?'':'<a href="#" data-a="authopen" data-v="login"><span>🔑</span>دخول</a>'}</nav>`;
   updateHeader();
@@ -586,20 +590,20 @@ function updateHeader(){const h=$('#hd');if(!h)return;const p=S.profile;
 const pth=k=>k==='home'?'/':'/'+k;
 const ADMIN_TABS={questions:'q','quiz-games':'g',puzzles:'p',events:'e',rooms:'r',avatars:'av',players:'u'};
 const ADMIN_SLUG=Object.fromEntries(Object.entries(ADMIN_TABS).map(([k,v])=>[v,k]));
-const PAGE_T={games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',profile:'البروفايل',admin:'لوحة الأدمن',room:'غرفة لعب',play:'لعب فردي',quiz:'جيمر كويز'};
+const PAGE_T={games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',profile:'البروفايل',admin:'لوحة الأدمن',room:'غرفة لعب',play:'لعب فردي',quiz:'جيمر كويز',diag:'فحص الصلاحيات'};
 /* التنقل: بنغيّر المسار بدون reload (History API) */
 function go(p,replace){const cur=location.pathname+location.search;if(p===cur&&!replace){Promise.resolve().then(route);return}
   history[replace?'replaceState':'pushState'](null,'',p);Promise.resolve().then(route)}
 function view404(){document.title='404 • GZ Arena';
-  view().innerHTML=`<div class="nf"><div class="nf-code"><span>4</span><i class="nf-orb"><img src="${LOGO}" alt=""></i><span>4</span></div><h2>الصفحة دي خرجت من الساحة!</h2><p class="muted">اللينك مش موجود أو اتنقل — ممكن تكون الغرفة اتقفلت أو الرابط فيه غلطة.</p><code class="nf-path" dir="ltr">${esc(location.pathname)}</code><div class="row" style="justify-content:center;gap:10px;margin-top:18px"><a class="btn gold" href="/">🏠 الرئيسية</a><a class="btn ghost" href="/games">🎮 الألعاب</a><a class="btn ghost" href="/leaderboard">🏅 المتصدرين</a></div></div>`;window.scrollTo(0,0)}
-const SEG_MAX={home:0,games:0,leaderboard:0,events:0,profile:1,room:1,admin:1,play:1,quiz:1};
+  view().innerHTML=`<div class="nf"><div class="nf-code"><span>4</span><i class="nf-orb">${LOGOH()}</i><span>4</span></div><h2>الصفحة دي خرجت من الساحة!</h2><p class="muted">اللينك مش موجود أو اتنقل — ممكن تكون الغرفة اتقفلت أو الرابط فيه غلطة.</p><code class="nf-path" dir="ltr">${esc(location.pathname)}</code><div class="row" style="justify-content:center;gap:10px;margin-top:18px"><a class="btn gold" href="/">🏠 الرئيسية</a><a class="btn ghost" href="/games">🎮 الألعاب</a><a class="btn ghost" href="/leaderboard">🏅 المتصدرين</a></div></div>`;window.scrollTo(0,0)}
+const SEG_MAX={home:0,games:0,leaderboard:0,events:0,profile:1,room:1,admin:1,play:1,quiz:1,diag:0};
 function route(){
   cleanup();if(!view())return;
   if(S.user&&!S.profile)return;
   if(S.user){const nx=sessionStorage.getItem('gz_next');if(nx){sessionStorage.removeItem('gz_next');history.replaceState(null,'',nx)}}
   const seg=location.pathname.split('/').filter(Boolean).map(x=>{try{return decodeURIComponent(x)}catch{return x}});
   const page=seg[0]||'home',arg=seg[1];
-  const V={home:viewHome,games:viewGames,room:viewRoom,leaderboard:viewLB,events:viewEvents,profile:viewProfile,admin:viewAdmin,play:viewPlay,quiz:viewQuiz};
+  const V={home:viewHome,games:viewGames,room:viewRoom,leaderboard:viewLB,events:viewEvents,profile:viewProfile,admin:viewAdmin,play:viewPlay,quiz:viewQuiz,diag:viewDiag};
   const bad=!V[page]||seg.length-1>SEG_MAX[page]||((page==='room'||page==='play')&&!arg)||(page==='play'&&!['snake','reaction','typing'].includes(arg))||(page==='admin'&&arg&&!ADMIN_TABS[arg]);
   document.querySelectorAll('.nav a,.links a').forEach(a=>a.classList.remove('on'));
   if(bad){view404();return}
@@ -614,7 +618,7 @@ window.addEventListener('popstate',route);
 document.addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   const a=e.target.closest('a[href]');if(!a||a.target||a.hasAttribute('download')||a.dataset.a)return;
   const h=a.getAttribute('href');if(!h||h[0]!=='/'||h[1]==='/')return;e.preventDefault();go(h)});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||!e.isTrusted)return;const f=ACT[t.dataset.a];if(f){if(t.tagName==='A')e.preventDefault();Promise.resolve(f(t,e)).catch(er=>{console.error(er);toast('حصل خطأ: '+(er.code||er.message),'bad')})}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||!e.isTrusted)return;const f=ACT[t.dataset.a];if(f){if(t.tagName==='A')e.preventDefault();Promise.resolve(f(t,e)).catch(er=>{console.error(er);toast(er.code==='permission-denied'?'⛔ القواعد منعت العملية دي — افتح /diag لمعرفة السبب':'حصل خطأ: '+(er.code||er.message),'bad')})}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.enter){e.preventDefault();ACT[e.target.dataset.enter]?.(e.target)}});
 
 /* ---------- XP والشارات ---------- */
@@ -656,7 +660,7 @@ function gameCards(guest,type){
   return type==='mp'?mp:type==='solo'?so:mp+so;
 }
 function viewLanding(){
-  view().innerHTML=`<section class="land"><div class="glow"></div><img src="${LOGO}" alt="GZ Arena"><h1>GZ ARENA</h1>
+  view().innerHTML=`<section class="land"><div class="glow"></div>${LOGOH('','GZ Arena')}<h1>GZ ARENA</h1>
   <p>أرينا الأصحاب… ألعاب جماعية مباشرة، تحديات، بطولات ولوحة متصدرين. سجّل وادخل الغرفة مع شلتك.</p>
   <div class="cta"><button class="btn lg gold" data-a="authopen" data-v="reg">🎮 ابدأ اللعب — حساب جديد</button><button class="btn lg ghost" data-a="authopen" data-v="login">عندي حساب</button></div></section>
   <div class="sec"><h2>🎮 الألعاب</h2></div><div class="gg">${gameCards(true)}</div>
@@ -1580,7 +1584,30 @@ ACT.cvadd=async()=>{
   try{await saveAv()}catch(e){console.error(e);AVIMG=old;return toast('مقدرتش أحفظ — اتأكد من نشر القواعد','bad')}
   AVT=Date.now();CV.items=CV.items.filter(i=>!ok.includes(i));
   toast('اتضاف '+ok.length+' أفاتار ✅'+(miss.length?' — '+miss.length+' لسه مش مرفوعين':''),'ok');adminTab('av')};
-document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.ch)ACT[t.dataset.ch]?.(t)});
+
+/* ---------- /diag: فحص الصلاحيات على حساب اللاعب نفسه ---------- */
+function viewDiag(){
+  view().innerHTML=`<h2>🩺 فحص الصلاحيات</h2><p class="muted">بيجرّب العمليات الأساسية على حسابك (بغرفة تجريبية بتتمسح في الآخر) ويوريك أنهي عملية اتمنعت من قواعد Firestore.</p><button class="btn gold" data-a="diagrun">▶ شغّل الفحص</button><div id="dgo" class="card" style="margin-top:12px"><span class="muted">لسه ما اشتغلش</span></div>`}
+ACT.diagrun=async()=>{
+  const out=[];let rid=null;const uid=me(),box=()=>document.getElementById('dgo');
+  const log=(ok,name,e)=>{out.push(`<div class="item"><span style="font-size:20px">${ok?'✅':'❌'}</span><div class="g"><b>${name}</b>${e?`<div class="muted" dir="ltr">${esc(e.code||e.message||String(e))}</div>`:''}</div></div>`);if(box())box().innerHTML=out.join('')};
+  const run=async(name,fn)=>{try{await fn();log(true,name)}catch(e){console.error('diag',name,e);log(false,name,e)}};
+  if(box())box().innerHTML='<span class="muted">⏳ شغّال…</span>';
+  await run('قراءة حسابك',()=>getDoc(doc(db,'users',uid)));
+  await run('تعديل الأفاتار (بنفس القيمة)',()=>updateDoc(doc(db,'users',uid),{avatar:S.profile.avatar}));
+  await run('تعديل الاسم (بنفس القيمة)',()=>updateDoc(doc(db,'users',uid),{name:S.profile.name}));
+  await run('إضافة XP (+0)',()=>updateDoc(doc(db,'users',uid),{xp:increment(0)}));
+  await run('إنشاء غرفة',async()=>{const r=await addDoc(collection(db,'rooms'),{game:'diag',code:'0000',host:uid,hostName:S.profile.name,status:'lobby',players:{[uid]:newPl()},playerIds:[uid],state:{},createdAt:Date.now()});rid=r.id});
+  if(rid){
+    await run('تعديل إعدادات الغرفة',()=>updateDoc(doc(db,'rooms',rid),{'opts.chat':'on'}));
+    await run('إرسال رسالة شات',()=>runTransaction(db,async tx=>{
+      const mref=doc(db,'rooms',rid,'meta','chat'),ms=await tx.get(mref),seq=(ms.exists()?ms.data().seq||0:0)+1;
+      tx.set(mref,{seq,t:serverTimestamp()});
+      tx.set(doc(db,'rooms',rid,'messages',String(seq).padStart(6,'0')),{u:uid,n:S.profile.name,a:S.profile.avatar,x:'diag',t:serverTimestamp(),s:seq})}));
+    await run('مسح الغرفة التجريبية',async()=>{await chatPurge(rid);await deleteDoc(doc(db,'rooms',rid))});
+  }
+  const bad=out.filter(x=>x.includes('❌')).length;
+  if(box())box().innerHTML+=`<p class="${bad?'':'muted'}" style="margin-top:10px">${bad?'⚠️ '+bad+' عملية اتمنعت — ابعتلي صورة من النتيجة دي.':'🎉 كل العمليات اشتغلت.'}</p>`};
 </script>
 </body>
 </html>

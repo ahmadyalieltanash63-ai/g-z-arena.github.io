@@ -1,0 +1,165 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signed() { return request.auth != null; }
+    // غيّر الإيميل ده لإيميل الأدمن (حروف صغيرة) — لازم يكون نفس ADMIN_EMAIL في index.html
+    function isAdmin() {
+      return signed() && request.auth.token.email.lower() == 'opaidamazed@gmail.com';
+    }
+
+    // حدود منطقية لأي تحديث بيعمله اللاعب على حسابه (يمنع تزوير XP والأرقام القياسية من الكونسول).
+    // ملحوظة: القيود على الأرقام القياسية بتتطبّق على التغيير بس — قيمة قديمة موجودة قبل كده مابتمنعش اللاعب من تعديل أفاتاره أو اسمه.
+    function selfOk() {
+      let a = request.resource.data;
+      let b = resource.data;
+      let sa = a.get('scores', {});
+      let sb = b.get('scores', {});
+      return a.get('xp', 0) - b.get('xp', 0) >= 0 && a.get('xp', 0) - b.get('xp', 0) <= 1500
+        && a.get('wins', 0) - b.get('wins', 0) >= 0 && a.get('wins', 0) - b.get('wins', 0) <= 1
+        && a.get('played', 0) - b.get('played', 0) >= 0 && a.get('played', 0) - b.get('played', 0) <= 1
+        && a.get('spyWins', 0) - b.get('spyWins', 0) >= 0 && a.get('spyWins', 0) - b.get('spyWins', 0) <= 1
+        && sa.get('quizPerfect', 0) - sb.get('quizPerfect', 0) <= 1
+        && (sa.get('quiz', 0) <= 400 || sa.get('quiz', 0) == sb.get('quiz', 0))
+        && (sa.get('snake', 0) <= 400 || sa.get('snake', 0) == sb.get('snake', 0))
+        && (sa.get('typing', 0) <= 200 || sa.get('typing', 0) == sb.get('typing', 0))
+        && (sa.get('reaction', 9999) >= 100 || sa.get('reaction', 9999) == sb.get('reaction', 9999))
+        && a.get('recent', []).size() <= 10
+        // حقول الأدمن (حظر / أفاتار حصري) ماتتغيّرش من اللاعب
+        && a.get('banned', false) == b.get('banned', false)
+        && a.get('banUntil', 0) == b.get('banUntil', 0)
+        && a.get('banReason', '') == b.get('banReason', '')
+        && a.get('exAv', []) == b.get('exAv', [])
+        // الأفاتار الحصري لازم يكون ممنوح للاعب
+        && (!a.get('avatar', '').matches('img:ex/.*') || a.get('avatar', '') in a.get('exAv', []))
+        // إحصائيات البروفايل (للعرض بس): بتتفحص لو اتغيّرت بس
+        && (a.get('games', {}) == b.get('games', {}) || gamesOk())
+        && (a.get('monthly', {}) == b.get('monthly', {}) || monthOk());
+    }
+
+    // اللاعب محظور (نهائي) أو مطرود مؤقتًا من الموقع؟ — banned / banUntil بيكتبهم الأدمن بس. بنستخدمه في الشات بس.
+    function banned() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('banned', false) == true
+            || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('banUntil', 0) > request.time.toMillis());
+    }
+
+    // games: مفاتيح الألعاب المعروفة بس
+    function gamesOk() {
+      return request.resource.data.get('games', {}).diff(resource.data.get('games', {})).affectedKeys()
+        .hasOnly(['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'reaction', 'typing']);
+    }
+
+    // monthly: الشهر الحالي بس (UTC) هو اللي يتعدّل — مفتاحه m202611 مثلًا
+    function monthOk() {
+      let t = request.time;
+      let mk = 'm' + string(t.year()) + (t.month() < 10 ? '0' : '') + string(t.month());
+      return request.resource.data.get('monthly', {}).diff(resource.data.get('monthly', {})).affectedKeys().hasOnly([mk]);
+    }
+
+    match /users/{uid} {
+      allow read: if signed();
+      allow create: if signed() && request.auth.uid == uid
+        && request.resource.data.get('xp', 0) == 0
+        && request.resource.data.get('wins', 0) == 0
+        && request.resource.data.get('played', 0) == 0
+        && !request.resource.data.keys().hasAny(['banned', 'banUntil', 'banReason', 'exAv']);
+      allow update: if signed() && (isAdmin() || (request.auth.uid == uid && selfOk()));
+    }
+
+    match /rooms/{id} {
+      allow read: if signed();
+      allow create: if signed();
+      // التعديل: مفيش حد غير الأدمن يغيّر قايمة المطرودين من الغرفة + المطرود مايقدرش يدخل الغرفة تاني
+      allow update: if signed()
+        && request.resource.data.get('state', {}).get('draw', {}).get('img', '').size() <= 200000
+        && (isAdmin() || request.resource.data.get('kicked', {}) == resource.data.get('kicked', {}))
+        && postOk()
+        && !(request.auth.uid in request.resource.data.playerIds
+             && request.resource.data.get('kicked', {}).get(request.auth.uid, 0) > request.time.toMillis());
+      allow delete: if signed();
+
+      // خمّن الشخصية: كل سؤال/تخمين بيزوّد state.seq بواحد بالظبط، ووقت السيرفر (lastT) لازم يكون بعد آخر رسالة بثانية على الأقل
+      // (لو الـ seq مابيزيدش أو بيرجع لصفر — زي بداية جولة جديدة — مفيش قيد)
+      function postOk() {
+        let a = request.resource.data.get('state', {});
+        let b = resource.data.get('state', {});
+        return a.get('seq', 0) <= b.get('seq', 0)
+          || (a.get('seq', 0) == b.get('seq', 0) + 1
+              && a.get('lastT', null) == request.time
+              && (!('lastT' in b) || request.time >= b.lastT + duration.value(1, 's')));
+      }
+
+      function room() { return get(/databases/$(database)/documents/rooms/$(id)).data; }
+
+      // عدّاد الشات: rooms/{id}/meta/chat — رقم تسلسلي بيزيد 1 بس، ورسالتين مايتبعتوش في نفس الثانية في الغرفة
+      match /meta/{m} {
+        allow read: if signed() && (isAdmin() || request.auth.uid in room().playerIds);
+        allow create, update: if signed() && !banned()
+          && request.auth.uid in room().playerIds
+          && room().get('opts', {}).get('chat', 'on') != 'off'
+          && request.resource.data.keys().hasOnly(['seq', 't'])
+          && request.resource.data.t == request.time
+          && request.resource.data.seq == (resource == null ? 0 : resource.data.seq) + 1
+          && (resource == null || request.time >= resource.data.t + duration.value(1, 's'));
+        allow delete: if signed() && (isAdmin()
+          || !exists(/databases/$(database)/documents/rooms/$(id))
+          || request.auth.uid in room().playerIds);
+      }
+
+      // شات الغرفة: rooms/{id}/messages
+      match /messages/{mid} {
+        // القراءة لأعضاء الغرفة بس
+        allow read: if signed() && (isAdmin() || request.auth.uid in room().playerIds);
+
+        // الإرسال: عضو في الغرفة + الهوست مفعّل الشات + الاسم والأفاتار هما اللي في الغرفة (يمنع انتحال الشخصية)
+        allow create: if signed() && !banned()
+          && request.auth.uid in room().playerIds
+          && room().get('opts', {}).get('chat', 'on') != 'off'
+          && request.resource.data.keys().hasOnly(['u', 'n', 'a', 'x', 't', 's'])
+          && existsAfter(/databases/$(database)/documents/rooms/$(id)/meta/chat)
+          && request.resource.data.s == getAfter(/databases/$(database)/documents/rooms/$(id)/meta/chat).data.seq
+          && request.resource.data.u == request.auth.uid
+          && request.resource.data.n == room().players[request.auth.uid].name
+          && request.resource.data.a == room().players[request.auth.uid].avatar
+          && request.resource.data.x is string
+          && request.resource.data.x.size() > 0 && request.resource.data.x.size() <= 200
+          && request.resource.data.t == request.time;
+
+        // مفيش تعديل. الحذف لتنضيف الرسايل لما الغرفة تتقفل (أو لأي عضو فيها)
+        allow update: if false;
+        allow delete: if signed() && (isAdmin()
+          || !exists(/databases/$(database)/documents/rooms/$(id))
+          || request.auth.uid in room().playerIds);
+      }
+    }
+
+    // إعدادات الموقع (قايمة الأفاتارات): الكل يقرأ، الأدمن بس يكتب
+    match /config/{doc} {
+      allow read: if signed();
+      allow write: if isAdmin();
+    }
+
+    match /events/{id} {
+      allow read: if signed();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() ||
+        (signed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['p']));
+    }
+
+    match /puzzles/{id} {
+      allow read: if signed();
+      allow write: if isAdmin();
+    }
+
+    match /quizGames/{id} {
+      allow read: if signed();
+      allow write: if isAdmin();
+    }
+
+    match /quizQuestions/{id} {
+      allow read: if signed();
+      allow write: if isAdmin();
+    }
+  }
+}

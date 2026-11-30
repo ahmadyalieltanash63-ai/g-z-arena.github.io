@@ -9,7 +9,7 @@
    ولو غلط فعلًا بنعرض صفحة الـ 404 اللي تحت. */
 (function () {
   var p = location.pathname;
-  if (/^\/(home|games|room|leaderboard|events|profile|admin|play|quiz)(\/|$)/.test(p)) {
+  if (/^\/(home|games|room|leaderboard|events|profile|admin|play|quiz|diag)(\/|$)/.test(p)) {
     try { sessionStorage.setItem('gz_redirect', p + location.search + location.hash); } catch (e) {}
     document.documentElement.style.display = 'none';
     location.replace('/');
@@ -21,6 +21,7 @@
 <meta name="theme-color" content="#070a1c">
 <title>404 • الصفحة مش موجودة — GZ Arena</title>
 <link rel="icon" href="Logo.png">
+<link rel="preload" as="image" href="Logo.png" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Changa:wght@500;700;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#070a1c;--line:#26307a;--blue:#2f7bff;--purple:#8b3dff;--gold:#ffb400;--text:#eef1ff;--mut:#97a0d0}
@@ -51,6 +52,7 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--
 .orb{width:clamp(78px,21vw,150px);aspect-ratio:1;border-radius:50%;padding:6px;background:conic-gradient(from 0deg,var(--blue),var(--purple),var(--gold),var(--blue));animation:spin 6s linear infinite;box-shadow:0 0 40px #8b3dff66}
 .orb img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#0a0f2a;animation:spin 6s linear infinite reverse}
 @keyframes spin{to{transform:rotate(360deg)}}
+.lg{opacity:0}.lg.rdy{opacity:1;transition:opacity .3s}.lg.rdy.now{transition:none}
 
 h1{font:800 clamp(24px,5.4vw,34px)/1.4 Changa,sans-serif;margin:10px 0 6px}
 p{color:var(--mut);line-height:1.9;margin:0 0 14px;font-size:15px}
@@ -69,10 +71,10 @@ p{color:var(--mut);line-height:1.9;margin:0 0 14px;font-size:15px}
 <body>
 <div class="bg"></div><div class="grid"></div>
 <main class="wrap">
-  <a class="brand" href="/"><img src="Logo.png" alt="" onerror="this.style.display='none'"><span>GZ ARENA</span></a>
+  <a class="brand" href="/"><img class="lg" src="Logo.png" alt="" onerror="this.style.display='none'"><span>GZ ARENA</span></a>
   <div class="code" aria-label="404">
     <span class="n" data-t="4">4</span>
-    <div class="orb"><img src="Logo.png" alt="" onerror="this.style.visibility='hidden'"></div>
+    <div class="orb"><img class="lg" src="Logo.png" alt="" onerror="this.style.visibility='hidden'"></div>
     <span class="n" data-t="4">4</span>
   </div>
   <h1>الصفحة دي خرجت من الساحة!</h1>
@@ -86,6 +88,11 @@ p{color:var(--mut);line-height:1.9;margin:0 0 14px;font-size:15px}
   <div class="start">▶ <a href="/">PRESS START</a></div>
 </main>
 <script>
+/* اللوجو: يظهر كامل (من الكاش فورًا) بدل ما يترسم تدريجيًا */
+Array.prototype.forEach.call(document.querySelectorAll('img.lg'), function (i) {
+  var r = function (n) { i.classList.add('rdy'); if (n) i.classList.add('now'); };
+  if (i.complete) r(true); else { i.onload = function () { r(); }; i.onerror = function () { r(); }; }
+});
 document.getElementById('path').textContent = decodeURIComponent(location.pathname).slice(0, 80) || '/';
 for (var i = 0; i < 38; i++) {
   var s = document.createElement('i'); s.className = 'st';
