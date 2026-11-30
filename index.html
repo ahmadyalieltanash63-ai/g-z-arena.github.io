@@ -48,6 +48,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
 .row>input{flex:1;min-width:120px}
 .muted{color:var(--mut);font-size:13px}
+.solowarn{margin:8px auto;max-width:560px;padding:10px 14px;border-radius:14px;border:1px solid #ffb400;background:#ffb4001f;color:#ffd36b;font-size:14px;line-height:1.8;text-align:center}
 .chip{display:inline-block;background:#1a2260;border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:12px;margin:2px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 .tile{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--text);cursor:pointer;text-align:right;font-family:inherit}
@@ -1099,11 +1100,17 @@ function lobbyHTML(r){
   ${inviteHTML(r)}
   ${host?`<button class="btn gold lg" data-a="start" ${n<g.min?'disabled':''}>▶ ابدأ اللعب</button>`:'<p>⏳ مستني الهوست يبدأ…</p>'}</div>`;
 }
+/* ---------- اللعب لوحدك في الألعاب الجماعية: مفيش أي حاجة بتتحسب ---------- */
+const isSolo=r=>r.playerIds.length<2;
+function soloWarn(r){const g=G[r.game];
+  if(!isSolo(r)||(r.status==='lobby'&&g.min>1))return '';
+  return `<div class="solowarn" role="alert">⚠️ <b>إنت بتلعب لوحدك:</b> الـ XP والانتصارات وإحصائيات اللعبة <b>مش هتتحسب</b>. ${r.status==='lobby'?'ادعي صاحب واحد على الأقل عشان نقاطك تتحسب.':''}</div>`}
+const roomResult=(r,key,res)=>isSolo(r)?toast('⚠️ لعبت لوحدك — النتيجة مش محسوبة','bad'):finalize(key,res);
 function paint(el){
   const r=CR,g=G[r.game],host=r.host===me();
   const pls=r.playerIds.filter(u=>r.players[u]).map(u=>`<span class="pl ${r.status==='playing'&&g.turn&&g.turn(r)===u?'turn':''}">${AVH(r.players[u].avatar)} ${esc(r.players[u].name)} ${u===r.host?'👑':''} <b class="gold">${r.players[u].score||0}</b></span>`).join('');
   const top=`<div class="row" style="justify-content:space-between"><button class="btn ghost sm" data-a="leave">⬅ خروج</button><span class="chip">${g.icon} ${g.name} • #${r.code}</span><span class="row"><button class="btn ghost sm" data-a="sfx"><span class="ms">${SFX_ON?'volume_up':'volume_off'}</span></button><button class="btn ghost sm" data-a="copylink"><span class="ms">link</span></button>${host?'<button class="btn ghost sm" data-a="delroom">🗑</button>':''}</span></div>
-  <div class="center" style="margin:8px 0">${pls}</div><div class="rx">${Object.entries(RX).map(([k,v])=>`<button data-a="react" data-v="${k}"><span class="ms ${v[1]}">${v[0]}</span></button>`).join('')}</div>`;
+  <div class="center" style="margin:8px 0">${pls}</div><div class="rx">${Object.entries(RX).map(([k,v])=>`<button data-a="react" data-v="${k}"><span class="ms ${v[1]}">${v[0]}</span></button>`).join('')}</div>${soloWarn(r)}`;
   const sig=r.game+'|'+r.status+'|'+(r.status==='playing'&&g.sig?g.sig(r):'');
   if(r.status==='playing'&&g.patch&&sig===SIG&&$('#rzb')){$('#rzt').innerHTML=top;g.patch(r);return}
   SIG=sig;
@@ -1112,7 +1119,7 @@ function paint(el){
   if(keep){const n=document.getElementById(keep.id);if(n){n.value=keep.v;n.focus();try{n.setSelectionRange(keep.s,keep.s)}catch{}}}
   if(r.status==='playing')g.after?.(r);
 }
-ACT.start=async()=>{const g=G[CR.game];if(CR.playerIds.length<g.min)return toast(`محتاجين ${g.min} لاعبين على الأقل`,'bad');const st=await g.start(CR);const o={status:'playing',state:st};CR.playerIds.forEach(u=>o[`players.${u}.score`]=0);await upd(o)};
+ACT.start=async()=>{const g=G[CR.game];if(CR.playerIds.length<g.min)return toast(`محتاجين ${g.min} لاعبين على الأقل`,'bad');if(isSolo(CR)&&!confirm('⚠️ هتلعب لوحدك، يعني الـ XP والانتصارات مش هتتحسب. تبدأ برضه؟'))return;const st=await g.start(CR);const o={status:'playing',state:st};CR.playerIds.forEach(u=>o[`players.${u}.score`]=0);await upd(o)};
 ACT.tolobby=()=>{const o={status:'lobby',state:{}};CR.playerIds.forEach(u=>o[`players.${u}.score`]=0);return upd(o)};
 ACT.delroom=async()=>{const id=CR.id;await chatPurge(id);await deleteDoc(doc(db,'rooms',id));go('/games')};
 ACT.leave=async()=>{const r=CR,others=r.playerIds.filter(u=>u!==me());go('/games');
@@ -1175,7 +1182,7 @@ G.guess={name:'خمّن اللعبة',icon:'🧩',desc:'بازل ناقص أجز
     const tb=$('#gtb');if(tb)tb.style.width=(st.phase==='play'&&a.intro<=0?Math.max(0,100-a.el/ROUND*100):st.phase==='play'?100:0)+'%';
     const h=$('#gh');if(h)h.textContent=st.phase==='play'&&a.intro<=0?hintText(a.p.answer,a.prog):''},
   tick(r){this.draw(r);const st=r.state,now=Date.now();
-    if(st.phase==='end'){lock('gf'+r.id+st.v,()=>{celebrate(r);return finalize('g'+r.id+st.v,{xp:Math.round((r.players[me()]?.score||0)/2)+20,win:isTop(r),g:'guess',sc:(r.players[me()]?.score||0)+' نقطة'})});return}
+    if(st.phase==='end'){lock('gf'+r.id+st.v,()=>{celebrate(r);return roomResult(r,'g'+r.id+st.v,{xp:Math.round((r.players[me()]?.score||0)/2)+20,win:isTop(r),g:'guess',sc:(r.players[me()]?.score||0)+' نقطة'})});return}
     if(r.host!==me())return;
     if(st.phase==='play'){if(now>=st.rStart&&(r.playerIds.every(u=>st.solved[u])||now-st.rStart>ROUND+800))lock('gr'+st.round+st.v,()=>{const o={'state.phase':'reveal','state.rEnd':now};r.playerIds.forEach(u=>{if(!st.solved[u])o[`state.streak.${u}`]=0});return upd(o)})}
     else if(st.phase==='reveal'&&now-st.rEnd>4200)lock('gn'+st.round+st.v,()=>st.round+1>=st.total?upd({'state.phase':'end'}):upd({'state.phase':'play','state.round':st.round+1,'state.rStart':Date.now()+INTRO,'state.solved':{}}))}};
@@ -1214,7 +1221,7 @@ G.spy={name:'برا السالفة',icon:'🕵️',desc:'واحد منكم مش 
     if(st.phase==='talk'){const t=$('#st');if(t)t.textContent='⏱ '+clk(st.tEnd-now);const k=$('#sk');if(k)k.innerHTML=spyTurn(r)}
     if(st.phase==='vote'){const t=$('#sv');if(t)t.textContent=Math.max(0,Math.ceil((st.vEnd-now)/1000))}
     if(st.phase==='spyguess'){const t=$('#sg');if(t)t.textContent=Math.max(0,Math.ceil((st.gEnd-now)/1000))}
-    if(st.phase==='result'){const win=(st.outcome==='spyWin')===(me()===st.spy);lock('sf'+r.id+st.v,()=>{if(win){confetti(40);sfx('win')}else sfx('bad');return finalize('s'+r.id+st.v,{xp:win?(me()===st.spy?60:40):15,win,g:'spy',sc:me()===st.spy?'كجاسوس':'كلاعب',extra:win&&me()===st.spy?{spyWins:increment(1)}:{}})});return}
+    if(st.phase==='result'){const win=(st.outcome==='spyWin')===(me()===st.spy);lock('sf'+r.id+st.v,()=>{if(win){confetti(40);sfx('win')}else sfx('bad');return roomResult(r,'s'+r.id+st.v,{xp:win?(me()===st.spy?60:40):15,win,g:'spy',sc:me()===st.spy?'كجاسوس':'كلاعب',extra:win&&me()===st.spy?{spyWins:increment(1)}:{}})});return}
     if(r.host!==me())return;
     if(st.phase==='talk'){const need=Math.ceil(r.playerIds.length/2);if(Object.keys(st.callVote||{}).length>=need||now>st.tEnd)lock('sv'+st.v,()=>upd({'state.phase':'vote','state.vEnd':now+60000}))}
     else if(st.phase==='vote'){if(Object.keys(st.votes).length>=r.playerIds.length||now>st.vEnd)lock('sc'+st.v,()=>spyTally(r))}
@@ -1253,7 +1260,7 @@ G.memory={name:'دبل الذاكرة',icon:'🃏',desc:'كروت بتتقلب �
     const w=st.phase==='peek'?Math.max(0,(st.peekEnd-Date.now())/3500*100):Math.max(0,(st.tTurn-Date.now())/TURN*100);$('#mtb').style.width=Math.min(100,w)+'%';
     const h=$('#mhost');if(h)h.innerHTML=r.host===me()&&st.phase==='play'?'<button class="btn ghost sm" data-a="mskip">⏭ تخطي الدور</button>':''},
   tick(r){const st=r.state,now=Date.now();this.info(r);
-    if(st.done){lock('mf'+r.id+st.v,()=>{celebrate(r);return finalize('m'+r.id+st.v,{xp:Math.round((r.players[me()]?.score||0)/2)+15,win:isTop(r),g:'memory',sc:(r.players[me()]?.score||0)+' نقطة'})});return}
+    if(st.done){lock('mf'+r.id+st.v,()=>{celebrate(r);return roomResult(r,'m'+r.id+st.v,{xp:Math.round((r.players[me()]?.score||0)/2)+15,win:isTop(r),g:'memory',sc:(r.players[me()]?.score||0)+' نقطة'})});return}
     if(st.phase==='peek'){if(r.host===me()&&now>st.peekEnd)lock('mp'+st.v,()=>upd({'state.phase':'play','state.tTurn':Date.now()+TURN}));return}
     if(st.flipped.length>=2&&st.order[st.turn]===me()){const [a,b]=st.flipped;
       lock('mr'+st.v+'-'+st.moves,()=>new Promise(res=>setTimeout(res,950)).then(()=>{
@@ -1289,7 +1296,7 @@ G.who={name:'خمّن الشخصية',icon:'🎭',desc:'واحد بيفكر في
     const ov=document.getElementById('drw');if(ov&&(st.phase!=='ask'||me()!==st.thinker))ov.remove();
     if(st.phase==='ask'&&st.draw&&me()!==st.thinker){const k=r.id+'|'+st.v+'|'+st.draw.t;if(k!==WDK){WDK=k;toast('🎨 اللي بيفكر نشر رسمة!');sfx('pop')}}
     if(st.phase==='ask'){const t=$('#wt');if(t)t.textContent='⏱ '+clk(st.tEnd-Date.now());if(r.host===me()&&Date.now()>st.tEnd+500)lock('wt'+st.v,()=>wend(r,null,false))}
-    if(st.phase==='result'){const win=st.winner?me()===st.winner:(me()===st.thinker&&!st.noPts);lock('wf'+r.id+st.v,()=>{if(win){confetti(40);sfx('win')}return finalize('w'+r.id+st.v,{xp:win?45:15,win,g:'who'})})}}};
+    if(st.phase==='result'){const win=st.winner?me()===st.winner:(me()===st.thinker&&!st.noPts);lock('wf'+r.id+st.v,()=>{if(win){confetti(40);sfx('win')}return roomResult(r,'w'+r.id+st.v,{xp:win?45:15,win,g:'who'})})}}};
 /* ---------- خمّن الشخصية: الرسم (اختياري) ---------- */
 let WDK='';
 const okImg=u=>typeof u==='string'&&u.length<260000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u);
