@@ -86,11 +86,17 @@ service cloud.firestore {
     function buyOk(ia, ib, cost, aa, ab) {
       let id = ia[ia.size() - 1];
       let item = get(/databases/$(database)/documents/shop/$(id)).data;
+      let now = request.time.toMillis();
+      let price = (item.get('sale', 0) > 0 && item.get('saleUntil', 0) > now) ? item.sale : item.price;
       return ia.size() == ib.size() + 1
         && ia[0:ib.size()] == ib
         && !(id in ib)
         && item.get('on', true) == true
-        && cost == item.price
+        && (item.get('until', 0) == 0 || item.get('until', 0) > now)
+        && (item.get('stock', 0) == 0 || item.get('sold', 0) < item.stock)
+        && cost == price
+        // عدّاد المبيعات: لازم يزيد 1 في نفس الـ transaction
+        && getAfter(/databases/$(database)/documents/shop/$(id)).data.get('sold', 0) == item.get('sold', 0) + 1
         && (item.get('type', '') != 'avatar'
             ? aa == ab
             : (aa.size() == ab.size() + 1 && aa[0:ab.size()] == ab && aa[aa.size() - 1] == 'img:sh/' + item.get('file', '')));
@@ -238,12 +244,13 @@ service cloud.firestore {
         allow create: if signed() && !banned()
           && request.auth.uid in room().playerIds
           && room().get('opts', {}).get('chat', 'on') != 'off'
-          && request.resource.data.keys().hasOnly(['u', 'n', 'a', 'x', 't', 's'])
+          && request.resource.data.keys().hasOnly(['u', 'n', 'a', 'f', 'x', 't', 's'])
           && existsAfter(/databases/$(database)/documents/rooms/$(id)/meta/chat)
           && request.resource.data.s == getAfter(/databases/$(database)/documents/rooms/$(id)/meta/chat).data.seq
           && request.resource.data.u == request.auth.uid
           && request.resource.data.n == room().players[request.auth.uid].name
           && request.resource.data.a == room().players[request.auth.uid].avatar
+          && request.resource.data.get('f', '') == room().players[request.auth.uid].get('fr', '')
           && request.resource.data.x is string
           && request.resource.data.x.size() > 0 && request.resource.data.x.size() <= 200
           && request.resource.data.t == request.time;
@@ -265,7 +272,13 @@ service cloud.firestore {
     // متجر XP: الكل يقرا، الأدمن بس يعدّل
     match /shop/{id} {
       allow read: if signed();
-      allow write: if isAdmin();
+      allow create, delete: if isAdmin();
+      // اللاعب يقدر يزوّد sold بواحد بس، ولازم في نفس الـ transaction اللي بيضيف العنصر لممتلكاته
+      allow update: if isAdmin() || (signed()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sold'])
+        && request.resource.data.get('sold', 0) == resource.data.get('sold', 0) + 1
+        && (id in getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('inv', []))
+        && !(id in get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('inv', [])));
     }
 
     match /events/{id} {
