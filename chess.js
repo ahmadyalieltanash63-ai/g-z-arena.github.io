@@ -753,8 +753,6 @@ function roomHTML(r) {
 let G_chess = null;
 function defineGame() {
   G_chess = {
-    name: 'الشطرنج', icon: '♟️', mix: true, spectate: true, min: 2, max: 8,
-    desc: 'العب لوحدك ضد البوت أو مع صاحبك، أو أونلاين في غرفة بجولات ومتفرجين',
     lobby: r => `<details class="xdet"><summary>📖 شرح اللعبة</summary>${TUT}</details>` + C.optRow(r, 'clock', '⏱ وقت كل لاعب', [['0', 'بدون'], ['5', '5 دقايق'], ['10', '10 دقايق']]) + '<p class="muted" style="font-size:12px">لو العدد فردي واحد بيتفرج كل جولة وبيلعب ضد الكسبان. واللي يدخل بعد البداية بيتفرج لحد ما الجولة تخلص.</p>',
     start(r) { return { phase: 'intro', round: 0, tEnd: Date.now() + 20000, games: {}, bye: null, col: {}, part: {}, losers: [], clock: +C.opt(r, 'clock', '0'), v: Date.now() }; },
     sig(r) {
@@ -863,7 +861,7 @@ function modalBot() {
 export function install(ctx) {
   C = ctx;
   if (!document.getElementById('gz-chess-css')) { const s = document.createElement('style'); s.id = 'gz-chess-css'; s.textContent = CSS; document.head.append(s); }
-  C.G.chess = defineGame();
+  Object.assign(C.G.chess, defineGame()); /* الاسم والوصف في سجل الألعاب في index.html */
   const A = C.ACT, close = () => { C.$('#modal').innerHTML = ''; };
 
   A.cxopen = () => modalMain();
