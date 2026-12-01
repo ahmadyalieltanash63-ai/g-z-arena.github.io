@@ -486,6 +486,48 @@ html.sl .avf.fresh.lg{opacity:1;animation:none}
 .lr .lv{font:800 15px Changa;white-space:nowrap}
 .lr.me .rn{background:var(--gold);color:#2a1700}
 @media(prefers-reduced-motion:reduce){.crw,.lbx>*{animation:none}}
+
+/* ===== متجر XP (المرحلة 1) ===== */
+.avfr{position:relative;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;--c1:#ffb400;--c2:#ffb400}
+.avfr .aimg{vertical-align:top}
+.av2 .avfr{border-radius:24px}
+.la .avfr,.fav .avfr,.pc-av .avfr,.av2 .avfr{display:flex;width:100%;height:100%}
+.chip .avfr,.rk .avfr,.nm .avfr{vertical-align:-.45em}
+.avfr::after{content:"";position:absolute;inset:0;border-radius:inherit;border:3px solid var(--c1);box-sizing:border-box;pointer-events:none}
+.cav .avfr::after,.chip .avfr::after,.rk .avfr::after,.la .avfr::after,.fav .avfr::after{border-width:2px}
+.fx-glow::after{box-shadow:0 0 10px var(--c1),inset 0 0 8px var(--c2)}
+.fx-pulse::after{animation:frpl 1.5s ease-in-out infinite}
+@keyframes frpl{50%{border-color:var(--c2);box-shadow:0 0 14px var(--c2),inset 0 0 10px var(--c1)}}
+.fx-spin::after,.fx-rainbow::after{border-color:transparent;background:conic-gradient(var(--c1),var(--c2),var(--c1)) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:frsp 2.6s linear infinite}
+.fx-rainbow::after{background:conic-gradient(#ff4d6d,#ffb400,#2ee59d,#2f7bff,#8b3dff,#ff4d6d) border-box}
+@keyframes frsp{to{transform:rotate(360deg)}}
+.shbal{font:800 34px Changa;color:var(--gold);margin:6px 0}.shbal b{font-size:44px}
+.shg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.shc{background:var(--card);border:1px solid var(--rc,var(--line));border-radius:16px;padding:12px 10px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center;box-shadow:0 0 14px color-mix(in srgb,var(--rc,#0000) 25%,transparent)}
+.shc b{font:700 15px Changa}
+.shc .pc-title{margin:14px 0 10px;font-size:13px;padding:4px 10px}
+.shp{display:grid;place-items:center;width:72px;height:72px;font-size:40px}
+.shp .avfr{width:100%;height:100%}.shp .aimg{width:100%;height:100%}
+.shp.sm{width:40px;height:40px;font-size:22px}
+.shr{font-size:11px;font-weight:800;color:var(--rc)}
+.shpr{font:800 16px Changa;color:var(--gold)}
+.shc .btn{width:100%}
+.nmc{background:linear-gradient(90deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.shnm{font:800 18px Changa;margin:18px 0}
+.shold{color:var(--mut);font-weight:600;font-size:12px;margin-inline-end:4px}
+.shbds{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:4px}
+.shbd{font-size:11px;font-weight:700;color:#ffd0a0;background:#ff4d6d22;border:1px solid #ff4d6d55;border-radius:99px;padding:1px 8px}
+#shf input[type=color]{height:42px;padding:2px}
+#shf input[type=checkbox]{width:auto}
+.skg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}
+.skp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.skp b{display:block;font:800 24px Changa;color:var(--gold)}.skp span{font-size:12px;color:var(--mut)}
+.sbars{display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:8px}
+.sbars>div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:9px;color:var(--mut);height:100%}
+.sbars i{display:block;width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--gold),#ff7a00)}
+.sbars em{font-style:normal;font-size:9px;color:var(--text)}
+.sbars.dense em{display:none}
+#shf .pv{display:grid;place-items:center;min-height:90px;background:#0a0f2a;border:1px dashed var(--line);border-radius:14px;margin:8px 0}
 </style>
 <link rel="preload" as="image" href="Logo.png" fetchpriority="high">
 <script>try{if((localStorage.getItem('gz_avseen')||'').indexOf('"Logo.png"')>-1)document.documentElement.classList.add('sl')}catch(e){}</script>
@@ -506,7 +548,7 @@ setTimeout(function(){var b=document.getElementById('bootSlow');if(b)b.style.dis
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,updateDoc,addDoc,deleteDoc,collection,query,where,orderBy,limit,onSnapshot,getDocs,increment,arrayUnion,arrayRemove,deleteField,serverTimestamp,runTransaction,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,updateDoc,addDoc,deleteDoc,collection,query,where,orderBy,limit,onSnapshot,getDocs,increment,arrayUnion,arrayRemove,deleteField,serverTimestamp,runTransaction,writeBatch,getCountFromServer,getAggregateFromServer,count as fsCount,sum as fsSum,documentId} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ========= الإعدادات: عدّل القيم دي بس ========= */
 const firebaseConfig={apiKey:"AIzaSyAOYX7jwtYps5H8hHf22CmF0FaSyw9o8BM",authDomain:"g-z-arena.firebaseapp.com",projectId:"g-z-arena",storageBucket:"g-z-arena.firebasestorage.app",messagingSenderId:"223114732611",appId:"1:223114732611:web:b58d6e2d0b1717609460f6",measurementId:"G-5K8668S1YS"};
@@ -536,7 +578,7 @@ const warmAv=force=>{if(force||(AVW&&Date.now()-AVT>300000))AVW=null;
     if(sn.exists()&&Array.isArray(sn.data().list))AVIMG=sn.data().list.filter(x=>x&&validAvFile(String(x.f))).map(x=>[String(x.f),String(x.n||x.f).slice(0,24)])}
     catch(e){console.error('avatars',e)}AVT=Date.now()})())};
 const saveAv=()=>setDoc(doc(db,'config','avatars'),{list:AVIMG.map(([f,n])=>({f,n})),t:Date.now()});
-const avFile=a=>{const t=String(a||'');let m=/^img:ex\/([\w.-]+\.(?:png|webp|jpe?g|gif|svg))$/i.exec(t);if(m)return 'exclusive/'+m[1];m=/^img:([\w.-]+\.(?:png|webp|jpe?g|gif))$/i.exec(t);return m?m[1]:null};
+const avFile=a=>{const t=String(a||'');let m=/^img:ex\/([\w.-]+\.(?:png|webp|jpe?g|gif|svg))$/i.exec(t);if(m)return 'exclusive/'+m[1];m=/^img:sh\/([\w.-]+\.(?:png|webp|jpe?g|gif|svg))$/i.exec(t);if(m)return 'shop/'+m[1];m=/^img:([\w.-]+\.(?:png|webp|jpe?g|gif))$/i.exec(t);return m?m[1]:null};
 /* ===== تحميل الأفاتارات: مرة واحدة بس ===== */
 let AVSEEN=new Set();try{AVSEEN=new Set(JSON.parse(localStorage.getItem('gz_avseen')||'[]'))}catch{}
 let AVST=null;
@@ -550,11 +592,40 @@ function warmAllAv(){const c=navigator.connection;if(c&&(c.saveData||/(^|-)2g$/.
   (window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>preloadAv(AVIMG.map(x=>x[0])))}
 let AVBOOT=false;
 function avBoot(){const f=avFile(S.profile?.avatar);try{f?localStorage.setItem('gz_myav',f):localStorage.removeItem('gz_myav')}catch{}
-  if(f)preloadAv([f]);if(!AVBOOT){AVBOOT=true;warmAv().then(warmAllAv)}}
+  if(f)preloadAv([f]);if(!AVBOOT){AVBOOT=true;warmAv().then(warmAllAv);warmShop().then(()=>updateHeader())}}
 /* Service Worker: بيخزّن صور الأفاتارات على جهاز اللاعب (ملف sw.js جنب index.html) */
 (()=>{const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});
   if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){document.readyState==='complete'?reg():addEventListener('load',reg)}})();
-const AVH=a=>{const f=avFile(a);if(!f)return esc(a);const u=AVDIR+f;return `<img class="aimg ${avCls(u)}" src="${u}" alt="" decoding="async">`};
+/* ===== متجر XP: الكتالوج الافتراضي + عرض الإطارات ===== */
+const FXS=['solid','glow','spin','pulse','rainbow'],RAR={common:['عادي','#97a0d0'],rare:['نادر','#2f7bff'],epic:['ملحمي','#8b3dff'],legend:['أسطوري','#ffb400']},TYN={frame:'🖼️ إطار',title:'🏷️ لقب',color:'🎨 لون اسم',avatar:'🎭 أفاتار'};
+const cssC=c=>/^#[0-9a-f]{3,8}$/i.test(String(c||''))?c:'#ffb400';
+const DEF_SHOP=[
+{id:'fr_bronze',type:'frame',name:'إطار برونزي',price:150,rarity:'common',c1:'#cd7f32',c2:'#e9a96a',fx:'solid',ord:10},
+{id:'fr_silver',type:'frame',name:'إطار فضي',price:300,rarity:'common',c1:'#c8d0e0',c2:'#8d97b0',fx:'solid',ord:11},
+{id:'fr_gold',type:'frame',name:'إطار ذهبي',price:600,rarity:'rare',c1:'#ffb400',c2:'#ff7a00',fx:'glow',ord:12},
+{id:'fr_neon',type:'frame',name:'إطار نيون',price:900,rarity:'rare',c1:'#00e5ff',c2:'#8b3dff',fx:'pulse',ord:13},
+{id:'fr_fire',type:'frame',name:'إطار النار',price:1400,rarity:'epic',c1:'#ff4d00',c2:'#ffd000',fx:'spin',ord:14},
+{id:'fr_rainbow',type:'frame',name:'إطار قوس قزح',price:2200,rarity:'legend',c1:'#ffffff',c2:'#ffffff',fx:'rainbow',ord:15},
+{id:'tt_boss',type:'title',name:'😎 الزعيم',price:500,rarity:'common',c1:'#ffb400',c2:'#ff7a00',ord:20},
+{id:'tt_shadow',type:'title',name:'🥷 ظل الساحة',price:700,rarity:'rare',c1:'#9be7ff',c2:'#2f7bff',ord:21},
+{id:'tt_genius',type:'title',name:'🧠 العبقري',price:900,rarity:'rare',c1:'#b6ffd9',c2:'#2ee59d',ord:22},
+{id:'tt_legend',type:'title',name:'🔥 أسطورة الساحة',price:1500,rarity:'epic',c1:'#ffd000',c2:'#ff4d00',ord:23},
+{id:'tt_king',type:'title',name:'👑 ملك الألعاب',price:2500,rarity:'legend',c1:'#fff3b0',c2:'#ffb400',ord:24},
+{id:'nc_gold',type:'color',name:'اسم ذهبي',price:400,rarity:'common',c1:'#ffd000',c2:'#ffb400',ord:30},
+{id:'nc_ice',type:'color',name:'اسم جليدي',price:600,rarity:'rare',c1:'#9be7ff',c2:'#2f7bff',ord:31},
+{id:'nc_toxic',type:'color',name:'اسم سام',price:600,rarity:'rare',c1:'#b6ff00',c2:'#2ee59d',ord:32},
+{id:'nc_sunset',type:'color',name:'اسم الغروب',price:1000,rarity:'epic',c1:'#ff4d6d',c2:'#ffb400',ord:33},
+{id:'nc_royal',type:'color',name:'اسم ملكي',price:1800,rarity:'legend',c1:'#c18bff',c2:'#ff7ad9',ord:34}];
+const DEFI=Object.fromEntries(DEF_SHOP.map(x=>[x.id,x]));
+let SHOPC={},SHW=null,SHT=0;
+/* الكتالوج الحي من Firestore (collection shop) — بيتخزّن 5 دقايق */
+const warmShop=force=>{if(force||(SHW&&Date.now()-SHT>300000))SHW=null;
+  return SHW||(SHW=(async()=>{try{const sn=await getDocs(collection(db,'shop'));const m={};sn.docs.forEach(d=>{m[d.id]={...d.data(),id:d.id}});SHOPC=m}catch(e){console.error('shop',e)}SHT=Date.now()})())};
+const FRX=id=>id?(SHOPC[id]||DEFI[id]||null):null;
+const bal=p=>Math.max(0,((p&&p.xp)||0)-((p&&p.spent)||0));
+const frWrap=(it,h)=>`<span class="avfr fx-${FXS.includes(it.fx)?it.fx:'solid'}" style="--c1:${cssC(it.c1)};--c2:${cssC(it.c2||it.c1)}">${h}</span>`;
+const shAvList=p=>((p&&p.shAv)||[]).filter(v=>String(v).startsWith('img:sh/')&&avFile(v));
+const AVH=(a,fr)=>{const f=avFile(a);let h;if(!f)h=esc(a);else{const u=AVDIR+f;h=`<img class="aimg ${avCls(u)}" src="${u}" alt="" decoding="async">`}const it=FRX(fr);return it&&it.type==='frame'?frWrap(it,h):h};
 const AV=['😎','🦊','🐯','🦁','🐼','🐸','🤖','👾','🦄','🐲','🥷','🧙','👽','🦅','🐺','🐻'];
 let tt;function toast(m,c=''){const t=$('#toast');t.className='show '+c;t.textContent=m;clearTimeout(tt);tt=setTimeout(()=>t.className='',2300)}
 let unsubs=[];const listen=f=>unsubs.push(f);let NAV=0;const cleanup=()=>{NAV++;unsubs.forEach(f=>{try{f()}catch{}});unsubs=[]};
@@ -658,7 +729,7 @@ onAuthStateChanged(auth,async u=>{
     const bn=banInfo(S.profile);if(bn){S.banned=true;showBan(bn);return}
     if(S.banned){S.banned=false;first=true}
     if(S.admin&&S.profile.verified!==true&&!S.vfSet){S.vfSet=1;updateDoc(ref,{verified:true}).catch(()=>{S.vfSet=0})}
-    avBoot();badgeCheck();if(first){first=false;buildShell();route();startSocial()}else updateHeader()});
+    avBoot();badgeCheck();if(first){first=false;buildShell();route();startSocial();trackActive()}else updateHeader()});
 });
 /* ---------- الحظر والطرد المؤقت ---------- */
 function banInfo(p){if(!p)return null;if(p.banned===true)return{perm:true,reason:p.banReason||''};const u=+p.banUntil||0;return u>Date.now()?{perm:false,until:u,reason:p.banReason||''}:null}
@@ -726,7 +797,7 @@ function startSocial(){stopSocial();const u=me(),er=n=>e=>console.error(n,e);
   FR.un.push(onSnapshot(collection(db,'users',u,'invites'),s=>{FR.inv=s.docs.map(d=>({id:d.id,...d.data()}));socialUI()},er('invites')));
 }
 function socialUI(){updateHeader();frDraw();invDraw()}
-const frAv=x=>AVH(x&&x.avatar||'😎');
+const frAv=x=>AVH(x&&x.avatar||'😎',x&&x.eq&&x.eq.frame);
 function frHTML(){const p=S.profile,has=!!p.username;
   const lst=[...FR.fr].map(id=>({id,...(FR.users[id]||{name:'لاعب'})})).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));
   return `<b>👥 الأصحاب <span class="chip">${FR.fr.size}</span></b>
@@ -777,33 +848,33 @@ ACT.accinv=async el=>{await deleteDoc(doc(db,'users',me(),'invites',el.dataset.v
 ACT.decinv=el=>deleteDoc(doc(db,'users',me(),'invites',el.dataset.v));
 
 /* ---------- الهيكل والراوتر ---------- */
-const NAVI={home:'🏠',games:'🎮',leaderboard:'🏅',events:'📅',profile:'👤',admin:'⚙️'},NAVN={home:'الرئيسية',games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',profile:'حسابي',admin:'الأدمن'};
+const NAVI={home:'🏠',games:'🎮',leaderboard:'🏅',events:'📅',shop:'🛍️',profile:'👤',admin:'⚙️'},NAVN={home:'الرئيسية',games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',shop:'المتجر',profile:'حسابي',admin:'الأدمن'};
 function buildShell(){
-  const ks=['home','games','leaderboard','events',...(S.user?['profile']:[]),...(S.admin?['admin']:[])];
+  const ks=['home','games','leaderboard','events',...(S.user?['shop','profile']:[]),...(S.admin?['admin']:[])];
   $('#app').innerHTML=`<header><a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none">${LOGOH()}<span class="t">GZ ARENA</span></a><nav class="links">${ks.map(k=>`<a href="${pth(k)}">${NAVN[k]}</a>`).join('')}</nav><span class="sp"></span><span id="hd"></span></header>
   <main id="view"></main>
   <nav class="nav">${ks.map(k=>`<a href="${pth(k)}"><span>${NAVI[k]}</span>${NAVN[k]}</a>`).join('')}${S.user?'':'<a href="#" data-a="authopen" data-v="login"><span>🔑</span>دخول</a>'}</nav>`;
   updateHeader();sfxUI();
 }
 function updateHeader(){const h=$('#hd');if(!h)return;const p=S.profile;
-  h.innerHTML=S.user&&p?`<a href="/profile" class="chip" style="text-decoration:none;color:inherit">${AVH(p.avatar)} ${esc(p.name)}${VF(p)} • Lv ${lvl(p.xp)}${FR.inc.length?`<b class="dotb">${FR.inc.length}</b>`:''}</a>`:`<button class="btn ghost sm" data-a="authopen" data-v="login">دخول</button> <button class="btn sm" data-a="authopen" data-v="reg">إنشاء حساب</button>`}
+  h.innerHTML=S.user&&p?`<a href="/profile" class="chip" style="text-decoration:none;color:inherit">${AVH(p.avatar,p.eq&&p.eq.frame)} ${NM(p.name,p)}${VF(p)} • Lv ${lvl(p.xp)}${FR.inc.length?`<b class="dotb">${FR.inc.length}</b>`:''}</a>`:`<button class="btn ghost sm" data-a="authopen" data-v="login">دخول</button> <button class="btn sm" data-a="authopen" data-v="reg">إنشاء حساب</button>`}
 const pth=k=>k==='home'?'/':'/'+k;
-const ADMIN_TABS={questions:'q','quiz-games':'g',puzzles:'p',events:'e',rooms:'r',avatars:'av',players:'u'};
+const ADMIN_TABS={questions:'q','quiz-games':'g',puzzles:'p',events:'e',rooms:'r',avatars:'av',shop:'sh',stats:'st',players:'u'};
 const ADMIN_SLUG=Object.fromEntries(Object.entries(ADMIN_TABS).map(([k,v])=>[v,k]));
-const PAGE_T={games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',profile:'البروفايل',admin:'لوحة الأدمن',room:'غرفة لعب',play:'لعب فردي',quiz:'جيمر كويز',diag:'فحص الصلاحيات'};
+const PAGE_T={shop:'متجر XP',games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',profile:'البروفايل',admin:'لوحة الأدمن',room:'غرفة لعب',play:'لعب فردي',quiz:'جيمر كويز',diag:'فحص الصلاحيات'};
 /* التنقل: بنغيّر المسار بدون reload (History API) */
 function go(p,replace){const cur=location.pathname+location.search;if(p===cur&&!replace){Promise.resolve().then(route);return}
   history[replace?'replaceState':'pushState'](null,'',p);Promise.resolve().then(route)}
 function view404(){document.title='404 • GZ Arena';
   view().innerHTML=`<div class="nf"><div class="nf-code"><span>4</span><i class="nf-orb">${LOGOH()}</i><span>4</span></div><h2>الصفحة دي خرجت من الساحة!</h2><p class="muted">اللينك مش موجود أو اتنقل — ممكن تكون الغرفة اتقفلت أو الرابط فيه غلطة.</p><code class="nf-path" dir="ltr">${esc(location.pathname)}</code><div class="row" style="justify-content:center;gap:10px;margin-top:18px"><a class="btn gold" href="/">🏠 الرئيسية</a><a class="btn ghost" href="/games">🎮 الألعاب</a><a class="btn ghost" href="/leaderboard">🏅 المتصدرين</a></div></div>`;window.scrollTo(0,0)}
-const SEG_MAX={home:0,games:0,leaderboard:0,events:0,profile:1,room:1,admin:1,play:1,quiz:1,diag:0};
+const SEG_MAX={home:0,shop:0,games:0,leaderboard:0,events:0,profile:1,room:1,admin:1,play:1,quiz:1,diag:0};
 function route(){
   cleanup();if(!view())return;
   if(S.user&&!S.profile)return;
   if(S.user){const nx=sessionStorage.getItem('gz_next');if(nx){sessionStorage.removeItem('gz_next');history.replaceState(null,'',nx)}}
   const seg=location.pathname.split('/').filter(Boolean).map(x=>{try{return decodeURIComponent(x)}catch{return x}});
   const page=seg[0]||'home',arg=seg[1];
-  const V={home:viewHome,games:viewGames,room:viewRoom,leaderboard:viewLB,events:viewEvents,profile:viewProfile,admin:viewAdmin,play:viewPlay,quiz:viewQuiz,diag:viewDiag};
+  const V={home:viewHome,games:viewGames,room:viewRoom,leaderboard:viewLB,events:viewEvents,shop:viewShop,profile:viewProfile,admin:viewAdmin,play:viewPlay,quiz:viewQuiz,diag:viewDiag};
   const bad=!V[page]||seg.length-1>SEG_MAX[page]||((page==='room'||page==='play')&&!arg)||(page==='play'&&!['snake','reaction','typing','chess'].includes(arg))||(page==='admin'&&arg&&!ADMIN_TABS[arg]);
   document.querySelectorAll('.nav a,.links a').forEach(a=>a.classList.remove('on'));
   if(bad){view404();return}
@@ -827,15 +898,30 @@ const GN={guess:'خمّن اللعبة',spy:'برا السالفة',memory:'دب
 const GI={guess:'🧩',spy:'🕵️',memory:'🃏',who:'🎭',quiz:'🧠',snake:'🐍',reaction:'⚡',typing:'⌨️',chess:'♟️'};
 const WING=new Set(['guess','spy','memory','who','quiz','chess']); /* ألعاب فيها فوز/خسارة */
 const MK=()=>'m'+new Date().toISOString().slice(0,7).replace('-',''); /* مفتاح الشهر (UTC) */
+/* ===== إحصائيات الموقع (للأدمن): نشاط يومي + ألعاب + أسئلة + متجر ===== */
+const DK=(t=Date.now())=>new Date(t).toISOString().slice(0,10).replace(/-/g,''); /* مفتاح اليوم (UTC) */
+const qh=s=>{let x=2166136261;for(const c of String(s)){x^=c.codePointAt(0);x=Math.imul(x,16777619)}return(x>>>0).toString(36)};
+const qKey=(g,t)=>String(g).replace(/[^\w-]/g,'')+'_'+qh(t);
+const statSet=o=>{if(!S.user)return;setDoc(doc(db,'stats','d'+DK()),o,{merge:true}).catch(()=>{})};
+function trackActive(){if(!S.user)return;const d=DK(),ck='gz_act_'+S.user.uid;
+  try{if(localStorage.getItem(ck)===d)return}catch{}
+  setDoc(doc(db,'stats','d'+d,'act',S.user.uid),{t:serverTimestamp()}).then(()=>{try{localStorage.setItem(ck,d)}catch{}}).catch(()=>{try{localStorage.setItem(ck,d)}catch{}})}
+function logStat(g,win,xp,ql,qk){try{
+  const o={plays:increment(1),xp:increment(Math.max(0,Math.min(1500,Math.round(+xp)||0)))};
+  if(g&&GN[g]){o.g={[g]:increment(1)};if(win)o.gw={[g]:increment(1)}}
+  if(Array.isArray(ql)&&qk){const aq={},wq={};
+    ql.forEach(x=>{if(!x||x.sk||x.ch||!x.q)return;const k=qKey(qk,x.q);aq[k]=increment(1);if(!x.ok)wq[k]=increment(1)});
+    if(Object.keys(aq).length){o.aq=aq;if(Object.keys(wq).length)o.wq=wq}}
+  statSet(o)}catch(e){console.error('stat',e)}}
 const fin={};
-async function finalize(key,{xp,win,extra={},g,sc}){if(fin[key])return;fin[key]=1;const o={xp:increment(xp),played:increment(1),...extra};if(win)o.wins=increment(1);
+async function finalize(key,{xp,win,extra={},g,sc,ql,qk}){if(fin[key])return;fin[key]=1;const o={xp:increment(xp),played:increment(1),...extra};if(win)o.wins=increment(1);
   if(g&&GN[g]){
     o['games.'+g+'.p']=increment(1);if(win)o['games.'+g+'.w']=increment(1);
     const m='monthly.'+MK();o[m+'.xp']=increment(xp);o[m+'.p']=increment(1);if(win)o[m+'.w']=increment(1);
     const rec=Array.isArray(S.profile?.recent)?S.profile.recent:[];
     o.recent=[{g,r:win?'w':(WING.has(g)?'l':'s'),xp,sc:String(sc||'').slice(0,30),t:Date.now()},...rec].slice(0,10);
   }
-  await updateDoc(doc(db,'users',S.user.uid),o);LBC={};toast('+'+xp+' XP ⭐','ok')}
+  await updateDoc(doc(db,'users',S.user.uid),o);LBC={};toast('+'+xp+' XP ⭐','ok');logStat(g,win,xp,ql,qk)}
 async function best(key,val,higher=true){const cur=(S.profile.scores||{})[key];if(cur==null||(higher?val>cur:val<cur))await updateDoc(doc(db,'users',S.user.uid),{['scores.'+key]:val})}
 let bcBusy=false;
 function badgeCheck(){const p=S.profile;if(!p||bcBusy)return;const have=new Set(p.badges||[]);const add=BADGES.filter(b=>!have.has(b.id)&&b.ok(p));if(!add.length)return;bcBusy=true;
@@ -879,7 +965,7 @@ function viewHome(){
   const p=S.profile,l=lvl(p.xp);
   const st=[['⭐','المستوى',l],['✨','نقاط الخبرة XP',p.xp||0],['🏆','انتصارات',p.wins||0],['🎮','مرات اللعب',p.played||0]];
   view().innerHTML=`<section class="hx"><div class="hbox">${bannerImg()}<div class="spk">${SPK}</div><div class="hbadge">${LOGOH('','GZ Arena')}</div></div>
-  <div class="hc"><div class="hrow"><div class="av2 hav">${AVH(p.avatar)}</div><div class="hinfo"><span class="hpill">🔥 المستوى ${l}</span><h1>أهلاً يا ${esc(p.name)} 👋</h1>${xpBar(p)}</div></div>
+  <div class="hc"><div class="hrow"><div class="av2 hav">${AVH(p.avatar,p.eq&&p.eq.frame)}</div><div class="hinfo"><span class="hpill">🔥 المستوى ${l}</span><h1>أهلاً يا ${esc(p.name)} 👋</h1>${xpBar(p)}</div></div>
   <div class="cta hcta"><button class="btn lg gold shine" data-a="scrollgames">🎮 العب دلوقتي</button><a class="btn lg ghost" href="/leaderboard">🏅 المتصدرين</a></div></div></section>
   <div class="qstats">${st.map(([i,t,v])=>`<div class="qs"><i>${i}</i><div><b data-n="${v}">${v}</b><span>${t}</span></div></div>`).join('')}</div>
   ${p.username?'':`<a class="card unw" href="/profile" style="display:block;text-decoration:none;color:inherit;margin-top:14px">⚠️ <b>حط اليوزرنيم بتاعك</b> عشان تضيف أصحاب ويضيفوك — دوس هنا</a>`}
@@ -889,7 +975,7 @@ function viewHome(){
   <div><div class="sec"><h2>🏅 أعلى لاعبين</h2></div><div id="top" class="list"></div></div></div>`;
   uiFx();
   roomsLive($('#rooms'));
-  getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(5))).then(s=>{const t=$('#top');if(t)t.innerHTML=s.docs.map((d,i)=>{const u=d.data();return `<div class="rk ${d.id===S.user.uid?'me':''}"><span>${['🥇','🥈','🥉'][i]||i+1}</span><span><a href="/profile/${d.id}" style="text-decoration:none;color:inherit">${AVH(u.avatar)} ${esc(u.name)}${VF(u)}</a></span><b>${u.xp} XP</b></div>`}).join('')||'<p class="muted">لسه مفيش لاعبين</p>'}).catch(()=>{});
+  getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(5))).then(s=>{const t=$('#top');if(t)t.innerHTML=s.docs.map((d,i)=>{const u=d.data();return `<div class="rk ${d.id===S.user.uid?'me':''}"><span>${['🥇','🥈','🥉'][i]||i+1}</span><span><a href="/profile/${d.id}" style="text-decoration:none;color:inherit">${AVH(u.avatar,u.eq&&u.eq.frame)} ${NM(u.name,u)}${VF(u)}</a></span><b>${u.xp} XP</b></div>`}).join('')||'<p class="muted">لسه مفيش لاعبين</p>'}).catch(()=>{});
   getDocs(query(collection(db,'events'),orderBy('date','desc'),limit(10))).then(s=>{const a=s.docs.map(d=>d.data()).filter(e=>e.date>=Date.now()).slice(-2);const t=$('#ev');if(t)t.innerHTML=a.map(e=>`<a class="item" href="/events" style="text-decoration:none"><span style="font-size:24px">${EVI[e.type]||'📅'}</span><div class="g"><b>${esc(e.title)}</b><div class="muted">${fmtD(e.date)}</div></div></a>`).join('')||'<p class="muted">مفيش فعاليات قريبة</p>'}).catch(()=>{});
 }
 
@@ -900,7 +986,7 @@ function roomsLive(el){
     const rc=$('#rcnt');if(rc)rc.textContent=a.length;
     el.innerHTML=a.map(r=>`<div class="item"><span style="font-size:26px">${G[r.game].icon}</span><div class="g"><b>${G[r.game].name}</b><div class="muted">الهوست: ${esc(r.hostName)} • ${r.playerIds.length}/${G[r.game].max}</div></div><button class="btn sm" data-a="join" data-v="${r.id}">ادخل</button></div>`).join('')||'<p class="muted">مفيش غرف مفتوحة — اعمل غرفتك من صفحة الألعاب</p>'}));
 }
-const newPl=()=>({name:S.profile.name,avatar:S.profile.avatar,score:0});
+const newPl=()=>({name:S.profile.name,avatar:S.profile.avatar,fr:(S.profile.eq&&S.profile.eq.frame)||'',score:0});
 ACT.mk=async el=>{const k=el.dataset.v,u=S.user.uid;const r=await addDoc(collection(db,'rooms'),{game:k,code:String(1000+Math.random()*9000|0),host:u,hostName:S.profile.name,status:'lobby',players:{[u]:newPl()},playerIds:[u],state:{},createdAt:Date.now()});go('/room/'+r.id)};
 ACT.join=el=>{go('/room/'+el.dataset.v)};
 ACT.joinCode=async()=>{const c=$('#jc').value.trim();if(!c)return;const s=await getDocs(query(collection(db,'rooms'),where('code','==',c),limit(5)));const d=s.docs.find(x=>x.data().status==='lobby'||x.data().playerIds.includes(S.user.uid)||(x.data().status==='playing'&&G[x.data().game]?.spectate));if(!d)return toast('الكود ده مش صح أو الغرفة بدأت','bad');go('/room/'+d.id)};
@@ -1012,7 +1098,7 @@ function chatDraw(){
   if(!CHAT.open||!l){if(document.getElementById('chat'))chatShell();return}
   const near=l.scrollHeight-l.scrollTop-l.clientHeight<90,first=!l.dataset.n,lastMine=CHAT.msgs.length&&CHAT.msgs[CHAT.msgs.length-1].u===me();
   l.innerHTML=CHAT.msgs.length?CHAT.msgs.map(m=>{const mine=m.u===me(),d=m.t&&m.t.toDate?m.t.toDate():null,tm=d?d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
-    return `<div class="cm ${mine?'me':''}">${mine?'':`<span class="cav">${AVH(m.a)}</span>`}<div>${mine?'':`<div class="cn">${esc(m.n)}</div>`}<div class="cb">${esc(m.x)}</div><div class="ct">${tm}</div></div></div>`}).join(''):'<p class="muted center" style="margin:auto">ابدأ الكلام مع الفريق 👋</p>';
+    return `<div class="cm ${mine?'me':''}">${mine?'':`<span class="cav">${AVH(m.a,m.f)}</span>`}<div>${mine?'':`<div class="cn">${esc(m.n)}</div>`}<div class="cb">${esc(m.x)}</div><div class="ct">${tm}</div></div></div>`}).join(''):'<p class="muted center" style="margin:auto">ابدأ الكلام مع الفريق 👋</p>';
   l.dataset.n=1;if(near||first||lastMine)l.scrollTop=l.scrollHeight;
 }
 ACT.chtoggle=()=>{CHAT.open=!CHAT.open;try{localStorage.setItem('gz_chat_open',CHAT.open?'1':'0')}catch{}
@@ -1030,7 +1116,7 @@ ACT.chsend=async()=>{
       await runTransaction(db,async tx=>{
         const mref=doc(db,'rooms',rid,'meta','chat'),ms=await tx.get(mref),seq=(ms.exists()?ms.data().seq||0:0)+1;
         tx.set(mref,{seq,t:serverTimestamp()});
-        tx.set(doc(db,'rooms',rid,'messages',String(seq).padStart(6,'0')),{u:me(),n:me_.name,a:me_.avatar,x,t:serverTimestamp(),s:seq})});
+        tx.set(doc(db,'rooms',rid,'messages',String(seq).padStart(6,'0')),{u:me(),n:me_.name,a:me_.avatar,f:me_.fr||'',x,t:serverTimestamp(),s:seq})});
       return}
     catch(e){if(RETRY.includes(e.code)&&n<4){await sleep(1100+Math.random()*500);continue}
       console.error(e);const j=document.getElementById('chm');if(j&&!j.value)j.value=x;toast('مقدرتش أبعت الرسالة','bad');return}
@@ -1061,14 +1147,14 @@ function viewRoom(id){
 function lobbyHTML(r){
   const g=G[r.game],host=r.host===me(),n=r.playerIds.length;
   return `<div class="card center"><div class="lobi">${g.icon}</div><h2 class="ch">${g.name}</h2><p class="muted">${g.desc}</p><div class="code">كود الغرفة <b>${r.code}</b></div>
-  <div class="plg">${r.playerIds.filter(u=>r.players[u]).map(u=>`<div class="pcard"><span class="pav">${AVH(r.players[u].avatar)}</span><b>${esc(r.players[u].name)}</b>${u===r.host?'<span class="chip gold">الهوست</span>':''}</div>`).join('')}</div>
+  <div class="plg">${r.playerIds.filter(u=>r.players[u]).map(u=>`<div class="pcard"><span class="pav">${AVH(r.players[u].avatar,r.players[u].fr)}</span><b>${esc(r.players[u].name)}</b>${u===r.host?'<span class="chip gold">الهوست</span>':''}</div>`).join('')}</div>
   <p class="muted">${n}/${g.max} لاعبين • لازم ${g.min} على الأقل</p>${g.lobby?g.lobby(r):''}${optRow(r,'chat','💬 شات الغرفة',[['on','مفعّل'],['off','مقفول']])}
   ${inviteHTML(r)}
   ${host?`<button class="btn gold lg" data-a="start" ${n<g.min?'disabled':''}>▶ ابدأ اللعب</button>`:'<p>⏳ مستني الهوست يبدأ…</p>'}</div>`;
 }
 function paint(el){
   const r=CR,g=G[r.game],host=r.host===me();
-  const pls=r.playerIds.filter(u=>r.players[u]).map(u=>`<span class="pl ${r.status==='playing'&&g.turn&&g.turn(r)===u?'turn':''}">${AVH(r.players[u].avatar)} ${esc(r.players[u].name)} ${u===r.host?'👑':''} <b class="gold">${r.players[u].score||0}</b></span>`).join('');
+  const pls=r.playerIds.filter(u=>r.players[u]).map(u=>`<span class="pl ${r.status==='playing'&&g.turn&&g.turn(r)===u?'turn':''}">${AVH(r.players[u].avatar,r.players[u].fr)} ${esc(r.players[u].name)} ${u===r.host?'👑':''} <b class="gold">${r.players[u].score||0}</b></span>`).join('');
   const top=`<div class="row" style="justify-content:space-between"><button class="btn ghost sm" data-a="leave">⬅ خروج</button><span class="chip">${g.icon} ${g.name} • #${r.code}</span><span class="row"><button class="btn ghost sm" data-a="sfx"><span class="ms">${SFX_ON?'volume_up':'volume_off'}</span></button><button class="btn ghost sm" data-a="copylink"><span class="ms">link</span></button>${host?'<button class="btn ghost sm" data-a="delroom">🗑</button>':''}</span></div>
   <div class="center" style="margin:8px 0">${pls}</div><div class="rx">${Object.entries(RX).map(([k,v])=>`<button data-a="react" data-v="${k}"><span class="ms ${v[1]}">${v[0]}</span></button>`).join('')}</div>`;
   const sig=r.game+'|'+r.status+'|'+(r.status==='playing'&&g.sig?g.sig(r):'');
@@ -1090,8 +1176,8 @@ const hostBtns=r=>r.host===me()?`<div class="row" style="margin-top:12px"><butto
 function rankHTML(r,title,extra=''){
   const a=r.playerIds.filter(u=>r.players[u]).map(u=>({u,...r.players[u]})).sort((x,y)=>y.score-x.score);
   const pod=a.slice(0,3),order=[1,0,2].filter(i=>pod[i]);
-  return `<div class="card center"><h2 class="ch">${title}</h2><div class="podium">${order.map(i=>{const x=pod[i];return `<div class="pd p${i+1}"><div class="pav">${AVH(x.avatar)}</div><b>${esc(x.name)}</b><span class="chip gold">${x.score}</span><div class="pb"><span>${i+1}</span></div></div>`}).join('')}</div>
-  ${a.slice(3).map((x,i)=>`<div class="rk"><span>${i+4}</span><span>${AVH(x.avatar)} ${esc(x.name)}</span><b>${x.score}</b></div>`).join('')}${extra}${hostBtns(r)}</div>`;
+  return `<div class="card center"><h2 class="ch">${title}</h2><div class="podium">${order.map(i=>{const x=pod[i];return `<div class="pd p${i+1}"><div class="pav">${AVH(x.avatar,x.fr)}</div><b>${esc(x.name)}</b><span class="chip gold">${x.score}</span><div class="pb"><span>${i+1}</span></div></div>`}).join('')}</div>
+  ${a.slice(3).map((x,i)=>`<div class="rk"><span>${i+4}</span><span>${AVH(x.avatar,x.fr)} ${esc(x.name)}</span><b>${x.score}</b></div>`).join('')}${extra}${hostBtns(r)}</div>`;
 }
 const isTop=r=>{const m=Math.max(...r.playerIds.map(u=>r.players[u]?.score||0));return (r.players[me()]?.score||0)===m&&m>0};
 const celebrate=r=>{if(isTop(r)){confetti();sfx('win')}};
@@ -1147,13 +1233,13 @@ const LBT={xp:{n:'⭐ النقاط',f:'xp',d:'desc',u:' XP'},wins:{n:'🏆 ان�
 function lbHTML(docs,t){
   if(!docs.length)return '<div class="card lbe"><div style="font-size:42px">🏆</div><p class="muted">لسه مفيش نتائج هنا — كن الأول!</p></div>';
   const uid=S.user.uid,val=u=>{const v=getp(u,t.f);return v==null?'—':v+t.u};
-  const av=(u,c)=>`<span class="la ${c||''}">${AVH(u.avatar)}</span>`;
+  const av=(u,c)=>`<span class="la ${c||''}">${AVH(u.avatar,u.eq&&u.eq.frame)}</span>`;
   const pod=[1,0,2].map(i=>{const d=docs[i];if(!d)return '<div></div>';const u=d.data(),r=i+1;
-    return `<a class="pd p${r}${d.id===uid?' me':''}" href="/profile/${d.id}"><div class="pav">${r===1?'<span class="crw">👑</span>':''}${av(u,'pa')}<em class="pn">${r}</em></div><b class="pnm">${esc(u.name)}${VF(u)}</b><span class="chip">Lv ${lvl(u.xp)}</span><div class="pv gold">${val(u)}</div><div class="pst"></div></a>`}).join('');
+    return `<a class="pd p${r}${d.id===uid?' me':''}" href="/profile/${d.id}"><div class="pav">${r===1?'<span class="crw">👑</span>':''}${av(u,'pa')}<em class="pn">${r}</em></div><b class="pnm">${NM(u.name,u)}${VF(u)}</b><span class="chip">Lv ${lvl(u.xp)}</span><div class="pv gold">${val(u)}</div><div class="pst"></div></a>`}).join('');
   const top=t.d==='desc'?(Number(getp(docs[0].data(),t.f))||0):0;
   const rows=docs.slice(3).map((d,j)=>{const u=d.data(),v=Number(getp(u,t.f));
     const w=top>0&&v>=0?Math.max(6,Math.min(100,Math.round(v/top*100))):0;
-    return `<a class="lr${d.id===uid?' me':''}" href="/profile/${d.id}">${w?`<span class="lrb" style="--w:${w}%"></span>`:''}<span class="rn">${j+4}</span>${av(u)}<span class="ln">${esc(u.name)}${VF(u)} <span class="chip">Lv ${lvl(u.xp)}</span></span><b class="lv gold">${val(u)}</b></a>`}).join('');
+    return `<a class="lr${d.id===uid?' me':''}" href="/profile/${d.id}">${w?`<span class="lrb" style="--w:${w}%"></span>`:''}<span class="rn">${j+4}</span>${av(u)}<span class="ln">${NM(u.name,u)}${VF(u)} <span class="chip">Lv ${lvl(u.xp)}</span></span><b class="lv gold">${val(u)}</b></a>`}).join('');
   return `<div class="pod">${pod}</div>${rows?`<div class="card" style="padding:8px 10px">${rows}</div>`:''}`;
 }
 function viewLB(){view().innerHTML=`<section class="pgh lbh"><div class="pb">${pgBanner()}<div class="lbt"><span class="hpill">🏅 ساحة المتصدرين</span><h1>المتصدرين</h1><p>نافس صحابك على الصدارة في كل لعبة</p></div></div></section>
@@ -1192,6 +1278,12 @@ const TITLES=[
 {id:'snk',n:'🐍 Snake King',d:'30 نقطة في الثعبان',ok:p=>(p.scores?.snake||0)>=30},
 {id:'vet',n:'🔥 Veteran',d:'العب 50 لعبة',ok:p=>(p.played||0)>=50}];
 const mainTitle=p=>(TITLES.find(t=>t.ok(p))||{n:'🎮 Rookie'}).n;
+const titleItem=p=>{const t=FRX(p&&p.eq&&p.eq.title);return t&&t.type==='title'?t:null};
+const titleOf=p=>{const t=titleItem(p);return t?t.name:mainTitle(p)};
+const titleStyI=t=>t&&t.c1?`background:linear-gradient(90deg,${cssC(t.c1)},${cssC(t.c2||t.c1)})`:'';
+const titleSty=p=>titleStyI(titleItem(p));
+const ncItem=p=>{const t=FRX(p&&p.eq&&p.eq.color);return t&&t.type==='color'?t:null};
+const NM=(n,p)=>{const t=ncItem(p),s=esc(n);return t?`<span class="nmc" style="--c1:${cssC(t.c1)};--c2:${cssC(t.c2||t.c1)}">${s}</span>`:s};
 const ago=t=>{const s=(Date.now()-t)/1000;if(!(s>=0))return '';if(s<60)return 'دلوقتي';if(s<3600)return 'من '+Math.floor(s/60)+' دقيقة';if(s<86400)return 'من '+Math.floor(s/3600)+' ساعة';return 'من '+Math.floor(s/86400)+' يوم'};
 function pStats(p){const g=p.games||{};let cp=0,cw=0;
   WING.forEach(k=>{cp+=g[k]?.p||0;cw+=g[k]?.w||0});
@@ -1215,8 +1307,8 @@ async function viewProfile(uid){
   const wr=[...WING].filter(k=>g[k]?.p).map(k=>{const v=g[k],r=Math.round((v.w||0)/v.p*100);return `<div class="wr"><span>${GI[k]} ${GN[k]}</span><div class="bar"><i style="width:${r}%"></i></div><b>${r}%</b><em>${v.w||0}/${v.p}</em></div>`}).join('');
   view().innerHTML=`<div class="pcard"><div class="pc-glow"></div>
     <div class="pc-top"><span class="pc-brand">GZ ARENA</span><span class="pc-tag">PLAYER CARD</span></div>
-    <div class="pc-av"><span id="bigav">${AVH(p.avatar)}</span><i>${l}</i></div>
-    <h2 class="pc-name">${esc(p.name)}${VF(p)}</h2>${p.username?`<div class="pc-un" dir="ltr">@${esc(p.username)}</div>`:''}<div class="pc-title">${mainTitle(p)}</div>${xpBar(p)}
+    <div class="pc-av"><span id="bigav">${AVH(p.avatar,p.eq&&p.eq.frame)}</span><i>${l}</i></div>
+    <h2 class="pc-name">${NM(p.name,p)}${VF(p)}</h2>${p.username?`<div class="pc-un" dir="ltr">@${esc(p.username)}</div>`:''}<div class="pc-title" style="${titleSty(p)}">${esc(titleOf(p))}</div>${xpBar(p)}${mine?`<div class="muted">💰 رصيد المتجر: <b>${bal(p)}</b> XP • <a href="/shop">🛍️ المتجر</a></div>`:''}
     <div class="pc-stats"><div><b>${p.played||0}</b>ألعاب</div><div><b>${p.wins||0}</b>انتصارات</div><div><b>${st.rate==null?'—':st.rate+'%'}</b>معدل الفوز</div><div><b>${p.xp||0}</b>XP</div></div>
     ${st.top.length?`<div class="pc-top3">${st.top.map(([k])=>`<span class="chip">${GI[k]} ${GN[k]}</span>`).join('')}</div>`:''}
     <div class="row pc-btns"><button class="btn gold" data-a="sharecard">📤 مشاركة الكارت</button><button class="btn ghost" data-a="copyprofile">🔗 نسخ الرابط</button></div></div>
@@ -1230,13 +1322,202 @@ async function viewProfile(uid){
     ${mo.length?`<div class="mo">${mo.map(([k,v])=>`<div class="${k===MK()?'cur':''}"><i style="height:${Math.max(4,Math.round((+v.xp||0)/mx*80))}px"></i>${new Date(+k.slice(1,5),+k.slice(5)-1,1).toLocaleDateString('ar-EG',{month:'short'})}</div>`).join('')}</div>`:''}</div>
   <div class="card"><b>🎖️ الإنجازات</b><div>${BADGES.map(b=>`<span class="badge ${have.has(b.id)?'':'lock'}" title="${b.d}">${b.n}${have.has(b.id)?'':' — '+b.d}</span>`).join('')}</div></div>
   ${mine?`<div class="card"><b>✏️ تعديل البروفايل</b><div class="av">${AV.map(a=>`<button data-a="pickav" data-v="${a}" class="${a===p.avatar?'on':''}">${a}</button>`).join('')}</div>
-  <div class="avt">🖼️ أفاتارات أساسية</div><div class="avi">${AVIMG.map(([f,n])=>`<button data-a="pickav" data-v="img:${f}" class="${'img:'+f===p.avatar?'on':''}" title="${n}"><img class="${avCls(AVDIR+f)}" src="${AVDIR}${f}" alt="${n}" decoding="async"><span>${n}</span></button>`).join('')}</div>${(p.exAv||[]).filter(v=>avFile(v)&&String(v).startsWith('img:ex/')).length?`<div class="avt">⭐ أفاتارات حصرية ليك</div><div class="avi">${p.exAv.filter(v=>avFile(v)&&String(v).startsWith('img:ex/')).map(v=>`<button data-a="pickav" data-v="${esc(v)}" class="${v===p.avatar?'on':''}"><img class="${avCls(AVDIR+avFile(v))}" src="${AVDIR}${avFile(v)}" alt="" decoding="async"><span>حصري</span></button>`).join('')}</div>`:''}<input id="pn" value="${esc(p.name)}" maxlength="16"><button class="btn" style="margin-top:6px" data-a="saveprof">حفظ</button></div>
+  <div class="avt">🖼️ أفاتارات أساسية</div><div class="avi">${AVIMG.map(([f,n])=>`<button data-a="pickav" data-v="img:${f}" class="${'img:'+f===p.avatar?'on':''}" title="${n}"><img class="${avCls(AVDIR+f)}" src="${AVDIR}${f}" alt="${n}" decoding="async"><span>${n}</span></button>`).join('')}</div>${(p.exAv||[]).filter(v=>avFile(v)&&String(v).startsWith('img:ex/')).length?`<div class="avt">⭐ أفاتارات حصرية ليك</div><div class="avi">${p.exAv.filter(v=>avFile(v)&&String(v).startsWith('img:ex/')).map(v=>`<button data-a="pickav" data-v="${esc(v)}" class="${v===p.avatar?'on':''}"><img class="${avCls(AVDIR+avFile(v))}" src="${AVDIR}${avFile(v)}" alt="" decoding="async"><span>حصري</span></button>`).join('')}</div>`:''}${shAvList(p).length?`<div class="avt">🛍️ أفاتارات من المتجر</div><div class="avi">${shAvList(p).map(v=>`<button data-a="pickav" data-v="${esc(v)}" class="${v===p.avatar?'on':''}"><img class="${avCls(AVDIR+avFile(v))}" src="${AVDIR}${avFile(v)}" alt="" decoding="async"><span>متجر</span></button>`).join('')}</div>`:''}<input id="pn" value="${esc(p.name)}" maxlength="16"><button class="btn" style="margin-top:6px" data-a="saveprof">حفظ</button></div>
   <button class="btn ghost" data-a="logout" style="width:100%">تسجيل خروج</button>`:`<a class="btn ghost" href="/leaderboard" style="width:100%;text-align:center">← رجوع للمتصدرين</a>`}`;
   frDraw();if(mine)loadFrUsers(true).then(frDraw);
   drawCard(p).then(b=>{if(CARD.id===id)CARD.blob=b}).catch(()=>{});
 }
-ACT.pickav=el=>{pickedAv=el.dataset.v;document.querySelectorAll('.av button,.avi button').forEach(b=>b.classList.toggle('on',b.dataset.v===pickedAv));$('#bigav').innerHTML=AVH(pickedAv)};
+ACT.pickav=el=>{pickedAv=el.dataset.v;document.querySelectorAll('.av button,.avi button').forEach(b=>b.classList.toggle('on',b.dataset.v===pickedAv));$('#bigav').innerHTML=AVH(pickedAv,CARD.p&&CARD.p.eq&&CARD.p.eq.frame)};
 ACT.saveprof=async()=>{const n=$('#pn').value.trim();if(n.length<2)return toast('الاسم قصير','bad');await updateDoc(doc(db,'users',me()),{name:n,avatar:pickedAv});Object.assign(S.profile,{name:n,avatar:pickedAv});toast('اتحفظ ✅','ok');viewProfile()};
+
+/* ---------- متجر XP ---------- */
+let SHF='all',SHBUSY=false,SHE=null;
+const PFX={frame:'fr_',title:'tt_',color:'nc_',avatar:'av_'};
+const iPrice=x=>Math.round(+x.price||0);
+const saleOn=x=>+x.sale>0&&(+x.saleUntil||0)>Date.now();
+const shPrice=x=>saleOn(x)?Math.round(+x.sale):iPrice(x);
+const shLeft=x=>(+x.stock>0)?Math.max(0,+x.stock-(+x.sold||0)):Infinity;
+const shExpired=x=>(+x.until||0)>0&&+x.until<=Date.now();
+const shAvail=x=>x.on!==false&&!shExpired(x)&&shLeft(x)>0;
+const shPrev=(x,p)=>x.type==='frame'?`<span class="shp">${frWrap(x,AVH(p.avatar))}</span>`:x.type==='title'?`<span class="pc-title" style="${titleStyI(x)}">${esc(x.name)}</span>`:x.type==='color'?`<span class="nmc shnm" style="--c1:${cssC(x.c1)};--c2:${cssC(x.c2||x.c1)}">${esc(p.name)}</span>`:`<span class="shp">${x.file&&validAvFile(x.file)?AVH('img:sh/'+x.file):'🎭'}</span>`;
+const shMini=x=>x.type==='frame'?`<span class="shp sm">${frWrap(x,'😎')}</span>`:x.type==='avatar'?`<span class="shp sm">${x.file&&validAvFile(x.file)?AVH('img:sh/'+x.file):'🎭'}</span>`:x.type==='color'?`<span class="nmc shp sm" style="--c1:${cssC(x.c1)};--c2:${cssC(x.c2||x.c1)};font:800 20px Changa">Aa</span>`:'<span class="shp sm">🏷️</span>';
+const shItems=()=>Object.values(SHOPC).sort((a,b)=>(+a.ord||0)-(+b.ord||0)||(+a.price||0)-(+b.price||0));
+async function viewShop(){
+  view().innerHTML=SK(1,'h')+SK(4);
+  await warmShop(true);
+  if(!location.pathname.startsWith('/shop'))return;
+  drawShop()}
+function drawShop(){
+  const p=S.profile;if(!p||!view())return;
+  const inv=new Set(p.inv||[]),eq=p.eq||{},all=shItems().filter(x=>x.on!==false||S.admin);
+  const cats=[['all','🛍️ الكل'],['deal','🔥 عروض'],['frame','🖼️ إطارات'],['title','🏷️ ألقاب'],['color','🎨 ألوان'],['avatar','🎭 أفاتارات'],['mine','🎒 ممتلكاتي']];
+  const isDeal=x=>saleOn(x)||+x.stock>0||(+x.until||0)>0;
+  const shown=all.filter(x=>SHF==='all'||(SHF==='mine'?inv.has(x.id):SHF==='deal'?(isDeal(x)&&shAvail(x)):x.type===SHF));
+  const card=x=>{const own=inv.has(x.id),price=shPrice(x),need=price-bal(p),rc=(RAR[x.rarity]||RAR.common),sale=saleOn(x),left=shLeft(x),av=shAvail(x);
+    const worn=x.type==='avatar'?p.avatar==='img:sh/'+x.file:eq[x.type]===x.id;
+    const bd=[];
+    if(sale)bd.push(`🔥 -${Math.round((1-price/iPrice(x))*100)}% • باقي ${fmtLeft(x.saleUntil-Date.now())}`);
+    if(left!==Infinity)bd.push(left>0?`⏳ باقي ${left} من ${x.stock}`:'نفدت الكمية');
+    if((+x.until||0)>0)bd.push(shExpired(x)?'⌛ انتهى':`⏰ ينتهي بعد ${fmtLeft(x.until-Date.now())}`);
+    if(x.t&&Date.now()-(+x.t)<6048e5)bd.push('🆕 جديد');
+    const btn=own?(worn?(x.type==='avatar'?'<button class="btn sm ghost" disabled>✅ مُرتدى</button>':`<button class="btn sm ghost" data-a="shwear" data-v="${esc(x.id)}">✅ مُرتدى — إزالة</button>`):`<button class="btn sm gold" data-a="shwear" data-v="${esc(x.id)}">👕 ارتدي</button>`)
+      :(!av?`<button class="btn sm" disabled>${shExpired(x)?'⌛ انتهى':left===0?'نفدت الكمية':'غير متاح'}</button>`
+      :need>0?`<button class="btn sm" disabled>🔒 ناقصك ${need} XP</button>`:`<button class="btn sm gold" data-a="shbuy" data-v="${esc(x.id)}">🛒 اشتري</button>`);
+    const pr=own?'<span class="shpr" style="color:var(--ok)">مملوك ✔</span>':sale?`<span class="shpr"><s class="shold">${iPrice(x)}</s>${price} XP</span>`:`<span class="shpr">${price} XP</span>`;
+    return `<div class="shc" style="--rc:${rc[1]}">${shPrev(x,p)}<b>${esc(x.name)}</b><span class="shr">${TYN[x.type]||''} • ${rc[0]}${x.on===false?' • مخفي':''}</span><div class="shbds">${bd.map(t=>`<span class="shbd">${t}</span>`).join('')}</div>${pr}${btn}</div>`};
+  view().innerHTML=`<div class="card center"><h2 style="margin:0">🛍️ متجر XP</h2><div class="shbal"><b>${bal(p)}</b> XP متاح</div><div class="muted">كسبت ${p.xp||0} XP وصرفت ${p.spent||0} — الشراء مش بيقلّل مستواك (Lv ${lvl(p.xp)}) 😉</div></div>
+  <div class="tabs" style="margin-top:12px">${cats.map(([k,n])=>`<button class="btn ghost sm ${SHF===k?'on':''}" data-a="shcat" data-v="${k}">${n}</button>`).join('')}</div>
+  ${shown.length?`<div class="shg">${shown.map(card).join('')}</div>`:`<div class="card center" style="margin-top:12px"><p class="muted">${all.length?(SHF==='mine'?'لسه ماشتريتش حاجة — ابدأ من الكل 🛒':SHF==='deal'?'مفيش عروض دلوقتي — تابعنا 🔥':'مفيش عناصر في القسم ده دلوقتي'):'المتجر لسه بيتجهز… ارجع بعد شوية 🛠️'}</p>${!all.length&&S.admin?'<button class="btn gold" data-a="shseed">📦 تهيئة المتجر بالعناصر الافتراضية</button>':''}</div>`}`}
+ACT.shcat=el=>{SHF=el.dataset.v;drawShop()};
+ACT.shbuy=async el=>{
+  const id=el.dataset.v,it=SHOPC[id];if(!it||SHBUSY)return;
+  if(!confirm('تشتري "'+it.name+'" بـ '+shPrice(it)+' XP؟'))return;
+  SHBUSY=true;
+  try{let upd;
+    await runTransaction(db,async tx=>{
+      const ref=doc(db,'users',me()),sref=doc(db,'shop',id),s=await tx.get(ref),sh=await tx.get(sref),p=s.data()||{};
+      if(!sh.exists())throw{code:'gone'};
+      const d={...sh.data(),id};
+      if(!shAvail(d))throw{code:'gone'};
+      if((p.inv||[]).includes(id))throw{code:'owned'};
+      const price=shPrice(d);
+      if(bal(p)<price)throw{code:'poor'};
+      upd={inv:[...(p.inv||[]),id],spent:(p.spent||0)+price};
+      if(d.type==='avatar')upd.shAv=[...(p.shAv||[]),'img:sh/'+d.file];
+      tx.update(ref,upd);tx.update(sref,{sold:(+d.sold||0)+1})});
+    const paid=upd.spent-(S.profile.spent||0);Object.assign(S.profile,upd);statSet({sp:increment(1),sx:increment(paid)});toast('🎉 اشتريت '+it.name,'ok');await warmShop(true);drawShop();
+  }catch(e){
+    const m={gone:'العنصر ده مش متاح دلوقتي',owned:'انت مالك العنصر ده بالفعل',poor:'رصيدك من XP مش كفاية'}[e&&e.code];
+    if(m){toast(m,'bad');await warmShop(true);drawShop()}
+    else if(e&&e.code==='permission-denied'){toast('⛔ الشراء اترفض — ممكن السعر أو العرض اتغيّر، أو firestore.rules مش منشورة','bad');await warmShop(true);drawShop()}
+    else throw e}
+  finally{SHBUSY=false}};
+ACT.shwear=async el=>{
+  const id=el.dataset.v,it=SHOPC[id]||DEFI[id],p=S.profile;if(!it||!(p.inv||[]).includes(id))return;
+  const ref=doc(db,'users',me());
+  if(it.type==='avatar'){const v='img:sh/'+it.file;await updateDoc(ref,{avatar:v});p.avatar=v;toast('اتلبس ✅','ok')}
+  else{const k=it.type,on=(p.eq||{})[k]===id;await updateDoc(ref,{['eq.'+k]:on?'':id});p.eq={...(p.eq||{}),[k]:on?'':id};toast(on?'اتشال':'اتلبس ✅','ok')}
+  avBoot();updateHeader();drawShop()};
+
+/* ===== أدمن المتجر: إضافة / تعديل / حذف / عروض ===== */
+const toLocal=ms=>ms>0?new Date(ms-new Date(ms).getTimezoneOffset()*6e4).toISOString().slice(0,16):'';
+const shFormVal=()=>{const g=i=>($('#'+i)||{}).value||'',n=i=>Math.round(+g(i))||0,dt=i=>g(i)?new Date(g(i)).getTime():0;
+  return{type:SHE?(SHOPC[SHE]||{}).type:g('sh-type'),name:g('sh-name').trim(),price:n('sh-price'),rarity:g('sh-rar'),c1:g('sh-c1'),c2:g('sh-c2'),fx:g('sh-fx'),file:g('sh-file').trim(),ord:n('sh-ord'),sale:n('sh-sale'),saleUntil:dt('sh-saleu'),until:dt('sh-until'),stock:n('sh-stock'),on:!!($('#sh-on')||{}).checked}};
+function shPreview(){const f=shFormVal(),pv=$('#sh-pv');if(!pv)return;
+  $('#sh-g-col').style.display=f.type==='avatar'?'none':'';$('#sh-g-fx').style.display=f.type==='frame'?'':'none';$('#sh-g-file').style.display=f.type==='avatar'?'':'none';
+  pv.innerHTML=shPrev({...f,id:'x'},S.profile)}
+async function adminShop(box){
+  await warmShop(true);if(!box)return;
+  const its=shItems(),e=SHE?SHOPC[SHE]:null;if(SHE&&!e)SHE=null;
+  const v=e||{type:'frame',rarity:'common',fx:'glow',c1:'#ffb400',c2:'#ff7a00',price:500,ord:100,on:true};
+  const o=(arr,cur)=>arr.map(([a,b])=>`<option value="${a}"${a===cur?' selected':''}>${b}</option>`).join('');
+  const sold=its.reduce((a,x)=>a+(+x.sold||0),0),rev=its.reduce((a,x)=>a+(+x.sold||0)*iPrice(x),0);
+  box.innerHTML=`<div class="card" id="shf"><b>${e?'✏️ تعديل: '+esc(e.name):'➕ عنصر جديد في المتجر'}</b>
+  <select id="sh-type" ${e?'disabled':''}>${o([['frame','🖼️ إطار'],['title','🏷️ لقب'],['color','🎨 لون اسم'],['avatar','🎭 أفاتار']],v.type)}</select>
+  <input id="sh-name" placeholder="الاسم (مثال: 🔥 أسطورة الساحة)" maxlength="30" value="${esc(v.name||'')}">
+  <div class="row"><input id="sh-price" type="number" min="1" placeholder="السعر بالـ XP" value="${iPrice(v)||''}"><select id="sh-rar">${o(Object.entries(RAR).map(([k,a])=>[k,a[0]]),v.rarity||'common')}</select></div>
+  <div id="sh-g-col" class="row"><label class="muted">اللون 1 <input id="sh-c1" type="color" value="${cssC(v.c1)}"></label><label class="muted">اللون 2 <input id="sh-c2" type="color" value="${cssC(v.c2||v.c1)}"></label></div>
+  <div id="sh-g-fx"><label class="muted">حركة الإطار</label><select id="sh-fx">${o([['solid','ثابت'],['glow','توهّج'],['pulse','نبض'],['spin','دوران'],['rainbow','قوس قزح']],v.fx||'solid')}</select></div>
+  <div id="sh-g-file"><label class="muted">اسم ملف الأفاتار (مرفوع على الريبو في <span dir="ltr">assets/avatars/shop/</span>)</label><input id="sh-file" dir="ltr" placeholder="dragon.png" value="${esc(v.file||'')}"></div>
+  <div class="pv" id="sh-pv"></div>
+  <div class="row"><label class="muted" style="flex:1">ترتيب العرض<input id="sh-ord" type="number" value="${+v.ord||0}"></label><label class="muted" style="flex:1">الكمية (0 = مفتوحة)<input id="sh-stock" type="number" min="0" value="${+v.stock||0}"></label></div>
+  <div class="row"><label class="muted" style="flex:1">سعر العرض (اختياري)<input id="sh-sale" type="number" min="0" value="${+v.sale||''}"></label><label class="muted" style="flex:1">ينتهي العرض<input id="sh-saleu" type="datetime-local" value="${toLocal(+v.saleUntil)}"></label></div>
+  <label class="muted">متاح لحد (اختياري — بعده العنصر بيقفل)<input id="sh-until" type="datetime-local" value="${toLocal(+v.until)}"></label>
+  <label class="muted" style="display:flex;gap:8px;align-items:center"><input id="sh-on" type="checkbox" ${v.on===false?'':'checked'}> ظاهر في المتجر</label>
+  <div class="row"><button class="btn gold" data-a="shsave">💾 ${e?'حفظ التعديل':'إضافة للمتجر'}</button>${e?'<button class="btn ghost" data-a="shcancel">إلغاء</button>':''}</div></div>
+  <div class="card"><b>🔥 عرض سريع على المتجر كله</b><div class="row"><select id="fl-p" style="flex:1">${[10,20,30,50].map(n=>`<option value="${n}">خصم ${n}%</option>`).join('')}</select><select id="fl-h" style="flex:1">${[[6,'6 ساعات'],[24,'يوم'],[72,'3 أيام'],[168,'أسبوع']].map(([n,t])=>`<option value="${n}">${t}</option>`).join('')}</select></div><div class="row"><button class="btn gold" data-a="shflash">🔥 تفعيل العرض</button><button class="btn ghost" data-a="shflashend">إنهاء كل العروض</button><button class="btn ghost" data-a="shseed">📦 إضافة الافتراضي الناقص</button></div></div>
+  <div class="card"><b>📊 ${its.length} عنصر • ${sold} عملية شراء • ~${rev} XP اتصرفوا</b></div>
+  <div class="list">${its.map(x=>`<div class="item">${shMini(x)}<div class="g"><b>${esc(x.name)}</b><div class="muted">${TYN[x.type]||x.type} • ${iPrice(x)} XP • ${(RAR[x.rarity]||RAR.common)[0]} • اتباع ${+x.sold||0}${+x.stock>0?'/'+x.stock:''}${saleOn(x)?' • 🔥 عرض '+Math.round(+x.sale):''}${shExpired(x)?' • انتهى':''}${x.on===false?' • مخفي':''}</div></div><button class="btn sm ghost" data-a="shedit" data-v="${esc(x.id)}">✏️</button><button class="btn sm ${x.on===false?'gold':'ghost'}" data-a="shon" data-v="${esc(x.id)}">${x.on===false?'👁':'🙈'}</button><button class="btn sm ghost" data-a="shdel" data-v="${esc(x.id)}">🗑</button></div>`).join('')||'<p class="muted">المتجر فاضي — دوس "إضافة الافتراضي الناقص"</p>'}</div>`;
+  box.querySelectorAll('#shf input,#shf select').forEach(i=>{i.addEventListener('input',shPreview);i.addEventListener('change',shPreview)});shPreview()}
+ACT.shsave=async()=>{
+  if(!S.admin)return;const f=shFormVal(),e=SHE?SHOPC[SHE]:null;
+  if(f.name.length<2)return toast('الاسم قصير','bad');
+  if(!(f.price>=1&&f.price<=1e6))return toast('السعر لازم يكون من 1 لـ 1,000,000','bad');
+  if(f.stock<0)return toast('الكمية غلط','bad');
+  if(f.sale&&(f.sale<1||f.sale>=f.price||f.saleUntil<=Date.now()))return toast('سعر العرض لازم يكون أقل من السعر وتاريخ الانتهاء في المستقبل','bad');
+  if(f.type==='avatar'){
+    if(!validAvFile(f.file))return toast('اسم ملف الأفاتار مش صح','bad');
+    const ok=await new Promise(rs=>{const i=new Image();i.onload=()=>rs(true);i.onerror=()=>rs(false);i.src=AVDIR+'shop/'+f.file});
+    if(!ok)return toast('الصورة مش موجودة في assets/avatars/shop — ارفعها على الريبو الأول','bad')}
+  const id=SHE||PFX[f.type]+Date.now().toString(36)+((Math.random()*1296)|0).toString(36);
+  const d={type:f.type,name:f.name,price:f.price,rarity:f.rarity,c1:f.c1,c2:f.c2,fx:f.fx,file:f.type==='avatar'?f.file:'',ord:f.ord,sale:f.sale||0,saleUntil:f.sale?f.saleUntil:0,until:f.until||0,stock:f.stock||0,on:f.on};
+  if(!e){d.sold=0;d.t=Date.now()}
+  await setDoc(doc(db,'shop',id),d,{merge:true});SHE=null;toast('اتحفظ ✅','ok');await adminShop($('#at'))};
+ACT.shedit=el=>{SHE=el.dataset.v;adminShop($('#at')).then(()=>window.scrollTo(0,0))};
+ACT.shcancel=()=>{SHE=null;adminShop($('#at'))};
+ACT.shdel=async el=>{if(!S.admin)return;const id=el.dataset.v,x=SHOPC[id];if(!x)return;
+  if(!confirm('حذف "'+x.name+'" نهائيًا؟ اللاعبين اللي اشتروه هيفضل في ممتلكاتهم بس مش هيظهر (إلا لو من الافتراضي). الأحسن تخفيه 🙈'))return;
+  await deleteDoc(doc(db,'shop',id));if(SHE===id)SHE=null;toast('اتحذف');await adminShop($('#at'))};
+ACT.shon=async el=>{if(!S.admin)return;const id=el.dataset.v,x=SHOPC[id];if(!x)return;
+  await updateDoc(doc(db,'shop',id),{on:x.on===false});await adminShop($('#at'))};
+ACT.shseed=async()=>{
+  if(!S.admin)return;await warmShop(true);
+  const miss=DEF_SHOP.filter(x=>!SHOPC[x.id]);if(!miss.length)return toast('كل العناصر الافتراضية موجودة بالفعل');
+  const b=writeBatch(db);miss.forEach(x=>{const {id,...d}=x;b.set(doc(db,'shop',id),{...d,on:true,sold:0,t:Date.now()})});await b.commit();
+  await warmShop(true);toast('اتضافت '+miss.length+' عنصر ✅','ok');
+  if(location.pathname.startsWith('/shop'))drawShop();else adminTab('sh')};
+ACT.shflash=async()=>{
+  if(!S.admin)return;const pc=+$('#fl-p').value,hr=+$('#fl-h').value,end=Date.now()+hr*36e5;
+  const its=shItems().filter(x=>x.on!==false&&!shExpired(x)&&iPrice(x)>1);if(!its.length)return toast('مفيش عناصر','bad');
+  if(!confirm('خصم '+pc+'% على '+its.length+' عنصر لمدة '+hr+' ساعة؟'))return;
+  for(let i=0;i<its.length;i+=400){const b=writeBatch(db);its.slice(i,i+400).forEach(x=>b.update(doc(db,'shop',x.id),{sale:Math.max(1,Math.round(iPrice(x)*(1-pc/100))),saleUntil:end}));await b.commit()}
+  toast('🔥 العرض اشتغل','ok');await adminShop($('#at'))};
+ACT.shflashend=async()=>{
+  if(!S.admin)return;const its=shItems().filter(x=>+x.sale>0);if(!its.length)return toast('مفيش عروض شغالة');
+  if(!confirm('إنهاء العروض على '+its.length+' عنصر؟'))return;
+  for(let i=0;i<its.length;i+=400){const b=writeBatch(db);its.slice(i,i+400).forEach(x=>b.update(doc(db,'shop',x.id),{sale:0,saleUntil:0}));await b.commit()}
+  toast('اتنهت العروض','ok');await adminShop($('#at'))};
+
+/* ---------- لوحة إحصائيات الأدمن ---------- */
+let SSD=14,ST=null;
+const nf=n=>n==null?'—':Number(n).toLocaleString('ar-EG');
+const sbars=(vals,keys)=>{const mx=Math.max(1,...vals.map(v=>v||0));return `<div class="sbars ${vals.length>16?'dense':''}">${vals.map((v,i)=>`<div title="${keys[i].slice(6)}/${keys[i].slice(4,6)}: ${v==null?'—':v}"><em>${v||''}</em><i style="height:${Math.max(2,Math.round((v||0)/mx*84))}px"></i>${+keys[i].slice(6)}</div>`).join('')}</div>`};
+async function adminStats(box){
+  if(!box)return;box.innerHTML=LD('بنحسب الإحصائيات…');
+  const days=SSD,keys=[];for(let i=days-1;i>=0;i--)keys.push(DK(Date.now()-i*864e5));
+  const t0=k=>Date.UTC(+k.slice(0,4),+k.slice(4,6)-1,+k.slice(6,8)),cnt=p=>getCountFromServer(p).then(x=>x.data().count).catch(()=>null);
+  const [,,sn,dau,su,tot,top,qs,qd]=await Promise.all([loadGames(),warmShop(true),
+    getDocs(query(collection(db,'stats'),where(documentId(),'>=','d'+keys[0]),where(documentId(),'<=','d'+keys[keys.length-1]))).catch(e=>{console.error(e);return null}),
+    Promise.all(keys.map(k=>cnt(collection(db,'stats','d'+k,'act')))),
+    Promise.all(keys.map(k=>cnt(query(collection(db,'users'),where('createdAt','>=',t0(k)),where('createdAt','<',t0(k)+864e5))))),
+    getAggregateFromServer(collection(db,'users'),{n:fsCount(),xp:fsSum('xp'),sp:fsSum('spent'),pl:fsSum('played'),w:fsSum('wins')}).then(x=>x.data()).catch(()=>null),
+    getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(5))).then(s=>s.docs.map(d=>({id:d.id,...d.data()}))).catch(()=>[]),
+    getDocs(collection(db,'quizQuestions')).then(s=>s.docs.map(d=>d.data())).catch(()=>[]),
+    import('/quizdata.js').then(m=>m.QDATA||[]).catch(()=>[])]);
+  if(!$('#at')||AT!=='st')return;
+  const D={};if(sn)sn.docs.forEach(d=>{D[d.id.slice(1)]=d.data()});
+  const plays=keys.map(k=>+(D[k]||{}).plays||0),xpd=keys.map(k=>+(D[k]||{}).xp||0);
+  const G={},GW={},AQ={},WQ={};let sp=0,sx=0;
+  const add=(T,m)=>Object.entries(m||{}).forEach(([a,b])=>{T[a]=(T[a]||0)+(+b||0)});
+  keys.forEach(k=>{const d=D[k]||{};sp+=+d.sp||0;sx+=+d.sx||0;add(G,d.g);add(GW,d.gw);add(AQ,d.aq);add(WQ,d.wq)});
+  const QM={};[...qs,...qd].forEach(x=>{if(x&&x.q&&x.game)QM[qKey(x.game,x.q)]={q:x.q,game:x.game}});
+  const qrows=Object.keys(AQ).filter(k=>AQ[k]>=5).map(k=>({k,a:AQ[k],w:WQ[k]||0,r:(WQ[k]||0)/AQ[k],m:QM[k]})).sort((a,b)=>b.r-a.r||b.w-a.w).slice(0,10);
+  const sum=a=>a.reduce((s,v)=>s+(v||0),0),dl=dau[dau.length-1],avg=Math.round(sum(dau)/Math.max(1,dau.filter(v=>v!=null).length));
+  const gr=Object.entries(G).filter(([k])=>GN[k]).sort((a,b)=>b[1]-a[1]),gmx=Math.max(1,...gr.map(x=>x[1]));
+  const sell=shItems().filter(x=>+x.sold>0).sort((a,b)=>(+b.sold)-(+a.sold)).slice(0,5);
+  ST={keys,dau,su,plays,xpd,G,GW,qrows,sp,sx};
+  const kp=(n,l)=>`<div class="skp"><b>${nf(n)}</b><span>${l}</span></div>`;
+  box.innerHTML=`<div class="row" style="justify-content:space-between"><div class="row">${[7,14,30].map(n=>`<button class="btn sm ${SSD===n?'gold':'ghost'}" data-a="stdays" data-v="${n}">${n} يوم</button>`).join('')}</div><div class="row"><button class="btn sm ghost" data-a="strefresh">🔄 تحديث</button><button class="btn sm ghost" data-a="stexport">⬇️ CSV</button></div></div>
+  <p class="muted" style="margin:6px 0">النشاط واللعب والأسئلة والمشتريات بتتسجّل من وقت رفع التحديث ده — الأيام اللي قبله هتظهر فاضية.</p>
+  <div class="skg">${kp(tot&&tot.n,'👥 إجمالي اللاعبين')}${kp(dl,'🟢 نشطين النهارده')}${kp(avg,'📈 متوسط النشطين يوميًا')}${kp(sum(su),'🆕 لاعبين جدد ('+days+' يوم)')}${kp(sum(plays),'🎮 ألعاب اتلعبت')}${kp(sum(xpd),'⭐ XP اتوزّع')}${kp(sp,'🛒 مشتريات المتجر')}${kp(sx,'💸 XP اتصرف في المتجر')}</div>
+  <div class="card"><b>🟢 اللاعبين النشطين يوميًا</b>${sbars(dau,keys)}</div>
+  <div class="card"><b>🎮 عدد الألعاب يوميًا</b>${sbars(plays,keys)}</div>
+  <div class="card"><b>🆕 تسجيلات جديدة يوميًا</b>${sbars(su,keys)}</div>
+  <div class="card"><b>🏆 أكتر الألعاب لعبًا (${days} يوم)</b>${gr.map(([k,n])=>`<div class="wr"><span>${GI[k]} ${GN[k]}</span><div class="bar"><i style="width:${Math.round(n/gmx*100)}%"></i></div><b>${nf(n)}</b><em>${WING.has(k)?nf(GW[k]||0)+' فوز':''}</em></div>`).join('')||'<p class="muted">لسه مفيش بيانات ألعاب في الفترة دي</p>'}</div>
+  <div class="card"><b>❌ أكتر الأسئلة اللي بتتغلط فيها (${days} يوم)</b><p class="muted" style="margin:4px 0">بالنسبة المئوية للغلط — لازم السؤال يتجاوب عليه 5 مرات على الأقل.</p>${qrows.map(x=>{const pc=Math.round(x.r*100);return `<div class="item"><div class="g">${x.m?`<span class="tag">${esc(QG[x.m.game]?.name||x.m.game)}</span> ${esc(x.m.q)}`:'<span class="muted">سؤال متغيّر أو محذوف</span>'}<div class="bar" style="margin-top:6px"><i style="width:${pc}%;background:var(--bad)"></i></div><div class="muted">غلط ${nf(x.w)} من ${nf(x.a)} • ${pc}%</div></div></div>`}).join('')||'<p class="muted">محتاج بيانات أكتر — لسه مفيش سؤال اتجاوب 5 مرات</p>'}</div>
+  <div class="card"><b>🛍️ المتجر والاقتصاد</b><div class="skg">${kp(tot&&tot.xp,'⭐ إجمالي XP عند اللاعبين')}${kp(tot&&tot.sp,'💸 إجمالي XP المصروف')}</div><div class="muted">${tot&&tot.xp?'اللاعبين صرفوا '+Math.round(tot.sp/tot.xp*100)+'% من كل XP اتكسب':''}</div>
+  ${sell.map((x,i)=>`<div class="item"><span style="font-size:22px">${['🥇','🥈','🥉'][i]||i+1}</span>${shMini(x)}<div class="g"><b>${esc(x.name)}</b><div class="muted">اتباع ${nf(x.sold)} مرة • ~${nf((+x.sold)*iPrice(x))} XP</div></div></div>`).join('')||'<p class="muted" style="margin-top:8px">لسه مفيش مبيعات</p>'}</div>
+  <div class="card"><b>⭐ أعلى 5 لاعبين في XP</b>${top.map((u,i)=>`<div class="item"><span style="font-size:22px">${['🥇','🥈','🥉'][i]||i+1}</span><span class="fav">${AVH(u.avatar,u.eq&&u.eq.frame)}</span><div class="g"><b>${NM(u.name,u)}${VF(u)}</b><div class="muted">Lv ${lvl(u.xp)} • ${nf(u.xp)} XP • ${nf(u.played||0)} لعبة</div></div></div>`).join('')}</div>`}
+ACT.stdays=el=>{SSD=+el.dataset.v||14;adminStats($('#at'))};
+ACT.strefresh=()=>adminStats($('#at'));
+ACT.stexport=()=>{if(!ST)return;
+  const rows=[['date','active_players','new_players','games_played','xp_awarded']];
+  ST.keys.forEach((k,i)=>rows.push([k,ST.dau[i]==null?'':ST.dau[i],ST.su[i]==null?'':ST.su[i],ST.plays[i],ST.xpd[i]]));
+  rows.push([]);rows.push(['game','plays','wins']);Object.entries(ST.G).forEach(([g,n])=>rows.push([GN[g]||g,n,ST.GW[g]||0]));
+  rows.push([]);rows.push(['question','game','answers','wrong']);ST.qrows.forEach(x=>rows.push([x.m?x.m.q:'(unknown)',x.m?(QG[x.m.game]?.name||x.m.game):'',x.a,x.w]));
+  rows.push([]);rows.push(['shop_purchases',ST.sp]);rows.push(['shop_xp_spent',ST.sx]);
+  const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='gz-stats-'+DK()+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
 
 /* ---------- Player Card: صورة قابلة للمشاركة ---------- */
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
@@ -1250,14 +1531,14 @@ async function drawCard(p){
   rr(x,40,40,W-80,H-80,56);x.lineWidth=6;x.strokeStyle='#ffb400';x.stroke();
   x.fillStyle='#ffb400';x.font='800 54px Changa,Cairo,sans-serif';x.fillText('GZ ARENA',W/2,130);
   x.fillStyle='#97a0d0';x.font='700 28px Cairo,sans-serif';x.fillText('P L A Y E R   C A R D',W/2,185);
-  x.beginPath();x.arc(W/2,400,150,0,7);x.fillStyle='#111838';x.fill();x.lineWidth=8;x.strokeStyle='#ffb400';x.stroke();
+  const fri0=FRX(p.eq&&p.eq.frame),rc=fri0&&fri0.type==='frame'?cssC(fri0.c1):'#ffb400';x.beginPath();x.arc(W/2,400,150,0,7);x.fillStyle='#111838';x.fill();x.lineWidth=8;x.strokeStyle=rc;x.stroke();
   const af=avFile(p.avatar),im=af?await loadImg(AVDIR+af):null;
-  if(im){x.save();x.beginPath();x.arc(W/2,400,150,0,7);x.clip();x.drawImage(im,W/2-150,250,300,300);x.restore();x.beginPath();x.arc(W/2,400,150,0,7);x.lineWidth=8;x.strokeStyle='#ffb400';x.stroke()}
+  if(im){x.save();x.beginPath();x.arc(W/2,400,150,0,7);x.clip();x.drawImage(im,W/2-150,250,300,300);x.restore();x.beginPath();x.arc(W/2,400,150,0,7);x.lineWidth=8;x.strokeStyle=rc;x.stroke()}
   else{x.font='170px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.fillStyle='#fff';x.fillText(af?'🎮':(p.avatar||'🎮'),W/2,412)}
   const l=lvl(p.xp);x.beginPath();x.arc(W/2+115,515,46,0,7);x.fillStyle='#ffb400';x.fill();x.lineWidth=6;x.strokeStyle='#0b1140';x.stroke();
   x.fillStyle='#070a1c';x.font='800 44px Changa,sans-serif';x.fillText(String(l),W/2+115,519);
-  x.fillStyle='#fff';x.font='800 84px Changa,Cairo,sans-serif';{const nm=String(p.name||'').slice(0,16);x.fillText(nm,W/2,650);if(p.verified===true){const vi=await vfImg();if(vi){const w=x.measureText(nm).width;x.drawImage(vi,W/2-w/2-88,610,76,76)}}}
-  const tt=mainTitle(p).replace(/^\S+\s+/,'');x.font='800 40px Changa,sans-serif';const tw=x.measureText(tt).width+70;
+  x.fillStyle='#fff';x.font='800 84px Changa,Cairo,sans-serif';{const nm=String(p.name||'').slice(0,16),nci=ncItem(p);if(nci){const gg=x.createLinearGradient(W/2-300,0,W/2+300,0);gg.addColorStop(0,cssC(nci.c1));gg.addColorStop(1,cssC(nci.c2||nci.c1));x.fillStyle=gg}x.fillText(nm,W/2,650);if(p.verified===true){const vi=await vfImg();if(vi){const w=x.measureText(nm).width;x.drawImage(vi,W/2-w/2-88,610,76,76)}}}
+  const tt=titleOf(p).replace(/^\S+\s+/,'');x.font='800 40px Changa,sans-serif';const tw=x.measureText(tt).width+70;
   const tg=x.createLinearGradient(W/2-tw/2,0,W/2+tw/2,0);tg.addColorStop(0,'#ffb400');tg.addColorStop(1,'#ff7a00');rr(x,W/2-tw/2,700,tw,64,32);x.fillStyle=tg;x.fill();x.fillStyle='#070a1c';x.fillText(tt,W/2,734);
   const b=lvlBase(l),n=lvlBase(l+1),pc=Math.max(0,Math.min(1,((p.xp||0)-b)/(n-b)));
   rr(x,190,810,700,24,12);x.fillStyle='#0a0f2a';x.fill();x.lineWidth=2;x.strokeStyle='#26307a';x.stroke();
@@ -1278,11 +1559,11 @@ ACT.sharecard=async()=>{
 ACT.copyprofile=async()=>{if(!CARD.id)return;const u=profLink(CARD.id);if(await copyText(u))toast('اتنسخ رابط البروفايل ✅','ok');else prompt('انسخ رابط البروفايل:',u)};
 
 /* ---------- لوحة الأدمن ---------- */
-let AT='q',ADR=null,ADU={},ADRM={};
+let AT='st',ADR=null,ADU={},ADRM={};
 function viewAdmin(arg){
   if(!S.admin){view().innerHTML='<div class="card center">🔒 للأدمن بس</div>';return}
-  if(arg)AT=ADMIN_TABS[arg]||AT;else history.replaceState(null,'','/admin/'+ADMIN_SLUG[AT||'q']);
-  view().innerHTML=`<h2>⚙️ لوحة الأدمن</h2><div class="tabs">${[['q','🧠 الأسئلة'],['g','🎮 ألعاب الكويز'],['p','🧩 الألغاز'],['e','📅 الفعاليات'],['r','🚪 الغرف'],['av','🖼️ الأفاتارات'],['u','👥 اللاعبين']].map(([k,n])=>`<button class="btn ghost sm" data-a="atab" data-v="${k}">${n}</button>`).join('')}</div><div id="at"></div>`;adminTab(AT)}
+  if(arg)AT=ADMIN_TABS[arg]||AT;else history.replaceState(null,'','/admin/'+ADMIN_SLUG[AT||'st']);
+  view().innerHTML=`<h2>⚙️ لوحة الأدمن</h2><div class="tabs">${[['st','📊 الإحصائيات'],['q','🧠 الأسئلة'],['g','🎮 ألعاب الكويز'],['p','🧩 الألغاز'],['e','📅 الفعاليات'],['r','🚪 الغرف'],['av','🖼️ الأفاتارات'],['sh','🛍️ المتجر'],['u','👥 اللاعبين']].map(([k,n])=>`<button class="btn ghost sm" data-a="atab" data-v="${k}">${n}</button>`).join('')}</div><div id="at"></div>`;adminTab(AT)}
 ACT.atab=el=>{const t=el.dataset.v;if(ADMIN_SLUG[t])history.pushState(null,'','/admin/'+ADMIN_SLUG[t]);adminTab(t)};
 async function adminTab(t){if(ADR){ADR();ADR=null}AT=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===t));const box=$('#at');if(!box)return;box.innerHTML=LD();
   if(t==='q'||t==='g')await loadGames();
@@ -1297,6 +1578,8 @@ async function adminTab(t){if(ADR){ADR();ADR=null}AT=t;document.querySelectorAll
   if(t==='p'){const s=await getDocs(collection(db,'puzzles'));
     box.innerHTML=`<div class="card"><b>إضافة لغز "خمّن اللعبة"</b><input id="pa" placeholder="اسم اللعبة (الإجابة)"><input id="pal" placeholder="أسماء بديلة مفصولة بفاصلة (اختياري)"><input id="pi" dir="ltr" placeholder="رابط صورة مباشر (اختياري)"><input id="pe" placeholder="أو إيموجي بدل الصورة (اختياري)"><select id="pl"><option value="1">مستوى 1 (سهل)</option><option value="2">مستوى 2</option><option value="3">مستوى 3</option><option value="4">مستوى 4</option><option value="5">مستوى 5 (صعب)</option></select><button class="btn" data-a="addp">➕ إضافة</button></div>
     <div class="list">${s.docs.map(d=>{const x=d.data();return `<div class="item"><span style="font-size:24px">${esc(x.emoji||'🖼️')}</span><div class="g">${esc(x.answer)} <span class="tag">Lv ${x.level}</span></div><button class="btn sm ghost" data-a="del" data-c="puzzles" data-v="${d.id}">🗑</button></div>`}).join('')||'<p class="muted">لسه مفيش ألغاز مضافة (فيه 10 افتراضية)</p>'}</div>`}
+  if(t==='sh'){await adminShop(box)}
+  if(t==='st'){await adminStats(box)}
   if(t==='e'){box.innerHTML=`<div class="card"><b>إضافة بطولة / تحدي / فعالية</b><select id="et"><option value="tournament">بطولة</option><option value="challenge">تحدي</option><option value="event">فعالية</option></select><input id="etl" placeholder="العنوان"><input id="ed" placeholder="الوصف"><input id="eg" placeholder="اللعبة (اختياري)"><input id="ep" placeholder="الجائزة (اختياري)"><input id="edt" type="datetime-local"><button class="btn" data-a="adde">➕ نشر</button></div><p class="muted">الفعاليات الموجودة بتظهر في صفحة "فعاليات" وتقدر تحذفها أو تعلن فائز من هناك.</p>`}
   if(t==='u'){const s=await getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(300)));ADU={};
     box.innerHTML=`<input id="usr" data-in="usrfilter" placeholder="🔎 دوّر باسم لاعب…" style="margin-bottom:8px"><div class="list" id="ul">${s.docs.map(d=>{const u=d.data();ADU[d.id]=u;const bn=banInfo(u);return `<div class="item" data-n="${esc((u.name||'').toLowerCase())}"><span style="font-size:24px">${AVH(u.avatar)}</span><div class="g">${esc(u.name)} ${bn?(bn.perm?'<span class="chip">🚫 محظور</span>':'<span class="chip">⏳ مطرود</span>'):''}${(u.exAv||[]).length?'<span class="chip gold">⭐ حصري</span>':''}<div class="muted">Lv ${lvl(u.xp)} • ${u.xp} XP • ${u.wins||0} فوز</div></div><button class="btn sm ghost" data-a="gxp" data-v="${d.id}">+50 XP</button><button class="btn sm" data-a="uadm" data-v="${d.id}">⚙️ إدارة</button></div>`}).join('')}</div>`}
