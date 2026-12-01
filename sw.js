@@ -10,7 +10,7 @@ self.addEventListener('activate', e => e.waitUntil(
 
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
-  if (r.method !== 'GET' || u.origin !== location.origin || !(u.pathname.includes('/assets/avatars/') || u.pathname === '/Logo.png')) return;
+  if (r.method !== 'GET' || u.origin !== location.origin || !(u.pathname.includes('/assets/avatars/') || u.pathname === '/Logo.png' || u.pathname === '/assets/verified.png')) return;
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(r, { ignoreSearch: true });
     // بنحدّث النسخة في الخلفية (لو الأدمن بدّل صورة بنفس الاسم تظهر في الزيارة اللي بعدها)

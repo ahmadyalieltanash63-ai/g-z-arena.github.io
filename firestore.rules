@@ -30,6 +30,8 @@ service cloud.firestore {
         && a.get('banUntil', 0) == b.get('banUntil', 0)
         && a.get('banReason', '') == b.get('banReason', '')
         && a.get('exAv', []) == b.get('exAv', [])
+        // علامة التوثيق ✔ بيحطها الأدمن بس
+        && a.get('verified', false) == b.get('verified', false)
         // الأفاتار الحصري لازم يكون ممنوح للاعب
         && (!a.get('avatar', '').matches('img:ex/.*') || a.get('avatar', '') in a.get('exAv', []))
         // إحصائيات البروفايل (للعرض بس): بتتفحص لو اتغيّرت بس
@@ -63,7 +65,7 @@ service cloud.firestore {
     // games: مفاتيح الألعاب المعروفة بس
     function gamesOk() {
       return request.resource.data.get('games', {}).diff(resource.data.get('games', {})).affectedKeys()
-        .hasOnly(['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'reaction', 'typing']);
+        .hasOnly(['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'reaction', 'typing', 'chess']);
     }
 
     // monthly: الشهر الحالي بس (UTC) هو اللي يتعدّل — مفتاحه m202611 مثلًا
@@ -79,7 +81,7 @@ service cloud.firestore {
         && request.resource.data.get('xp', 0) == 0
         && request.resource.data.get('wins', 0) == 0
         && request.resource.data.get('played', 0) == 0
-        && !request.resource.data.keys().hasAny(['banned', 'banUntil', 'banReason', 'exAv'])
+        && !request.resource.data.keys().hasAny(['banned', 'banUntil', 'banReason', 'exAv', 'verified'])
         // لو الحساب الجديد فيه username لازم يكون صحيح ومتسجّل لنفس اللاعب في نفس الـ batch
         && (!('username' in request.resource.data)
             || (unameRe(request.resource.data.username)
