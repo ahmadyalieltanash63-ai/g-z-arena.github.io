@@ -10,12 +10,22 @@ if(location.hash.indexOf('#/')===0)history.replaceState(null,'',location.hash.sl
 if(/^\/(home|index\.html)\/?$/.test(location.pathname))history.replaceState(null,'','/'+location.search)}catch(e){}})();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>GZ Arena</title>
-<meta name="description" content="GZ Arena — ساحة ألعاب جماعية مباشرة: العب مع صحابك، نافس في المتصدرين، واكسب ألقاب.">
-<meta property="og:site_name" content="GZ Arena"><meta property="og:type" content="website"><meta property="og:title" content="GZ Arena — ساحة الألعاب">
-<meta property="og:description" content="العب مع صحابك في غرف مباشرة ونافس في المتصدرين."><meta property="og:image" content="https://g-z-arena.github.io/Logo.png">
+<title>GZ Arena — ألعاب جماعية أونلاين مع صحابك | شطرنج وتحديات ومتصدرين</title>
+<meta name="description" content="GZ Arena ساحة ألعاب عربية مباشرة: العب شطرنج وخمّن اللعبة وبرا السالفة ودبل الذاكرة مع صحابك في غرف أونلاين، وتحدّى نفسك في الثعبان وسرعة الكتابة، ونافس في المتصدرين واكسب XP وشارات.">
+<meta name="keywords" content="GZ Arena, العاب اونلاين, العاب جماعية, شطرنج اونلاين, برا السالفة, خمن اللعبة, العاب مع الاصدقاء, العاب عربية, متصدرين, تحديات">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="GZ Arena">
+<link rel="canonical" href="https://g-z-arena.github.io/">
+<meta property="og:site_name" content="GZ Arena"><meta property="og:type" content="website"><meta property="og:locale" content="ar_AR"><meta property="og:url" content="https://g-z-arena.github.io/">
+<meta property="og:title" content="GZ Arena — ساحة الألعاب الجماعية المباشرة">
+<meta property="og:description" content="العب مع صحابك في غرف مباشرة: شطرنج، برا السالفة، خمّن اللعبة وأكتر. نافس في المتصدرين واكسب ألقاب.">
+<meta property="og:image" content="https://g-z-arena.github.io/assets/og-image.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="GZ Arena — Gaming Hub: Play, Compete, Connect">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="GZ Arena — ساحة الألعاب الجماعية المباشرة">
+<meta name="twitter:description" content="العب مع صحابك في غرف مباشرة ونافس في المتصدرين واكسب ألقاب.">
+<meta name="twitter:image" content="https://g-z-arena.github.io/assets/og-image.jpg"><meta name="twitter:image:alt" content="GZ Arena — Gaming Hub">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://g-z-arena.github.io/#site","url":"https://g-z-arena.github.io/","name":"GZ Arena","alternateName":"جي زد أرينا","inLanguage":"ar","description":"ساحة ألعاب عربية جماعية مباشرة مع متصدرين وتحديات وبطولات."},{"@type":"Organization","@id":"https://g-z-arena.github.io/#org","name":"GZ Arena","url":"https://g-z-arena.github.io/","logo":"https://g-z-arena.github.io/Logo.png","sameAs":["https://github.com/g-z-arena/g-z-arena.github.io"]}]}</script>
 <meta name="theme-color" content="#070a1c">
-<link rel="icon" href="Logo.png">
+<link rel="icon" href="Logo.png" type="image/png"><link rel="apple-touch-icon" href="Logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Changa:wght@500;700;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&display=block" rel="stylesheet">
 <style>
@@ -537,6 +547,7 @@ html.sl .avf.fresh.lg{opacity:1;animation:none}
 <script>try{var _a=localStorage.getItem('gz_myav');if(_a&&/^[\w\/.-]+\.(png|webp|jpe?g|gif)$/i.test(_a)){var _l=document.createElement('link');_l.rel='preload';_l.as='image';_l.href='assets/avatars/'+_a;document.head.appendChild(_l)}}catch(e){}</script>
 </head>
 <body>
+<noscript><main style="max-width:720px;margin:40px auto;padding:20px;font-family:sans-serif;line-height:2;color:#eef1ff;text-align:center"><h1>GZ Arena — ساحة الألعاب الجماعية المباشرة</h1><p>العب شطرنج وخمّن اللعبة وبرا السالفة ودبل الذاكرة وخمّن الشخصية مع صحابك في غرف أونلاين، وجرّب الثعبان ورد الفعل وسرعة الكتابة وجيمر كويز، ونافس في المتصدرين واكسب XP وشارات.</p><p>الموقع محتاج JavaScript عشان يشتغل — فعّله من المتصفح وحدّث الصفحة.</p></main></noscript>
 <div id="app"><div class="boot"><div class="boot-logo"><img class="avf fresh lg" src="Logo.png" alt="" fetchpriority="high" onload="this.classList.add('rdy')" onerror="this.classList.add('rdy')"></div><div class="boot-t">GZ ARENA</div>
 <div class="boot-more"><div class="boot-bar"><i></i></div><div class="boot-tip" id="bootTip"></div>
 <div class="boot-slow" id="bootSlow"><p>الاتصال بطيء شوية…</p><button class="btn ghost sm" onclick="location.reload()">إعادة المحاولة</button></div></div></div></div>
@@ -864,6 +875,7 @@ function updateHeader(){const h=$('#hd');if(!h)return;const p=S.profile;
 const pth=k=>k==='home'?'/':'/'+k;
 const ADMIN_TABS={questions:'q','quiz-games':'g','anti-cheat':'ac',puzzles:'p',events:'e',rooms:'r',avatars:'av',shop:'sh',stats:'st','xp-rewards':'xp',players:'u'};
 const ADMIN_SLUG=Object.fromEntries(Object.entries(ADMIN_TABS).map(([k,v])=>[v,k]));
+const HOME_TITLE=document.title; /* العنوان الكامل من الـ<title> الثابت */
 const PAGE_T={shop:'متجر XP',games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',profile:'البروفايل',admin:'لوحة الأدمن',room:'غرفة لعب',play:'لعب فردي',quiz:'جيمر كويز',diag:'فحص الصلاحيات'};
 /* التنقل: بنغيّر المسار بدون reload (History API) */
 function go(p,replace){const cur=location.pathname+location.search;if(p===cur&&!replace){Promise.resolve().then(route);return}
@@ -884,7 +896,7 @@ function route(){
   if(!S.user&&page!=='home'){sessionStorage.setItem('gz_next',location.pathname+location.search);history.replaceState(null,'','/');showAuth('login');toast('🔒 سجّل دخولك الأول عشان تدخل','bad');return route()}
   const nav=['room','play','quiz'].includes(page)?'games':page;
   document.querySelectorAll('.nav a,.links a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===pth(nav)));
-  document.title=(PAGE_T[page]?PAGE_T[page]+' • ':'')+'GZ Arena';
+  document.title=PAGE_T[page]?PAGE_T[page]+' • GZ Arena':HOME_TITLE;
   V[page](arg);window.scrollTo(0,0);
 }
 window.addEventListener('popstate',route);

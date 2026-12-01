@@ -1,0 +1,15 @@
+# GZ Arena — https://g-z-arena.github.io/
+# الصفحة الرئيسية هي الصفحة العامة الوحيدة؛ باقي الصفحات للأعضاء وبتحوّل لتسجيل الدخول.
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /room/
+Disallow: /profile
+Disallow: /play/
+Disallow: /quiz
+Disallow: /diag
+Disallow: /games
+Disallow: /leaderboard
+Disallow: /events
+
+Sitemap: https://g-z-arena.github.io/sitemap.xml
