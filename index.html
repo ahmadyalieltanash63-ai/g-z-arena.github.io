@@ -631,7 +631,7 @@ const BUILTIN_PUZZLES=[
 {emoji:'🗡️🛡️',answer:'زيلدا',aliases:['zelda','the legend of zelda','ليجند اوف زيلدا'],level:4},
 {emoji:'🚇🏄',answer:'صب واي سيرفرز',aliases:['subway surfers','subway'],level:4},
 {emoji:'🐈🌃',answer:'ستراي',aliases:['stray'],level:5}];
-const QG={hollow:{name:'Hollow Knight',icon:'🪲'},bomb:{name:'Bomb Squad',icon:'💣'},pubg:{name:'PUBG',icon:'🔫'},roblox:{name:'Roblox',icon:'🧱'}};
+const QG={hollow:{name:'Hollow Knight',icon:'🪲'},bomb:{name:'Bomb Squad',icon:'💣'},pubg:{name:'PUBG',icon:'🔫'},roblox:{name:'Roblox',icon:'🧱'},general:{name:'ثقافة جيمنج',icon:'🎮'}};
 /* شعارات ألعاب الكويز: بتتخزن في Firestore (collection: quizGames) وبتتدار من لوحة الأدمن */
 const QG0=JSON.parse(JSON.stringify(QG));
 let QGW=null,QGT=0;
@@ -684,7 +684,7 @@ const BADGES=[
 {id:'spy',n:'🕵️ جاسوس ماهر',d:'اكسب كجاسوس في برا السالفة',ok:p=>p.spyWins>=1},
 {id:'chs',n:'♟️ لاعب شطرنج',d:'اكسب لعبة شطرنج',ok:p=>(p.games?.chess?.w||0)>=1}];
 const GRAD={guess:'linear-gradient(135deg,#1e5bff,#7a2cff)',spy:'linear-gradient(135deg,#7a2cff,#c0267a)',memory:'linear-gradient(135deg,#0a9a9a,#2f7bff)',who:'linear-gradient(135deg,#ff7a00,#c0267a)',chess:'linear-gradient(135deg,#3b2a8f,#0a9a9a)'};
-const SOLO=[{href:'/quiz',icon:'🧠',name:'جيمر كويز',desc:'أسئلة عن لعبتك المفضلة: Hollow Knight وPUBG وRoblox وBomb Squad',g:'linear-gradient(135deg,#16a36b,#2f7bff)'},{href:'/play/snake',icon:'🐍',name:'ثعبان',desc:'كل تفاحة نقطة… لحد ما تخسر',g:'linear-gradient(135deg,#0b8f4d,#6fb800)'},{href:'/play/reaction',icon:'⚡',name:'رد الفعل',desc:'مين أسرع إيد في الشلة؟',g:'linear-gradient(135deg,#ff4d6d,#ff7a00)'},{href:'/play/typing',icon:'⌨️',name:'سرعة الكتابة',desc:'اكتب بالعربي بأسرع ما تقدر',g:'linear-gradient(135deg,#8b3dff,#2f7bff)'}];
+const SOLO=[{href:'/quiz',icon:'🧠',name:'جيمر كويز',desc:'200+ سؤال عن Hollow Knight وPUBG وRoblox وثقافة جيمنج — بـ3 مستويات',g:'linear-gradient(135deg,#16a36b,#2f7bff)'},{href:'/play/snake',icon:'🐍',name:'ثعبان',desc:'كل تفاحة نقطة… لحد ما تخسر',g:'linear-gradient(135deg,#0b8f4d,#6fb800)'},{href:'/play/reaction',icon:'⚡',name:'رد الفعل',desc:'مين أسرع إيد في الشلة؟',g:'linear-gradient(135deg,#ff4d6d,#ff7a00)'},{href:'/play/typing',icon:'⌨️',name:'سرعة الكتابة',desc:'اكتب بالعربي بأسرع ما تقدر',g:'linear-gradient(135deg,#8b3dff,#2f7bff)'}];
 const ERR={'auth/invalid-credential':'الإيميل أو الباسورد غلط','auth/user-not-found':'الحساب مش موجود','auth/wrong-password':'الباسورد غلط','auth/email-already-in-use':'الإيميل ده مسجل قبل كده','auth/weak-password':'الباسورد ضعيف (6 حروف على الأقل)','auth/invalid-email':'الإيميل مش صحيح','auth/network-request-failed':'مشكلة في النت','auth/too-many-requests':'محاولات كتير، استنى شوية'};
 
 /* ---------- الدخول ---------- */
@@ -1399,8 +1399,8 @@ const QGR={hollow:'linear-gradient(135deg,#3a4a8a,#0f1b4d)',bomb:'linear-gradien
 async function viewQuiz(){
   view().innerHTML=QGW?'':LD('بنجهّز الألعاب…');await warmGames();if(!view()||!location.pathname.startsWith('/quiz'))return;
   const qg=k=>QGR[k]||QGP[[...k].reduce((a,c)=>a+c.charCodeAt(0),0)%QGP.length];
-  view().innerHTML=`<div class="sec"><h2>🧠 جيمر كويز</h2></div><p class="muted">اختار لعبتك — 10 أسئلة، 20 ثانية للسؤال. معاك 3 مساعدات: 50/50 وتخطي و+10 ثواني. كل ما تجاوب صح ورا بعض نقاطك بتتضاعف!</p>
-  <div class="gg" style="margin-top:12px">${Object.entries(QG).map(([k,g])=>`<button class="gc ql" style="--g:${qg(k)}" data-a="qstart" data-v="${k}">${g.logo?`<span class="ic gl"><img src="${esc(g.logo)}" alt="${esc(g.name)}"></span>`:`<span class="ic">${g.icon}</span>`}<b>${esc(g.name)}</b><span>أفضل نتيجة: ${S.profile.scores?.['quiz_'+k]||0}</span><em class="go">ابدأ التحدي ←</em></button>`).join('')}</div>`;
+  view().innerHTML=`<div class="sec"><h2>🧠 جيمر كويز</h2></div><p class="muted">اختار لعبتك وبعدها المستوى (🟢 سهل • 🟡 متوسط • 🔴 صعب) — 10 أسئلة في كل جولة. معاك 3 مساعدات: 50/50 وتخطي و+10 ثواني. كل ما تجاوب صح ورا بعض نقاطك بتتضاعف، وكل ما المستوى أصعب الـXP أكتر!</p>
+  <div class="gg" style="margin-top:12px">${Object.entries(QG).map(([k,g])=>`<button class="gc ql" style="--g:${qg(k)}" data-a="qlevel" data-v="${k}">${g.logo?`<span class="ic gl"><img src="${esc(g.logo)}" alt="${esc(g.name)}"></span>`:`<span class="ic">${g.icon}</span>`}<b>${esc(g.name)}</b><span>أفضل نتيجة: ${S.profile.scores?.['quiz_'+k]||0}</span><em class="go">ابدأ التحدي ←</em></button>`).join('')}</div>`;
 }
 let Q=null;
 /* ---------- منع الغش ---------- */
@@ -1413,15 +1413,24 @@ window.addEventListener('blur',lostFocus);
 const inNC=t=>{t=t&&t.nodeType===3?t.parentNode:t;return !!(t&&t.closest&&t.closest('.nocopy'))};
 ['contextmenu','copy','cut','dragstart','selectstart'].forEach(ev=>document.addEventListener(ev,e=>{if(inNC(e.target)&&!(e.target.matches&&e.target.matches('input,textarea')&&ev==='selectstart'))e.preventDefault()}));
 const mult=s=>s>=5?2:s>=3?1.5:1;
-ACT.qstart=async el=>{const k=el.dataset.v;let list=[];try{list=(await getDocs(query(collection(db,'quizQuestions'),where('game','==',k)))).docs.map(d=>d.data())}catch{}
-  if(!list.length)list=BUILTIN_Q.filter(x=>x.game===k);
-  if(!list.length)return toast('لسه مفيش أسئلة للعبة دي — الأدمن هيضيفها قريب','bad');
-  const qs=shuffle(list).slice(0,10).map(x=>{const cor=x.o[x.c],o=shuffle(x.o);return{q:x.q,o,c:o.indexOf(cor)}});
-  Q={k,qs,i:0,score:0,right:0,streak:0,best:0,t:20,tmax:20,locked:false,life:{f:1,s:1,t:1},log:[]};showQ();
+const LVQ={1:{n:'سهل',ic:'🟢',T:25,xp:1,d:'25 ثانية للسؤال • أسئلة بسيطة'},2:{n:'متوسط',ic:'🟡',T:20,xp:1.2,d:'20 ثانية للسؤال • XP ×1.2'},3:{n:'صعب',ic:'🔴',T:15,xp:1.5,d:'15 ثانية للسؤال • XP ×1.5'}};
+let QDW=null;const qdata=()=>QDW||(QDW=import('/quizdata.js').then(m=>m.QDATA).catch(e=>{console.error('quizdata',e);return[]}));
+ACT.qlevel=el=>{const k=el.dataset.v,g=QG[k];if(!g)return;
+  amodal(`<h3 class="ch">${gIco(g,30)} ${esc(g.name)}</h3><p class="muted">اختار مستوى الصعوبة</p><div class="xm" style="grid-template-columns:1fr">${[1,2,3].map(l=>`<button class="btn lg ${l===2?'gold':'ghost'}" data-a="qstart" data-v="${k}" data-l="${l}" style="justify-content:space-between"><span>${LVQ[l].ic} ${LVQ[l].n}</span><small>${LVQ[l].d}</small></button>`).join('')}</div>`)};
+ACT.qstart=async el=>{const k=el.dataset.v,lv=+el.dataset.l;if(!lv)return ACT.qlevel(el);$('#modal').innerHTML='';
+  let fire=[];try{fire=(await getDocs(query(collection(db,'quizQuestions'),where('game','==',k)))).docs.map(d=>d.data())}catch{}
+  const all=fire.map(x=>({...x,l:x.l||2})).concat((await qdata()).filter(x=>x.game===k));
+  if(!all.length)all.push(...BUILTIN_Q.filter(x=>x.game===k).map(x=>({...x,l:2})));
+  if(!all.length)return toast('لسه مفيش أسئلة للعبة دي — الأدمن هيضيفها قريب','bad');
+  const seen=new Set();let pool=[];
+  for(const l of [lv,...[1,2,3].filter(x=>x!==lv).sort((a,b)=>Math.abs(a-lv)-Math.abs(b-lv))]){
+    shuffle(all.filter(x=>x.l===l&&!seen.has(x.q))).forEach(x=>{if(pool.length<10&&!seen.has(x.q)){seen.add(x.q);pool.push(x)}});if(pool.length>=10)break}
+  const qs=shuffle(pool).map(x=>{const cor=x.o[x.c],o=shuffle(x.o);return{q:x.q,o,c:o.indexOf(cor)}}),T=LVQ[lv].T;
+  Q={k,lv,T,qs,i:0,score:0,right:0,streak:0,best:0,t:T,tmax:T,locked:false,life:{f:1,s:1,t:1},log:[]};showQ();
   const iv=setInterval(()=>{if(!Q||Q.locked)return;Q.t--;qTick();if(Q.t<=5&&Q.t>0)sfx('tick');if(Q.t<=0)answer(-1)},1000);listen(()=>{clearInterval(iv);Q=null})};
 function qTick(){const t=$('#qt');if(t)t.textContent='⏱ '+Q.t;const b=$('#qb');if(b){b.style.width=Math.max(0,Q.t/Q.tmax*100)+'%';b.style.background=Q.t<=5?'var(--bad)':'linear-gradient(90deg,var(--gold),var(--ok))'}}
-function showQ(){const q=Q.qs[Q.i];Q.t=20;Q.tmax=20;Q.locked=false;Q.t0=Date.now();Q.cheat=0;
-  view().innerHTML=`<div class="card nocopy"><div class="row" style="justify-content:space-between"><span class="chip">${gIco(QG[Q.k])} ${esc(QG[Q.k].name)}</span><span class="chip">السؤال ${Q.i+1}/${Q.qs.length}</span><span class="chip gold" id="qt">⏱ 20</span></div>
+function showQ(){const q=Q.qs[Q.i];Q.t=Q.T;Q.tmax=Q.T;Q.locked=false;Q.t0=Date.now();Q.cheat=0;
+  view().innerHTML=`<div class="card nocopy"><div class="row" style="justify-content:space-between"><span class="chip">${gIco(QG[Q.k])} ${esc(QG[Q.k].name)} ${LVQ[Q.lv].ic}</span><span class="chip">السؤال ${Q.i+1}/${Q.qs.length}</span><span class="chip gold" id="qt">⏱ ${Q.T}</span></div>
   <div class="row" style="justify-content:space-between;margin-top:6px"><span class="chip ok">⭐ ${Q.score}</span><span class="chip c-orange">🔥 سلسلة ${Q.streak}${mult(Q.streak)>1?' • x'+mult(Q.streak):''}</span></div>
   <div class="bar" style="margin-top:8px"><i style="width:${Q.i/Q.qs.length*100}%"></i></div><div class="bar" style="height:8px;margin-top:6px"><i id="qb" style="width:100%;background:linear-gradient(90deg,var(--gold),var(--ok))"></i></div>
   <h3 style="margin:16px 0;line-height:1.7">${esc(q.q)}</h3>${q.o.map((o,i)=>`<button class="opt" id="qo${i}" data-a="qans" data-v="${i}"><b class="lt">${'أبجد'[i]}</b>${esc(o)}</button>`).join('')}
@@ -1430,7 +1439,7 @@ function showQ(){const q=Q.qs[Q.i];Q.t=20;Q.tmax=20;Q.locked=false;Q.t0=Date.now
 ACT.qans=el=>answer(+el.dataset.v);
 ACT.qlife=el=>{if(!Q||Q.locked)return;const k=el.dataset.v;if(!Q.life[k])return;Q.life[k]=0;el.disabled=true;const q=Q.qs[Q.i];
   if(k==='f'){shuffle(q.o.map((_,i)=>i).filter(i=>i!==q.c)).slice(0,2).forEach(i=>{const b=$('#qo'+i);if(b){b.disabled=true;b.style.opacity=.25}})}
-  else if(k==='t'){Q.t+=10;Q.tmax=30;qTick()}
+  else if(k==='t'){Q.t+=10;Q.tmax=Q.T+10;qTick()}
   else{Q.locked=true;Q.log.push({q:q.q,sk:1,c:q.o[q.c]});setTimeout(()=>{if(!Q)return;Q.i++;if(Q.i>=Q.qs.length)endQuiz();else showQ()},300)}};
 function answer(i){if(!Q||Q.locked)return;if(i>=0&&Date.now()-Q.t0<700)return toast('اقرا السؤال الأول 😉','bad');Q.locked=true;const q=Q.qs[Q.i],ok=i===q.c&&!Q.cheat;
   document.querySelectorAll('.opt').forEach((b,j)=>{if(j===q.c)b.classList.add('good');else if(j===i)b.classList.add('wrong')});
@@ -1441,10 +1450,10 @@ function answer(i){if(!Q||Q.locked)return;if(i>=0&&Date.now()-Q.t0<700)return to
 async function endQuiz(){const {k,score,right,qs,log}=Q,tot=qs.length;Q.locked=true;
   const stars=right>=tot?3:right>=tot*.7?2:right>=tot*.4?1:0,prev=S.profile.scores?.['quiz_'+k]||0;
   view().innerHTML=`<div class="card center"><div class="stars">${[1,2,3].map(n=>`<span class="ms star ${n<=stars?'on':''}" style="animation-delay:${n*.25}s">star</span>`).join('')}</div><h2 class="ch">خلصت! ${right}/${tot} صح</h2><h1 class="gold">${score} نقطة</h1>
-  <p class="muted">${score>prev?'🏆 رقم قياسي جديد!':'أفضل نتيجة: '+prev} • أطول سلسلة: ${Q.best}</p><div class="row"><button class="btn" data-a="qstart" data-v="${k}">🔄 تاني</button><a class="btn ghost" href="/quiz">لعبة تانية</a></div></div>
+  <p class="muted">${score>prev?'🏆 رقم قياسي جديد!':'أفضل نتيجة: '+prev} • أطول سلسلة: ${Q.best}</p><div class="row"><button class="btn" data-a="qstart" data-v="${k}" data-l="${Q.lv}">🔄 تاني (${LVQ[Q.lv].n})</button><button class="btn ghost" data-a="qlevel" data-v="${k}">⚙️ غيّر المستوى</button><a class="btn ghost" href="/quiz">لعبة تانية</a></div></div>
   <div class="card"><b>مراجعة الإجابات</b>${log.map(x=>`<div class="qa">${esc(x.q)}<br>${x.sk?'⏭':x.ok?'✅':'❌'} الإجابة الصح: <b>${esc(x.c)}</b>${!x.ok&&!x.sk&&x.a?` <span class="muted">— إجابتك: ${esc(x.a)}</span>`:''}</div>`).join('')}</div>`;
   if(right>=tot*.7){confetti();sfx('win')}
-  await finalize('q'+Date.now(),{xp:score,win:right>=tot*.7,g:'quiz',sc:(QG[k]?.name||'')+' • '+right+'/'+tot,extra:right===tot?{'scores.quizPerfect':increment(1)}:{}});await best('quiz',score);await best('quiz_'+k,score)}
+  await finalize('q'+Date.now(),{xp:Math.round(score*LVQ[Q.lv].xp),win:right>=tot*.7,g:'quiz',sc:(QG[k]?.name||'')+' '+LVQ[Q.lv].ic+' • '+right+'/'+tot,extra:right===tot?{'scores.quizPerfect':increment(1)}:{}});await best('quiz',Math.min(400,score));await best('quiz_'+k,Math.min(400,score))}
 
 /* ---------- الألعاب الفردية المدمجة ---------- */
 function viewPlay(g){const el=view();if(g==='chess'){el.innerHTML=LD('بنجهّز لوحة الشطرنج…');const path=location.pathname;CHESSP.then(m=>{if(!m||!m.play){toast('تعذّر تحميل الشطرنج — حدّث الصفحة','bad');go('/games');return}if(location.pathname===path&&view()===el)m.play(el)}).catch(e=>{console.error(e);toast('حصل خطأ في الشطرنج: '+(e.message||e),'bad')});return}({snake:playSnake,reaction:playReaction,typing:playTyping}[g]||playSnake)(el)}
@@ -1687,9 +1696,9 @@ async function adminTab(t){if(ADR){ADR();ADR=null}AT=t;document.querySelectorAll
     <p class="muted">اللعبة الجديدة بتظهر في صفحة الكويز، وتقدر تضيف لها أسئلة من تبويب "الأسئلة". الألعاب الأساسية تقدر ترفع لها شعار بس.</p>
     <div class="list">${Object.entries(QG).map(([k,g])=>`<div class="item"><span class="gl-t">${gIco(g,40)}</span><div class="g"><b>${esc(g.name)}</b><div class="muted">${g.logo?'عليها شعار':'من غير شعار'}${QG0[k]?' • أساسية':''}</div></div><label class="btn sm gold" style="cursor:pointer">🖼 ${g.logo?'تغيير':'رفع'} الشعار<input type="file" accept="image/*" hidden data-ch="setlogo" data-v="${k}"></label>${QG0[k]?(g.logo?`<button class="btn sm ghost" data-a="rmlogo" data-v="${k}">🗑 الشعار</button>`:''):`<button class="btn sm ghost" data-a="delgame" data-v="${k}">🗑 حذف</button>`}</div>`).join('')}</div>`}
   if(t==='q'){const s=await getDocs(collection(db,'quizQuestions'));
-    box.innerHTML=`<div class="card"><b>إضافة سؤال</b><select id="qg">${Object.entries(QG).map(([k,g])=>`<option value="${k}">${g.name}</option>`).join('')}</select><input id="qq" placeholder="السؤال">${[1,2,3,4].map(i=>`<input id="qo${i}" placeholder="الاختيار ${i}">`).join('')}<select id="qc"><option value="0">الإجابة الصحيحة: 1</option><option value="1">الإجابة الصحيحة: 2</option><option value="2">الإجابة الصحيحة: 3</option><option value="3">الإجابة الصحيحة: 4</option></select><button class="btn" data-a="addq">➕ إضافة</button></div>
+    box.innerHTML=`<div class="card"><b>إضافة سؤال</b><select id="qg">${Object.entries(QG).map(([k,g])=>`<option value="${k}">${g.name}</option>`).join('')}</select><input id="qq" placeholder="السؤال">${[1,2,3,4].map(i=>`<input id="qo${i}" placeholder="الاختيار ${i}">`).join('')}<select id="ql"><option value="1">🟢 سهل</option><option value="2" selected>🟡 متوسط</option><option value="3">🔴 صعب</option></select><select id="qc"><option value="0">الإجابة الصحيحة: 1</option><option value="1">الإجابة الصحيحة: 2</option><option value="2">الإجابة الصحيحة: 3</option><option value="3">الإجابة الصحيحة: 4</option></select><button class="btn" data-a="addq">➕ إضافة</button></div>
     <p class="muted">الأسئلة الافتراضية بتظهر تلقائيًا لحد ما تضيف أسئلة للعبة — Bomb Squad محتاجة أسئلتك.</p>
-    <div class="list">${s.docs.map(d=>{const x=d.data();return `<div class="item"><div class="g"><span class="tag">${QG[x.game]?.name||x.game}</span> ${esc(x.q)}<div class="muted">✔ ${esc(x.o[x.c])}</div></div><button class="btn sm ghost" data-a="del" data-c="quizQuestions" data-v="${d.id}">🗑</button></div>`}).join('')||'<p class="muted">لسه مفيش أسئلة مضافة</p>'}</div>`}
+    <div class="list">${s.docs.map(d=>{const x=d.data();return `<div class="item"><div class="g"><span class="tag">${QG[x.game]?.name||x.game}</span> ${esc(x.q)}<div class="muted">✔ ${esc(x.o[x.c])} • ${['','🟢 سهل','🟡 متوسط','🔴 صعب'][x.l||2]}</div></div><button class="btn sm ghost" data-a="del" data-c="quizQuestions" data-v="${d.id}">🗑</button></div>`}).join('')||'<p class="muted">لسه مفيش أسئلة مضافة</p>'}</div>`}
   if(t==='p'){const s=await getDocs(collection(db,'puzzles'));
     box.innerHTML=`<div class="card"><b>إضافة لغز "خمّن اللعبة"</b><input id="pa" placeholder="اسم اللعبة (الإجابة)"><input id="pal" placeholder="أسماء بديلة مفصولة بفاصلة (اختياري)"><input id="pi" dir="ltr" placeholder="رابط صورة مباشر (اختياري)"><input id="pe" placeholder="أو إيموجي بدل الصورة (اختياري)"><select id="pl"><option value="1">مستوى 1 (سهل)</option><option value="2">مستوى 2</option><option value="3">مستوى 3</option><option value="4">مستوى 4</option><option value="5">مستوى 5 (صعب)</option></select><button class="btn" data-a="addp">➕ إضافة</button></div>
     <div class="list">${s.docs.map(d=>{const x=d.data();return `<div class="item"><span style="font-size:24px">${esc(x.emoji||'🖼️')}</span><div class="g">${esc(x.answer)} <span class="tag">Lv ${x.level}</span></div><button class="btn sm ghost" data-a="del" data-c="puzzles" data-v="${d.id}">🗑</button></div>`}).join('')||'<p class="muted">لسه مفيش ألغاز مضافة (فيه 10 افتراضية)</p>'}</div>`}
@@ -1712,7 +1721,7 @@ async function adminTab(t){if(ADR){ADR();ADR=null}AT=t;document.querySelectorAll
       b.innerHTML=`<div class="row" style="justify-content:space-between;margin:6px 0"><span class="muted">${rs.length} غرفة مفتوحة دلوقتي</span><button class="btn sm ghost" data-a="admclean">🧹 قفل الغرف الفاضية والقديمة</button></div>`+(rs.map(r=>`<div class="card"><div class="row" style="justify-content:space-between"><b>${G[r.game]?.icon||'🎮'} ${esc(G[r.game]?.name||r.game)} • #${esc(r.code)}</b><span class="chip">${r.status==='lobby'?'لوبي':'شغالة'}</span></div><div class="muted" style="margin:4px 0">الهوست: ${esc(r.hostName||'—')} • ${(r.playerIds||[]).length} لاعب • ${ago(r.createdAt||0)}</div><div>${(r.playerIds||[]).filter(u=>r.players?.[u]).map(u=>`<span class="chip">${AVH(r.players[u].avatar)} ${esc(r.players[u].name)} <button class="btn sm ghost" style="padding:0 6px;margin-inline-start:4px" data-a="admkick" data-r="${r.id}" data-v="${u}" title="طرد من الغرفة">🚪</button></span>`).join(' ')||'<span class="muted">فاضية</span>'}</div><button class="btn sm ghost" style="margin-top:8px" data-a="admclose" data-v="${r.id}">🗑 قفل الغرفة</button></div>`).join('')||'<p class="muted center">مفيش غرف مفتوحة دلوقتي</p>')},e=>{console.error(e);const b=$('#at');if(b)b.innerHTML='<p class="muted center">مش قادر أحمّل الغرف</p>'});
     listen(()=>{if(ADR){ADR();ADR=null}})}
 }
-ACT.addq=async()=>{const o=[1,2,3,4].map(i=>$('#qo'+i).value.trim()),q=$('#qq').value.trim();if(!q||o.some(x=>!x))return toast('كمّل كل الخانات','bad');await addDoc(collection(db,'quizQuestions'),{game:$('#qg').value,q,o,c:+$('#qc').value});toast('اتضاف ✅','ok');adminTab('q')};
+ACT.addq=async()=>{const o=[1,2,3,4].map(i=>$('#qo'+i).value.trim()),q=$('#qq').value.trim();if(!q||o.some(x=>!x))return toast('كمّل كل الخانات','bad');await addDoc(collection(db,'quizQuestions'),{game:$('#qg').value,q,o,c:+$('#qc').value,l:+$('#ql').value||2});toast('اتضاف ✅','ok');adminTab('q')};
 ACT.addp=async()=>{const a=$('#pa').value.trim(),i=$('#pi').value.trim(),e=$('#pe').value.trim();if(!a||(!i&&!e))return toast('اكتب الإجابة وصورة أو إيموجي','bad');await addDoc(collection(db,'puzzles'),{answer:a,aliases:$('#pal').value.split(/[,،]/).map(x=>x.trim()).filter(Boolean),img:i,emoji:e,level:+$('#pl').value});toast('اتضاف ✅','ok');adminTab('p')};
 ACT.adde=async()=>{const t=$('#etl').value.trim(),d=$('#edt').value;if(!t||!d)return toast('العنوان والموعد مطلوبين','bad');await addDoc(collection(db,'events'),{type:$('#et').value,title:t,desc:$('#ed').value.trim(),game:$('#eg').value.trim(),prize:$('#ep').value.trim(),date:new Date(d).getTime(),p:{},winner:''});toast('اتنشر ✅','ok');$('#etl').value=''};
 document.addEventListener('change',e=>{const t=e.target.closest&&e.target.closest('[data-ch]');if(!t)return;Promise.resolve(ACT[t.dataset.ch]?.(t,e)).catch(er=>{console.error(er);toast(er.message||('حصل خطأ: '+(er.code||'')),'bad')})});
