@@ -1,7 +1,7 @@
 /* GZ Arena — جيمر كويز
    بيتحمّل وقت الحاجة بس من index.html وبيتوصّل بالموقع من خلال install(ctx). */
 export function install(ctx){
-const {ACT,S,QG,db,collection,query,where,getDocs,increment,$,esc,shuffle,toast,sfx,confetti,amodal,gIco,warmGames,view,LD,listen,finalize,best,FL}=ctx;
+const {ACT,S,QG,db,collection,query,where,getDocs,increment,$,esc,shuffle,toast,sfx,confetti,amodal,gIco,warmGames,view,LD,listen,finalize,best,FL,acOn,acVal}=ctx;
 
 const BUILTIN_Q=[
 {game:'hollow',q:'إيه اسم المملكة اللي بتدور فيها أحداث Hollow Knight؟',o:['هالونست (Hallownest)','دورتماوث','جرايف باث','كينغدوم هارت'],c:0},
@@ -57,7 +57,7 @@ ACT.qlife=el=>{if(!Q||Q.locked)return;const k=el.dataset.v;if(!Q.life[k])return;
   if(k==='f'){shuffle(q.o.map((_,i)=>i).filter(i=>i!==q.c)).slice(0,2).forEach(i=>{const b=$('#qo'+i);if(b){b.disabled=true;b.style.opacity=.25}})}
   else if(k==='t'){Q.t+=10;Q.tmax=Q.T+10;qTick()}
   else{Q.locked=true;Q.log.push({q:q.q,sk:1,c:q.o[q.c]});setTimeout(()=>{if(!Q)return;Q.i++;if(Q.i>=Q.qs.length)endQuiz();else showQ()},300)}};
-function answer(i){if(!Q||Q.locked)return;if(i>=0&&Date.now()-Q.t0<700)return toast('اقرا السؤال الأول 😉','bad');Q.locked=true;const q=Q.qs[Q.i],ok=i===q.c&&!Q.cheat;
+function answer(i){if(!Q||Q.locked)return;if(i>=0&&acOn('qread')&&Date.now()-Q.t0<acVal('qread'))return toast('اقرا السؤال الأول 😉','bad');Q.locked=true;const q=Q.qs[Q.i],ok=i===q.c&&!Q.cheat;
   document.querySelectorAll('.opt').forEach((b,j)=>{if(j===q.c)b.classList.add('good');else if(j===i)b.classList.add('wrong')});
   if(ok){Q.right++;Q.streak++;Q.best=Math.max(Q.best,Q.streak);const pts=Math.round((10+Math.ceil(Q.t/2))*mult(Q.streak));Q.score+=pts;sfx('ok');toast('صح! +'+pts,'ok')}
   else{Q.streak=0;sfx('bad');toast(Q.cheat?'⚠️ السؤال اتلغى لأنك خرجت من الصفحة':i<0?'الوقت خلص':'غلط','bad')}
@@ -71,6 +71,6 @@ async function endQuiz(){const {k,score,right,qs,log}=Q,tot=qs.length;Q.locked=t
   if(right>=tot*.7){confetti();sfx('win')}
   await finalize('q'+Date.now(),{xp:Math.round(score*LVQ[Q.lv].xp),win:right>=tot*.7,g:'quiz',sc:(QG[k]?.name||'')+' '+LVQ[Q.lv].ic+' • '+right+'/'+tot,extra:right===tot?{'scores.quizPerfect':increment(1)}:{}});await best('quiz',Math.min(400,score));await best('quiz_'+k,Math.min(400,score))}
 /* منع الغش: لو اللاعب خرج من الصفحة السؤال الحالي مايتحسبش */
-FL.q=()=>{if(Q&&!Q.locked&&!Q.cheat){Q.cheat=1;toast('⚠️ خرجت من الصفحة — السؤال ده مش هيتحسب','bad');return true}return false};
+FL.q=()=>{if(acOn('qfocus')&&Q&&!Q.locked&&!Q.cheat){Q.cheat=1;toast('⚠️ خرجت من الصفحة — السؤال ده مش هيتحسب','bad');return true}return false};
 return {play:viewQuiz};
 }

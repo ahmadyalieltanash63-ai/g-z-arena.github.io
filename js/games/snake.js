@@ -49,7 +49,7 @@ function playSnake(el){
   }
   function loop(now){raf=requestAnimationFrame(loop);if(alive&&now-last>=stepMs){last=now;step()}draw(now)}
   el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(!alive)begin();setDir(b.dataset.d)});
-  const kh=e=>{if(!e.isTrusted)return;const m={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R',w:'U',s:'D',a:'L',d:'R',W:'U',S:'D',A:'L',D:'R'}[e.key];if(m){e.preventDefault();if(!alive)begin();setDir(m)}};
+  const kh=e=>{if(ctx.acOn('trusted')&&!e.isTrusted)return;const m={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R',w:'U',s:'D',a:'L',d:'R',W:'U',S:'D',A:'L',D:'R'}[e.key];if(m){e.preventDefault();if(!alive)begin();setDir(m)}};
   document.addEventListener('keydown',kh);cv.onclick=()=>{if(!alive)begin()};
   let sx,sy;cv.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
   cv.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;if(!alive)begin();setDir(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'))});

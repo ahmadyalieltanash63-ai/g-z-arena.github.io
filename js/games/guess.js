@@ -74,7 +74,7 @@ Object.assign(G.guess,{
     if(st.phase==='play'){if(now>=st.rStart&&(r.playerIds.every(u=>st.solved[u])||now-st.rStart>ROUND+800))lock('gr'+st.round+st.v,()=>{const o={'state.phase':'reveal','state.rEnd':now};r.playerIds.forEach(u=>{if(!st.solved[u])o[`state.streak.${u}`]=0});return upd(o)})}
     else if(st.phase==='reveal'&&now-st.rEnd>4200)lock('gn'+st.round+st.v,()=>st.round+1>=st.total?upd({'state.phase':'end'}):upd({'state.phase':'play','state.round':st.round+1,'state.rStart':Date.now()+INTRO,'state.solved':{}}))}});
 ACT.gguess=async()=>{const inp=$('#gi');if(!inp)return;const v=norm(inp.value);if(!v)return;const st=ctx.CR.state;if(st.phase!=='play'||st.solved[me()]||Date.now()<st.rStart)return;
-  if(FL.t>st.rStart-INTRO){inp.value='';sfx('bad');return toast('⚠️ خرجت من الصفحة أثناء الجولة دي — مينفعش تجاوب فيها','bad')}
+  if(ctx.acOn('gfocus')&&FL.t>st.rStart-INTRO){inp.value='';sfx('bad');return toast('⚠️ خرجت من الصفحة أثناء الجولة دي — مينفعش تجاوب فيها','bad')}
   const a=gInfo(ctx.CR),ok=[a.p.answer,...(a.p.aliases||[])].some(x=>norm(x)===v);
   if(!ok){inp.value='';inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),400);sfx('bad');toast('غلط… جرّب تاني','bad');return}
   const stk=st.streak?.[me()]||0,base=a.mode==='pixel'?Math.round(20+80*(1-a.prog)):Math.round(20+80*a.hf/a.m),pts=base+Math.min(stk,5)*10;

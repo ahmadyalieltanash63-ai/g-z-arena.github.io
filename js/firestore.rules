@@ -8,6 +8,12 @@ service cloud.firestore {
       return signed() && request.auth.token.email.lower() == 'opaidamazed@gmail.com';
     }
 
+    // حدود منع الغش اللي الأدمن بيعدّلها من لوحة الأدمن (config/anticheat.caps) — لو مفيش إعداد بتستخدم الافتراضي
+    function acCap(k, d) {
+      return exists(/databases/$(database)/documents/config/anticheat)
+        ? get(/databases/$(database)/documents/config/anticheat).data.get('caps', {}).get(k, d) : d;
+    }
+
     // حدود منطقية لأي تحديث بيعمله اللاعب على حسابه (يمنع تزوير XP والأرقام القياسية من الكونسول).
     // ملحوظة: القيود على الأرقام القياسية بتتطبّق على التغيير بس — قيمة قديمة موجودة قبل كده مابتمنعش اللاعب من تعديل أفاتاره أو اسمه.
     function selfOk() {
@@ -22,8 +28,8 @@ service cloud.firestore {
         && sa.get('quizPerfect', 0) - sb.get('quizPerfect', 0) <= 1
         && (sa.get('quiz', 0) <= 400 || sa.get('quiz', 0) == sb.get('quiz', 0))
         && (sa.get('snake', 0) <= 400 || sa.get('snake', 0) == sb.get('snake', 0))
-        && (sa.get('typing', 0) <= 200 || sa.get('typing', 0) == sb.get('typing', 0))
-        && (sa.get('reaction', 9999) >= 100 || sa.get('reaction', 9999) == sb.get('reaction', 9999))
+        && (sa.get('typing', 0) == sb.get('typing', 0) || sa.get('typing', 0) <= acCap('typing', 200))
+        && (sa.get('reaction', 9999) == sb.get('reaction', 9999) || sa.get('reaction', 9999) >= acCap('reaction', 100))
         && a.get('recent', []).size() <= 10
         // حقول الأدمن (حظر / أفاتار حصري) ماتتغيّرش من اللاعب
         && a.get('banned', false) == b.get('banned', false)
