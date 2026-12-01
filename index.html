@@ -574,7 +574,7 @@ const SK=(n=4,c='')=>`<div class="sk">${Array.from({length:n},()=>`<i class="${c
 const ACT={};
 const S={user:null,profile:null,admin:false};
 /* الشطرنج: موديول لوحده (chess.js) بيتوصّل بالموقع من خلال install(ctx) */
-const CHESSP=import('/chess.js').then(m=>{m.install({G,ACT,S,db,doc,runTransaction,increment,deleteField,esc,AVH,$,toast,sfx,confetti,listen,lock,shuffle,pick,go,amodal,optRow,opt,rankHTML,isTop,celebrate,finalize,upd,me,getCR:()=>CR});return m}).catch(e=>{console.error('chess.js',e);return null});
+const CHESSP=import('/chess.js').then(m=>{const api=m.install({G,ACT,S,db,doc,runTransaction,increment,deleteField,esc,AVH,$,toast,sfx,confetti,listen,lock,shuffle,pick,go,amodal,optRow,opt,rankHTML,isTop,celebrate,finalize,upd,me,getCR:()=>CR});return api}).catch(e=>{console.error('chess.js',e);return null});
 const fmtD=t=>new Date(t).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'});
 const getp=(o,p)=>p.split('.').reduce((a,k)=>a?.[k],o);
 /* ---------- نظام الأيقونات: بيحوّل الإيموجي لأيقونات تلقائيًا ---------- */
@@ -1447,7 +1447,7 @@ async function endQuiz(){const {k,score,right,qs,log}=Q,tot=qs.length;Q.locked=t
   await finalize('q'+Date.now(),{xp:score,win:right>=tot*.7,g:'quiz',sc:(QG[k]?.name||'')+' • '+right+'/'+tot,extra:right===tot?{'scores.quizPerfect':increment(1)}:{}});await best('quiz',score);await best('quiz_'+k,score)}
 
 /* ---------- الألعاب الفردية المدمجة ---------- */
-function viewPlay(g){const el=view();if(g==='chess'){el.innerHTML=LD('بنجهّز لوحة الشطرنج…');const path=location.pathname;CHESSP.then(m=>{if(!m){toast('تعذّر تحميل الشطرنج — حدّث الصفحة','bad');go('/games');return}if(location.pathname===path&&view()===el)m.play(el)});return}({snake:playSnake,reaction:playReaction,typing:playTyping}[g]||playSnake)(el)}
+function viewPlay(g){const el=view();if(g==='chess'){el.innerHTML=LD('بنجهّز لوحة الشطرنج…');const path=location.pathname;CHESSP.then(m=>{if(!m||!m.play){toast('تعذّر تحميل الشطرنج — حدّث الصفحة','bad');go('/games');return}if(location.pathname===path&&view()===el)m.play(el)}).catch(e=>{console.error(e);toast('حصل خطأ في الشطرنج: '+(e.message||e),'bad')});return}({snake:playSnake,reaction:playReaction,typing:playTyping}[g]||playSnake)(el)}
 function playSnake(el){
   const N=18,T=20,W=N*T;
   el.innerHTML=`<div class="card center"><h2 class="ch">🐍 ثعبان</h2>
