@@ -487,7 +487,7 @@ html.sl .avf.fresh.lg{opacity:1;animation:none}
 .lr.me .rn{background:var(--gold);color:#2a1700}
 @media(prefers-reduced-motion:reduce){.crw,.lbx>*{animation:none}}
 
-/* ===== متجر XP (المرحلة 1) ===== */
+/* ===== متجر GZ (المرحلة 1) ===== */
 .avfr{position:relative;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;--c1:#ffb400;--c2:#ffb400}
 .avfr .aimg{vertical-align:top}
 .av2 .avfr{border-radius:24px}
@@ -861,7 +861,7 @@ function updateHeader(){const h=$('#hd');if(!h)return;const p=S.profile;
 const pth=k=>k==='home'?'/':'/'+k;
 const ADMIN_TABS={questions:'q','quiz-games':'g',puzzles:'p',events:'e',rooms:'r',avatars:'av',shop:'sh',stats:'st',players:'u'};
 const ADMIN_SLUG=Object.fromEntries(Object.entries(ADMIN_TABS).map(([k,v])=>[v,k]));
-const PAGE_T={shop:'متجر XP',games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',profile:'البروفايل',admin:'لوحة الأدمن',room:'غرفة لعب',play:'لعب فردي',quiz:'جيمر كويز',diag:'فحص الصلاحيات'};
+const PAGE_T={shop:'متجر GZ',games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',profile:'البروفايل',admin:'لوحة الأدمن',room:'غرفة لعب',play:'لعب فردي',quiz:'جيمر كويز',diag:'فحص الصلاحيات'};
 /* التنقل: بنغيّر المسار بدون reload (History API) */
 function go(p,replace){const cur=location.pathname+location.search;if(p===cur&&!replace){Promise.resolve().then(route);return}
   history[replace?'replaceState':'pushState'](null,'',p);Promise.resolve().then(route)}
@@ -1365,7 +1365,7 @@ function drawShop(){
       :need>0?`<button class="btn sm" disabled>🔒 ناقصك ${need} XP</button>`:`<button class="btn sm gold" data-a="shbuy" data-v="${esc(x.id)}">🛒 اشتري</button>`);
     const pr=own?'<span class="shpr" style="color:var(--ok)">مملوك ✔</span>':sale?`<span class="shpr"><s class="shold">${iPrice(x)}</s>${price} XP</span>`:`<span class="shpr">${price} XP</span>`;
     return `<div class="shc" style="--rc:${rc[1]}">${shPrev(x,p)}<b>${esc(x.name)}</b><span class="shr">${TYN[x.type]||''} • ${rc[0]}${x.on===false?' • مخفي':''}</span><div class="shbds">${bd.map(t=>`<span class="shbd">${t}</span>`).join('')}</div>${pr}${btn}</div>`};
-  view().innerHTML=`<div class="card center"><h2 style="margin:0">🛍️ متجر XP</h2><div class="shbal"><b>${bal(p)}</b> XP متاح</div><div class="muted">كسبت ${p.xp||0} XP وصرفت ${p.spent||0} — الشراء مش بيقلّل مستواك (Lv ${lvl(p.xp)}) 😉</div></div>
+  view().innerHTML=`<div class="card center"><h2 style="margin:0">🛍️ متجر GZ</h2><div class="shbal"><b>${bal(p)}</b> XP متاح</div><div class="muted">كسبت ${p.xp||0} XP وصرفت ${p.spent||0} — الشراء مش بيقلّل مستواك (Lv ${lvl(p.xp)}) 😉</div></div>
   <div class="tabs" style="margin-top:12px">${cats.map(([k,n])=>`<button class="btn ghost sm ${SHF===k?'on':''}" data-a="shcat" data-v="${k}">${n}</button>`).join('')}</div>
   ${shown.length?`<div class="shg">${shown.map(card).join('')}</div>`:`<div class="card center" style="margin-top:12px"><p class="muted">${all.length?(SHF==='mine'?'لسه ماشتريتش حاجة — ابدأ من الكل 🛒':SHF==='deal'?'مفيش عروض دلوقتي — تابعنا 🔥':'مفيش عناصر في القسم ده دلوقتي'):'المتجر لسه بيتجهز… ارجع بعد شوية 🛠️'}</p>${!all.length&&S.admin?'<button class="btn gold" data-a="shseed">📦 تهيئة المتجر بالعناصر الافتراضية</button>':''}</div>`}`}
 ACT.shcat=el=>{SHF=el.dataset.v;drawShop()};
