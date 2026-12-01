@@ -31,6 +31,18 @@ if(/^\/(home|index\.html)\/?$/.test(location.pathname))history.replaceState(null
 <style>
 :root{--bg:#070a1c;--card:#111838cc;--line:#26307a;--blue:#2f7bff;--purple:#8b3dff;--gold:#ffb400;--text:#eef1ff;--mut:#97a0d0;--ok:#2ee59d;--bad:#ff4d6d}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+/* شريط التمرير بألوان الموقع (كروم/سفاري/إيدج: gradient أزرق→بنفسجي • فايرفوكس: لون واحد) */
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:#0a0f2a;border-inline-start:1px solid #26307a55}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#2f7bff,#8b3dff);border-radius:99px;border:3px solid #0a0f2a;min-height:44px;min-width:44px}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#5b9bff,#a864ff)}
+::-webkit-scrollbar-thumb:active{background:linear-gradient(180deg,#ffb400,#ff7a00)}
+::-webkit-scrollbar-corner{background:#0a0f2a}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:#6a5cff #0a0f2a}}
+.tabs::-webkit-scrollbar,.xtabs::-webkit-scrollbar{height:6px}
+.chl::-webkit-scrollbar,.frl::-webkit-scrollbar,.invl::-webkit-scrollbar,.xmv::-webkit-scrollbar,.am::-webkit-scrollbar{width:8px}
+.chl::-webkit-scrollbar-thumb,.frl::-webkit-scrollbar-thumb,.invl::-webkit-scrollbar-thumb,.xmv::-webkit-scrollbar-thumb,.am::-webkit-scrollbar-thumb,.tabs::-webkit-scrollbar-thumb,.xtabs::-webkit-scrollbar-thumb{border-width:2px;min-height:30px;min-width:30px}
+
 body{font-family:Cairo,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
 body:before{content:"";position:fixed;inset:0;background:radial-gradient(600px 400px at 90% -10%,#8b3dff33,transparent),radial-gradient(600px 400px at 0% 100%,#2f7bff33,transparent);pointer-events:none;z-index:-1}
 h1,h2,h3,.ch{font-family:Changa,Cairo,sans-serif}
