@@ -552,6 +552,53 @@ html.sl .avf.fresh.lg{opacity:1;animation:none}
 .sbars em{font-style:normal;font-size:9px;color:var(--text)}
 .sbars.dense em{display:none}
 #shf .pv{display:grid;place-items:center;min-height:90px;background:#0a0f2a;border:1px dashed var(--line);border-radius:14px;margin:8px 0}
+/* ===== لوحة الأدمن: layout + أنيميشنز ===== */
+.adm{display:block}
+.adh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
+.adh h2{margin:0;font:800 26px Changa;background:linear-gradient(90deg,#fff,#9bb8ff 60%,#c9a2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.adh .chip{background:linear-gradient(135deg,#2f7bff33,#8b3dff33);border-color:#4c5bd6;font-weight:700}
+.adnav{display:flex;gap:6px;overflow-x:auto;padding:8px 2px;position:sticky;top:50px;z-index:10;background:linear-gradient(var(--bg) 70%,transparent);scrollbar-width:thin}
+.adnav .adg{display:none}
+.adnav button{flex:none;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;position:relative;font:700 14px Cairo;color:var(--mut);background:#0d1230;border:1px solid var(--line);border-radius:12px;padding:8px 14px;cursor:pointer;transition:transform .18s ease,background .25s ease,color .2s ease,border-color .2s ease,box-shadow .25s ease}
+.adnav button .ai{font-size:17px;line-height:1;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.adnav button:hover{color:var(--text);border-color:#4c5bd6;transform:translateY(-1px)}
+.adnav button:hover .ai{transform:scale(1.18) rotate(-6deg)}
+.adnav button:active{transform:scale(.96)}
+.adnav button.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--blue),var(--purple));box-shadow:0 6px 20px #2f7bff55}
+#at{min-width:0;scroll-margin-top:110px}
+#at>*{animation:adin .42s cubic-bezier(.2,.8,.2,1) both}
+#at>*:nth-child(2){animation-delay:.04s}#at>*:nth-child(3){animation-delay:.08s}#at>*:nth-child(4){animation-delay:.12s}#at>*:nth-child(5){animation-delay:.16s}#at>*:nth-child(n+6){animation-delay:.2s}
+#at .list>.item{animation:adin .35s cubic-bezier(.2,.8,.2,1) both}
+#at .list>.item:nth-child(2){animation-delay:.03s}#at .list>.item:nth-child(3){animation-delay:.06s}#at .list>.item:nth-child(4){animation-delay:.09s}#at .list>.item:nth-child(5){animation-delay:.12s}#at .list>.item:nth-child(n+6){animation-delay:.15s}
+@keyframes adin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#at .card{transition:border-color .25s ease,box-shadow .3s ease,transform .25s ease}
+#at .card:hover{border-color:#3d4cc4;box-shadow:0 8px 34px #2f7bff26}
+#at .card>b:first-child{display:block;margin-bottom:8px;padding-inline-start:10px;border-inline-start:3px solid var(--blue);border-image:linear-gradient(var(--blue),var(--purple)) 1;line-height:1.5}
+#at .item{transition:border-color .2s ease,transform .2s ease,box-shadow .25s ease,background .2s ease}
+#at .item:hover{border-color:#4c5bd6;transform:translateX(-2px);background:#141b44;box-shadow:0 6px 22px #2f7bff1f}
+#at .btn{transition:transform .15s ease,filter .2s ease,box-shadow .25s ease}
+#at .btn:not(:disabled):hover{filter:brightness(1.1)}
+#at .btn:not(:disabled):active{transform:scale(.96)}
+#at input:focus,#at textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2f7bff33;transition:box-shadow .2s ease}
+.skg{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.skp{position:relative;overflow:hidden;transition:transform .25s ease,box-shadow .3s ease,border-color .25s ease}
+.skp:before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--blue),var(--purple),var(--gold));opacity:.85}
+.skp:hover{transform:translateY(-3px);border-color:#4c5bd6;box-shadow:0 10px 28px #2f7bff30}
+.sbars i{transform-origin:bottom;animation:sgrow .7s cubic-bezier(.2,.8,.2,1) both}
+.sbars>div:nth-child(2n) i{animation-delay:.05s}.sbars>div:nth-child(3n) i{animation-delay:.1s}.sbars>div:nth-child(5n) i{animation-delay:.15s}
+@keyframes sgrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.wr>div i,.wr i{transform-origin:right}
+@media(min-width:980px){
+ .adm{display:grid;grid-template-columns:232px minmax(0,1fr);gap:20px;align-items:start}
+ .adm>.adh{grid-column:1/-1}
+ .adnav{flex-direction:column;overflow:visible;position:sticky;top:76px;padding:12px;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 0 24px #2f7bff14}
+ .adnav .adg{display:block;font:800 11px Changa;color:#6b76b8;letter-spacing:.5px;margin:10px 8px 2px}
+ .adnav .adg:first-child{margin-top:0}
+ .adnav button{width:100%;border-color:transparent;background:transparent;padding:10px 12px}
+ .adnav button:hover{transform:translateX(-3px);background:#141b44}
+ .adnav button.on{box-shadow:0 6px 20px #2f7bff44}
+}
+@media(prefers-reduced-motion:reduce){#at>*,#at .list>.item,.sbars i,.adnav button,.adnav button .ai,.skp,#at .card,#at .item{animation:none!important;transition:none!important}}
 </style>
 <link rel="preload" as="image" href="Logo.png" fetchpriority="high">
 <script>try{if((localStorage.getItem('gz_avseen')||'').indexOf('"Logo.png"')>-1)document.documentElement.classList.add('sl')}catch(e){}</script>
@@ -1596,7 +1643,7 @@ async function adminStats(box){
   const gr=Object.entries(G).filter(([k])=>GN[k]).sort((a,b)=>b[1]-a[1]),gmx=Math.max(1,...gr.map(x=>x[1]));
   const sell=shItems().filter(x=>+x.sold>0).sort((a,b)=>(+b.sold)-(+a.sold)).slice(0,5);
   ST={keys,dau,su,plays,xpd,G,GW,qrows,sp,sx};
-  const kp=(n,l)=>`<div class="skp"><b>${nf(n)}</b><span>${l}</span></div>`;
+  const kp=(n,l)=>`<div class="skp"><b data-n="${n==null?'':n}">${nf(n)}</b><span>${l}</span></div>`;
   box.innerHTML=`<div class="row" style="justify-content:space-between"><div class="row">${[7,14,30].map(n=>`<button class="btn sm ${SSD===n?'gold':'ghost'}" data-a="stdays" data-v="${n}">${n} يوم</button>`).join('')}</div><div class="row"><button class="btn sm ghost" data-a="strefresh">🔄 تحديث</button><button class="btn sm ghost" data-a="stexport">⬇️ CSV</button></div></div>
   <p class="muted" style="margin:6px 0">النشاط واللعب والأسئلة والمشتريات بتتسجّل من وقت رفع التحديث ده — الأيام اللي قبله هتظهر فاضية.</p>
   <div class="skg">${kp(tot&&tot.n,'👥 إجمالي اللاعبين')}${kp(dl,'🟢 نشطين النهارده')}${kp(avg,'📈 متوسط النشطين يوميًا')}${kp(sum(su),'🆕 لاعبين جدد ('+days+' يوم)')}${kp(sum(plays),'🎮 ألعاب اتلعبت')}${kp(sum(xpd),'⭐ XP اتوزّع')}${kp(sp,'🛒 مشتريات المتجر')}${kp(sx,'💸 XP اتصرف في المتجر')}</div>
@@ -1709,9 +1756,17 @@ let AT='st',ADR=null,ADU={},ADRM={};
 function viewAdmin(arg){
   if(!S.admin){view().innerHTML='<div class="card center">🔒 للأدمن بس</div>';return}
   if(arg)AT=ADMIN_TABS[arg]||AT;else history.replaceState(null,'','/admin/'+ADMIN_SLUG[AT||'st']);
-  view().innerHTML=`<h2>⚙️ لوحة الأدمن</h2><div class="tabs">${[['st','📊 الإحصائيات'],['xp','⭐ مكافآت XP'],['ac','🛡️ منع الغش'],['q','🧠 الأسئلة'],['g','🎮 ألعاب الكويز'],['p','🧩 الألغاز'],['e','📅 الفعاليات'],['r','🚪 الغرف'],['av','🖼️ الأفاتارات'],['sh','🛍️ المتجر'],['u','👥 اللاعبين']].map(([k,n])=>`<button class="btn ghost sm" data-a="atab" data-v="${k}">${n}</button>`).join('')}</div><div id="at"></div>`;adminTab(AT)}
+  const G_=[['نظرة عامة',[['st','📊','الإحصائيات']]],['المحتوى',[['q','🧠','الأسئلة'],['g','🎮','ألعاب الكويز'],['p','🧩','الألغاز'],['e','📅','الفعاليات']]],['الاقتصاد',[['xp','⭐','مكافآت XP'],['sh','🛍️','المتجر'],['av','🖼️','الأفاتارات']]],['الإدارة',[['u','👥','اللاعبين'],['r','🚪','الغرف'],['ac','🛡️','منع الغش']]]];
+  view().innerHTML=`<div class="adm"><div class="adh"><h2>⚙️ لوحة الأدمن</h2><span class="chip" id="adcur"></span></div><nav class="adnav" aria-label="أقسام لوحة الأدمن">${G_.map(([g,a])=>`<span class="adg">${g}</span>`+a.map(([k,i,n])=>`<button data-a="atab" data-v="${k}" data-n="${n}"><span class="ai">${i}</span><span>${n}</span></button>`).join('')).join('')}</nav><div id="at"></div></div>`;
+  admCount();adminTab(AT)}
+/* عدّاد الأرقام: أي .skp b[data-n] بيعدّ من صفر لقيمته أول ما يظهر */
+function admCount(){const box=$('#at');if(!box||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const run=()=>box.querySelectorAll('.skp b[data-n]:not([data-d])').forEach(b=>{b.dataset.d=1;const v=+b.dataset.n;if(!isFinite(v)||b.dataset.n===''||Math.abs(v)<2)return;
+    const t0=performance.now(),D=Math.min(1100,500+Math.log10(Math.abs(v)+1)*120);
+    const f=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);b.textContent=nf(Math.round(v*e));if(k<1&&b.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)});
+  new MutationObserver(run).observe(box,{childList:true,subtree:true});run()}
 ACT.atab=el=>{const t=el.dataset.v;if(ADMIN_SLUG[t])history.pushState(null,'','/admin/'+ADMIN_SLUG[t]);adminTab(t)};
-async function adminTab(t){if(ADR){ADR();ADR=null}AT=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===t));const box=$('#at');if(!box)return;box.innerHTML=LD();
+async function adminTab(t){if(ADR){ADR();ADR=null}AT=t;document.querySelectorAll('.adnav button').forEach(b=>{const on=b.dataset.v===t;b.classList.toggle('on',on);if(on){const c=$('#adcur');if(c)c.textContent=b.dataset.n;try{b.scrollIntoView({inline:'center',block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}catch{}}});const box=$('#at');if(!box)return;box.innerHTML=LD();
   if(t==='q'||t==='g')await loadGames();
   if(t==='g'){
     box.innerHTML=`<div class="card"><b>إضافة لعبة جديدة للكويز</b><input id="gn" placeholder="اسم اللعبة" maxlength="30"><label class="muted" style="display:block;margin:6px 0 2px">شعار اللعبة (PNG / JPG / WEBP / SVG — بيتصغّر تلقائيًا)</label><input id="gf" type="file" accept="image/*"><button class="btn" style="margin-top:6px" data-a="addgame">➕ إضافة اللعبة</button></div>
