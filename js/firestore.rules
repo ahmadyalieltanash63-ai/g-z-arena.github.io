@@ -76,23 +76,29 @@ service cloud.firestore {
     // XP -> GZ: spent بيزيد بـ 10 × الزيادة في gz بالظبط (بدون أي شراء في نفس التحديث).
     // الشراء: inv بيزيد عنصر واحد + gzSpent بيزيد بسعره بالظبط (من shop/{id}) و gz/spent ماتتغيّرش.
     // gzSpent <= gz دايمًا. أفاتار المتجر بيتضاف في shAv مع الشراء بس. الارتداء: eq لازم يكون في inv.
-    function shopOk() {
+    function gzOk(same) {
       let a = request.resource.data;
       let b = resource.data;
-      let ia = a.get('inv', []);
-      let ib = b.get('inv', []);
       let sa = a.get('spent', 0);
       let sb = b.get('spent', 0);
       let ga = a.get('gz', 0);
       let gb = b.get('gz', 0);
       let ha = a.get('gzSpent', 0);
       let hb = b.get('gzSpent', 0);
-      let aa = a.get('shAv', []);
-      let ab = b.get('shAv', []);
       return sa is int && sa >= sb && sa <= a.get('xp', 0)
         && ga is int && ga >= gb && ha is int && ha >= hb && ha <= ga
-        && (ia == ib ? (ha == hb && aa == ab && sa - sb == (ga - gb) * 10)
-                     : (sa == sb && ga == gb && buyOk(ia, ib, ha - hb, aa, ab)))
+        && (same ? (ha == hb && sa - sb == (ga - gb) * 10) : (sa == sb && ga == gb));
+    }
+
+    function shopOk() {
+      let a = request.resource.data;
+      let b = resource.data;
+      let ia = a.get('inv', []);
+      let ib = b.get('inv', []);
+      let aa = a.get('shAv', []);
+      let ab = b.get('shAv', []);
+      return gzOk(ia == ib)
+        && (ia == ib ? aa == ab : buyOk(ia, ib, a.get('gzSpent', 0) - b.get('gzSpent', 0), aa, ab))
         && eqOk(a.get('eq', {}), ia);
     }
 
