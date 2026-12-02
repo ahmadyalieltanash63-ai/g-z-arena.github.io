@@ -525,7 +525,7 @@ html.sl .avf.fresh.lg{opacity:1;animation:none}
 .fx-spin::after,.fx-rainbow::after{border-color:transparent;background:conic-gradient(var(--c1),var(--c2),var(--c1)) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:frsp 2.6s linear infinite}
 .fx-rainbow::after{background:conic-gradient(#ff4d6d,#ffb400,#2ee59d,#2f7bff,#8b3dff,#ff4d6d) border-box}
 @keyframes frsp{to{transform:rotate(360deg)}}
-.shbal{font:800 34px Changa;color:var(--gold);margin:6px 0}.shbal b{font-size:44px}
+.gzc{height:1em;width:auto;vertical-align:-.12em;margin-inline:2px}.shbal .gzc{height:.8em}.gzx{margin-top:12px;padding:12px;border:1px solid #26307a;border-radius:14px;background:rgba(47,123,255,.07)}.gzx input{width:100px;text-align:center}.shbal{font:800 34px Changa;color:var(--gold);margin:6px 0}.shbal b{font-size:44px}
 .shg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
 .shc{background:var(--card);border:1px solid var(--rc,var(--line));border-radius:16px;padding:12px 10px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center;box-shadow:0 0 14px color-mix(in srgb,var(--rc,#0000) 25%,transparent)}
 .shc b{font:700 15px Changa}
@@ -626,22 +626,22 @@ function avBoot(){const f=avFile(S.profile?.avatar);try{f?localStorage.setItem('
 const FXS=['solid','glow','spin','pulse','rainbow'],RAR={common:['عادي','#97a0d0'],rare:['نادر','#2f7bff'],epic:['ملحمي','#8b3dff'],legend:['أسطوري','#ffb400']},TYN={frame:'🖼️ إطار',title:'🏷️ لقب',color:'🎨 لون اسم',avatar:'🎭 أفاتار'};
 const cssC=c=>/^#[0-9a-f]{3,8}$/i.test(String(c||''))?c:'#ffb400';
 const DEF_SHOP=[
-{id:'fr_bronze',type:'frame',name:'إطار برونزي',price:150,rarity:'common',c1:'#cd7f32',c2:'#e9a96a',fx:'solid',ord:10},
-{id:'fr_silver',type:'frame',name:'إطار فضي',price:300,rarity:'common',c1:'#c8d0e0',c2:'#8d97b0',fx:'solid',ord:11},
-{id:'fr_gold',type:'frame',name:'إطار ذهبي',price:600,rarity:'rare',c1:'#ffb400',c2:'#ff7a00',fx:'glow',ord:12},
-{id:'fr_neon',type:'frame',name:'إطار نيون',price:900,rarity:'rare',c1:'#00e5ff',c2:'#8b3dff',fx:'pulse',ord:13},
-{id:'fr_fire',type:'frame',name:'إطار النار',price:1400,rarity:'epic',c1:'#ff4d00',c2:'#ffd000',fx:'spin',ord:14},
-{id:'fr_rainbow',type:'frame',name:'إطار قوس قزح',price:2200,rarity:'legend',c1:'#ffffff',c2:'#ffffff',fx:'rainbow',ord:15},
-{id:'tt_boss',type:'title',name:'😎 الزعيم',price:500,rarity:'common',c1:'#ffb400',c2:'#ff7a00',ord:20},
-{id:'tt_shadow',type:'title',name:'🥷 ظل الساحة',price:700,rarity:'rare',c1:'#9be7ff',c2:'#2f7bff',ord:21},
-{id:'tt_genius',type:'title',name:'🧠 العبقري',price:900,rarity:'rare',c1:'#b6ffd9',c2:'#2ee59d',ord:22},
-{id:'tt_legend',type:'title',name:'🔥 أسطورة الساحة',price:1500,rarity:'epic',c1:'#ffd000',c2:'#ff4d00',ord:23},
-{id:'tt_king',type:'title',name:'👑 ملك الألعاب',price:2500,rarity:'legend',c1:'#fff3b0',c2:'#ffb400',ord:24},
-{id:'nc_gold',type:'color',name:'اسم ذهبي',price:400,rarity:'common',c1:'#ffd000',c2:'#ffb400',ord:30},
-{id:'nc_ice',type:'color',name:'اسم جليدي',price:600,rarity:'rare',c1:'#9be7ff',c2:'#2f7bff',ord:31},
-{id:'nc_toxic',type:'color',name:'اسم سام',price:600,rarity:'rare',c1:'#b6ff00',c2:'#2ee59d',ord:32},
-{id:'nc_sunset',type:'color',name:'اسم الغروب',price:1000,rarity:'epic',c1:'#ff4d6d',c2:'#ffb400',ord:33},
-{id:'nc_royal',type:'color',name:'اسم ملكي',price:1800,rarity:'legend',c1:'#c18bff',c2:'#ff7ad9',ord:34}];
+{id:'fr_bronze',type:'frame',name:'إطار برونزي',price:15,rarity:'common',c1:'#cd7f32',c2:'#e9a96a',fx:'solid',ord:10},
+{id:'fr_silver',type:'frame',name:'إطار فضي',price:30,rarity:'common',c1:'#c8d0e0',c2:'#8d97b0',fx:'solid',ord:11},
+{id:'fr_gold',type:'frame',name:'إطار ذهبي',price:60,rarity:'rare',c1:'#ffb400',c2:'#ff7a00',fx:'glow',ord:12},
+{id:'fr_neon',type:'frame',name:'إطار نيون',price:90,rarity:'rare',c1:'#00e5ff',c2:'#8b3dff',fx:'pulse',ord:13},
+{id:'fr_fire',type:'frame',name:'إطار النار',price:140,rarity:'epic',c1:'#ff4d00',c2:'#ffd000',fx:'spin',ord:14},
+{id:'fr_rainbow',type:'frame',name:'إطار قوس قزح',price:220,rarity:'legend',c1:'#ffffff',c2:'#ffffff',fx:'rainbow',ord:15},
+{id:'tt_boss',type:'title',name:'😎 الزعيم',price:50,rarity:'common',c1:'#ffb400',c2:'#ff7a00',ord:20},
+{id:'tt_shadow',type:'title',name:'🥷 ظل الساحة',price:70,rarity:'rare',c1:'#9be7ff',c2:'#2f7bff',ord:21},
+{id:'tt_genius',type:'title',name:'🧠 العبقري',price:90,rarity:'rare',c1:'#b6ffd9',c2:'#2ee59d',ord:22},
+{id:'tt_legend',type:'title',name:'🔥 أسطورة الساحة',price:150,rarity:'epic',c1:'#ffd000',c2:'#ff4d00',ord:23},
+{id:'tt_king',type:'title',name:'👑 ملك الألعاب',price:250,rarity:'legend',c1:'#fff3b0',c2:'#ffb400',ord:24},
+{id:'nc_gold',type:'color',name:'اسم ذهبي',price:40,rarity:'common',c1:'#ffd000',c2:'#ffb400',ord:30},
+{id:'nc_ice',type:'color',name:'اسم جليدي',price:60,rarity:'rare',c1:'#9be7ff',c2:'#2f7bff',ord:31},
+{id:'nc_toxic',type:'color',name:'اسم سام',price:60,rarity:'rare',c1:'#b6ff00',c2:'#2ee59d',ord:32},
+{id:'nc_sunset',type:'color',name:'اسم الغروب',price:100,rarity:'epic',c1:'#ff4d6d',c2:'#ffb400',ord:33},
+{id:'nc_royal',type:'color',name:'اسم ملكي',price:180,rarity:'legend',c1:'#c18bff',c2:'#ff7ad9',ord:34}];
 const DEFI=Object.fromEntries(DEF_SHOP.map(x=>[x.id,x]));
 let SHOPC={},SHW=null,SHT=0;
 /* الكتالوج الحي من Firestore (collection shop) — بيتخزّن 5 دقايق */
@@ -649,6 +649,10 @@ const warmShop=force=>{if(force||(SHW&&Date.now()-SHT>300000))SHW=null;
   return SHW||(SHW=(async()=>{try{const sn=await getDocs(collection(db,'shop'));const m={};sn.docs.forEach(d=>{m[d.id]={...d.data(),id:d.id}});SHOPC=m}catch(e){console.error('shop',e)}SHT=Date.now()})())};
 const FRX=id=>id?(SHOPC[id]||DEFI[id]||null):null;
 const bal=p=>Math.max(0,((p&&p.xp)||0)-((p&&p.spent)||0));
+/* عملة GZ: العملة الرسمية للموقع — اللاعب بيبدّل XP بـ GZ (GZ_RATE نقطة XP لكل 1 GZ) وكل مشتريات المتجر بـ GZ */
+const GZ_RATE=10,gzBal=p=>Math.max(0,((p&&p.gz)||0)-((p&&p.gzSpent)||0));
+const GZI='<img class="gzc" src="/assets/gz-coin.png" alt="GZ" width="22" height="15" decoding="async">';
+const gzT=n=>`${n} ${GZI}`;
 const frWrap=(it,h)=>`<span class="avfr fx-${FXS.includes(it.fx)?it.fx:'solid'}" style="--c1:${cssC(it.c1)};--c2:${cssC(it.c2||it.c1)}">${h}</span>`;
 const shAvList=p=>((p&&p.shAv)||[]).filter(v=>String(v).startsWith('img:sh/')&&avFile(v));
 const AVH=(a,fr)=>{const f=avFile(a);let h;if(!f)h=esc(a);else{const u=AVDIR+f;h=`<img class="aimg ${avCls(u)}" src="${u}" alt="" decoding="async">`}const it=FRX(fr);return it&&it.type==='frame'?frWrap(it,h):h};
@@ -889,7 +893,7 @@ const pth=k=>k==='home'?'/':'/'+k;
 const ADMIN_TABS={questions:'q','quiz-games':'g','anti-cheat':'ac',puzzles:'p',events:'e',rooms:'r',avatars:'av',shop:'sh',stats:'st','xp-rewards':'xp',players:'u'};
 const ADMIN_SLUG=Object.fromEntries(Object.entries(ADMIN_TABS).map(([k,v])=>[v,k]));
 const HOME_TITLE=document.title; /* العنوان الكامل من الـ<title> الثابت */
-const PAGE_T={shop:'متجر XP',games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',profile:'البروفايل',admin:'لوحة الأدمن',room:'غرفة لعب',play:'لعب فردي',quiz:'جيمر كويز',diag:'فحص الصلاحيات'};
+const PAGE_T={shop:'متجر GZ',games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',profile:'البروفايل',admin:'لوحة الأدمن',room:'غرفة لعب',play:'لعب فردي',quiz:'جيمر كويز',diag:'فحص الصلاحيات'};
 /* التنقل: بنغيّر المسار بدون reload (History API) */
 function go(p,replace){const cur=location.pathname+location.search;if(p===cur&&!replace){Promise.resolve().then(route);return}
   history[replace?'replaceState':'pushState'](null,'',p);Promise.resolve().then(route)}
@@ -1380,7 +1384,7 @@ async function viewProfile(uid){
   view().innerHTML=`<div class="pcard"><div class="pc-glow"></div>
     <div class="pc-top"><span class="pc-brand">GZ ARENA</span><span class="pc-tag">PLAYER CARD</span></div>
     <div class="pc-av"><span id="bigav">${AVH(p.avatar,p.eq&&p.eq.frame)}</span><i>${l}</i></div>
-    <h2 class="pc-name">${NM(p.name,p)}${VF(p)}</h2>${p.username?`<div class="pc-un" dir="ltr">@${esc(p.username)}</div>`:''}<div class="pc-title" style="${titleSty(p)}">${esc(titleOf(p))}</div>${xpBar(p)}${mine?`<div class="muted">💰 رصيد المتجر: <b>${bal(p)}</b> XP • <a href="/shop">🛍️ المتجر</a></div>`:''}
+    <h2 class="pc-name">${NM(p.name,p)}${VF(p)}</h2>${p.username?`<div class="pc-un" dir="ltr">@${esc(p.username)}</div>`:''}<div class="pc-title" style="${titleSty(p)}">${esc(titleOf(p))}</div>${xpBar(p)}${mine?`<div class="muted">💰 رصيدك: <b>${gzT(gzBal(p))}</b> • <b>${bal(p)}</b> XP • <a href="/shop">🛍️ المتجر</a></div>`:''}
     <div class="pc-stats"><div><b>${p.played||0}</b>ألعاب</div><div><b>${p.wins||0}</b>انتصارات</div><div><b>${st.rate==null?'—':st.rate+'%'}</b>معدل الفوز</div><div><b>${p.xp||0}</b>XP</div></div>
     ${st.top.length?`<div class="pc-top3">${st.top.map(([k])=>`<span class="chip">${GI[k]} ${GN[k]}</span>`).join('')}</div>`:''}
     <div class="row pc-btns"><button class="btn gold" data-a="sharecard">📤 مشاركة الكارت</button><button class="btn ghost" data-a="copyprofile">🔗 نسخ الرابط</button></div></div>
@@ -1425,7 +1429,7 @@ function drawShop(){
   const cats=[['all','🛍️ الكل'],['deal','🔥 عروض'],['frame','🖼️ إطارات'],['title','🏷️ ألقاب'],['color','🎨 ألوان'],['avatar','🎭 أفاتارات'],['mine','🎒 ممتلكاتي']];
   const isDeal=x=>saleOn(x)||+x.stock>0||(+x.until||0)>0;
   const shown=all.filter(x=>SHF==='all'||(SHF==='mine'?inv.has(x.id):SHF==='deal'?(isDeal(x)&&shAvail(x)):x.type===SHF));
-  const card=x=>{const own=inv.has(x.id),price=shPrice(x),need=price-bal(p),rc=(RAR[x.rarity]||RAR.common),sale=saleOn(x),left=shLeft(x),av=shAvail(x);
+  const card=x=>{const own=inv.has(x.id),price=shPrice(x),need=price-gzBal(p),rc=(RAR[x.rarity]||RAR.common),sale=saleOn(x),left=shLeft(x),av=shAvail(x);
     const worn=x.type==='avatar'?p.avatar==='img:sh/'+x.file:eq[x.type]===x.id;
     const bd=[];
     if(sale)bd.push(`🔥 -${Math.round((1-price/iPrice(x))*100)}% • باقي ${fmtLeft(x.saleUntil-Date.now())}`);
@@ -1434,16 +1438,35 @@ function drawShop(){
     if(x.t&&Date.now()-(+x.t)<6048e5)bd.push('🆕 جديد');
     const btn=own?(worn?(x.type==='avatar'?'<button class="btn sm ghost" disabled>✅ مُرتدى</button>':`<button class="btn sm ghost" data-a="shwear" data-v="${esc(x.id)}">✅ مُرتدى — إزالة</button>`):`<button class="btn sm gold" data-a="shwear" data-v="${esc(x.id)}">👕 ارتدي</button>`)
       :(!av?`<button class="btn sm" disabled>${shExpired(x)?'⌛ انتهى':left===0?'نفدت الكمية':'غير متاح'}</button>`
-      :need>0?`<button class="btn sm" disabled>🔒 ناقصك ${need} XP</button>`:`<button class="btn sm gold" data-a="shbuy" data-v="${esc(x.id)}">🛒 اشتري</button>`);
-    const pr=own?'<span class="shpr" style="color:var(--ok)">مملوك ✔</span>':sale?`<span class="shpr"><s class="shold">${iPrice(x)}</s>${price} XP</span>`:`<span class="shpr">${price} XP</span>`;
+      :need>0?`<button class="btn sm" disabled>🔒 ناقصك ${gzT(need)}</button>`:`<button class="btn sm gold" data-a="shbuy" data-v="${esc(x.id)}">🛒 اشتري</button>`);
+    const pr=own?'<span class="shpr" style="color:var(--ok)">مملوك ✔</span>':sale?`<span class="shpr"><s class="shold">${iPrice(x)}</s>${gzT(price)}</span>`:`<span class="shpr">${gzT(price)}</span>`;
     return `<div class="shc" style="--rc:${rc[1]}">${shPrev(x,p)}<b>${esc(x.name)}</b><span class="shr">${TYN[x.type]||''} • ${rc[0]}${x.on===false?' • مخفي':''}</span><div class="shbds">${bd.map(t=>`<span class="shbd">${t}</span>`).join('')}</div>${pr}${btn}</div>`};
-  view().innerHTML=`<div class="card center"><h2 style="margin:0">🛍️ متجر XP</h2><div class="shbal"><b>${bal(p)}</b> XP متاح</div><div class="muted">كسبت ${p.xp||0} XP وصرفت ${p.spent||0} — الشراء مش بيقلّل مستواك (Lv ${lvl(p.xp)}) 😉</div></div>
+  view().innerHTML=`<div class="card center"><h2 style="margin:0">🛍️ متجر GZ</h2><div class="shbal"><b>${gzBal(p)}</b> ${GZI}</div><div class="muted">عملة GZ هي العملة الرسمية للموقع — كل مشتريات المتجر بيها. الشراء مش بيقلّل مستواك (Lv ${lvl(p.xp)}) 😉</div>
+  <div class="gzx"><b>🔄 بدّل XP بعملات GZ</b><div class="muted" style="margin:4px 0">كل ${GZ_RATE} XP = 1 ${GZI} • رصيدك ${bal(p)} XP (يكفي ${Math.floor(bal(p)/GZ_RATE)} GZ) • كسبت ${p.xp||0} XP وحوّلت ${p.spent||0}</div>
+  <div class="row" style="justify-content:center"><input id="gzn" type="number" min="1" max="${Math.floor(bal(p)/GZ_RATE)}" value="${Math.min(10,Math.floor(bal(p)/GZ_RATE))||''}" placeholder="عدد GZ" inputmode="numeric"><button class="btn sm ghost" data-a="shexq" data-v="1">+1</button><button class="btn sm ghost" data-a="shexq" data-v="10">+10</button><button class="btn sm ghost" data-a="shexq" data-v="50">+50</button><button class="btn sm ghost" data-a="shexq" data-v="max">أقصى</button><button class="btn sm gold" data-a="shex" ${bal(p)<GZ_RATE?'disabled':''}>🔄 بدّل</button></div></div></div>
   <div class="tabs" style="margin-top:12px">${cats.map(([k,n])=>`<button class="btn ghost sm ${SHF===k?'on':''}" data-a="shcat" data-v="${k}">${n}</button>`).join('')}</div>
   ${shown.length?`<div class="shg">${shown.map(card).join('')}</div>`:`<div class="card center" style="margin-top:12px"><p class="muted">${all.length?(SHF==='mine'?'لسه ماشتريتش حاجة — ابدأ من الكل 🛒':SHF==='deal'?'مفيش عروض دلوقتي — تابعنا 🔥':'مفيش عناصر في القسم ده دلوقتي'):'المتجر لسه بيتجهز… ارجع بعد شوية 🛠️'}</p>${!all.length&&S.admin?'<button class="btn gold" data-a="shseed">📦 تهيئة المتجر بالعناصر الافتراضية</button>':''}</div>`}`}
 ACT.shcat=el=>{SHF=el.dataset.v;drawShop()};
+ACT.shexq=el=>{const i=$('#gzn');if(!i)return;const mx=Math.floor(bal(S.profile)/GZ_RATE),v=el.dataset.v;i.value=v==='max'?mx:Math.min(mx,(+i.value||0)+(+v))};
+let GZBUSY=false;
+ACT.shex=async()=>{
+  const n=Math.floor(+($('#gzn')||{}).value||0);if(!(n>=1)||GZBUSY)return toast('اكتب عدد GZ اللي عايز تبدّله','bad');
+  const cost=n*GZ_RATE;if(bal(S.profile)<cost)return toast('رصيد الـ XP مش كفاية','bad');
+  if(!await gzConfirm('تبدّل '+cost+' XP بـ '+n+' GZ؟',{icon:'🔄',ok:'بدّل'}))return;
+  GZBUSY=true;
+  try{let u;
+    await runTransaction(db,async tx=>{
+      const ref=doc(db,'users',me()),s=await tx.get(ref),p=s.data()||{};
+      if(bal(p)<cost)throw{code:'poor'};
+      u={spent:(p.spent||0)+cost,gz:(p.gz||0)+n};tx.update(ref,u)});
+    Object.assign(S.profile,u);toast('🎉 اتحوّل '+n+' GZ لرصيدك','ok');drawShop();
+  }catch(e){if(e&&e.code==='poor'){toast('رصيد الـ XP مش كفاية','bad');drawShop()}
+    else if(e&&e.code==='permission-denied')toast('⛔ التبديل اترفض — firestore.rules لازم تتنشر','bad');
+    else throw e}
+  finally{GZBUSY=false}};
 ACT.shbuy=async el=>{
   const id=el.dataset.v,it=SHOPC[id];if(!it||SHBUSY)return;
-  if(!await gzConfirm('تشتري "'+it.name+'" بـ '+shPrice(it)+' XP؟',{icon:'🛒',ok:'اشتري'}))return;
+  if(!await gzConfirm('تشتري "'+it.name+'" بـ '+shPrice(it)+' GZ؟',{icon:'🛒',ok:'اشتري'}))return;
   SHBUSY=true;
   try{let upd;
     await runTransaction(db,async tx=>{
@@ -1453,13 +1476,13 @@ ACT.shbuy=async el=>{
       if(!shAvail(d))throw{code:'gone'};
       if((p.inv||[]).includes(id))throw{code:'owned'};
       const price=shPrice(d);
-      if(bal(p)<price)throw{code:'poor'};
-      upd={inv:[...(p.inv||[]),id],spent:(p.spent||0)+price};
+      if(gzBal(p)<price)throw{code:'poor'};
+      upd={inv:[...(p.inv||[]),id],gzSpent:(p.gzSpent||0)+price};
       if(d.type==='avatar')upd.shAv=[...(p.shAv||[]),'img:sh/'+d.file];
       tx.update(ref,upd);tx.update(sref,{sold:(+d.sold||0)+1})});
-    const paid=upd.spent-(S.profile.spent||0);Object.assign(S.profile,upd);statSet({sp:increment(1),sx:increment(paid)});toast('🎉 اشتريت '+it.name,'ok');await warmShop(true);drawShop();
+    const paid=upd.gzSpent-(S.profile.gzSpent||0);Object.assign(S.profile,upd);statSet({sp:increment(1),sx:increment(paid)});toast('🎉 اشتريت '+it.name,'ok');await warmShop(true);drawShop();
   }catch(e){
-    const m={gone:'العنصر ده مش متاح دلوقتي',owned:'انت مالك العنصر ده بالفعل',poor:'رصيدك من XP مش كفاية'}[e&&e.code];
+    const m={gone:'العنصر ده مش متاح دلوقتي',owned:'انت مالك العنصر ده بالفعل',poor:'رصيدك من GZ مش كفاية — بدّل XP بعملات GZ فوق'}[e&&e.code];
     if(m){toast(m,'bad');await warmShop(true);drawShop()}
     else if(e&&e.code==='permission-denied'){toast('⛔ الشراء اترفض — ممكن السعر أو العرض اتغيّر، أو firestore.rules مش منشورة','bad');await warmShop(true);drawShop()}
     else throw e}
@@ -1487,7 +1510,7 @@ async function adminShop(box){
   box.innerHTML=`<div class="card" id="shf"><b>${e?'✏️ تعديل: '+esc(e.name):'➕ عنصر جديد في المتجر'}</b>
   <select id="sh-type" ${e?'disabled':''}>${o([['frame','🖼️ إطار'],['title','🏷️ لقب'],['color','🎨 لون اسم'],['avatar','🎭 أفاتار']],v.type)}</select>
   <input id="sh-name" placeholder="الاسم (مثال: 🔥 أسطورة الساحة)" maxlength="30" value="${esc(v.name||'')}">
-  <div class="row"><input id="sh-price" type="number" min="1" placeholder="السعر بالـ XP" value="${iPrice(v)||''}"><select id="sh-rar">${o(Object.entries(RAR).map(([k,a])=>[k,a[0]]),v.rarity||'common')}</select></div>
+  <div class="row"><input id="sh-price" type="number" min="1" placeholder="السعر بالـ GZ" value="${iPrice(v)||''}"><select id="sh-rar">${o(Object.entries(RAR).map(([k,a])=>[k,a[0]]),v.rarity||'common')}</select></div>
   <div id="sh-g-col" class="row"><label class="muted">اللون 1 <input id="sh-c1" type="color" value="${cssC(v.c1)}"></label><label class="muted">اللون 2 <input id="sh-c2" type="color" value="${cssC(v.c2||v.c1)}"></label></div>
   <div id="sh-g-fx"><label class="muted">حركة الإطار</label><select id="sh-fx">${o([['solid','ثابت'],['glow','توهّج'],['pulse','نبض'],['spin','دوران'],['rainbow','قوس قزح']],v.fx||'solid')}</select></div>
   <div id="sh-g-file"><label class="muted">اسم ملف الأفاتار (مرفوع على الريبو في <span dir="ltr">assets/avatars/shop/</span>)</label><input id="sh-file" dir="ltr" placeholder="dragon.png" value="${esc(v.file||'')}"></div>
@@ -1497,9 +1520,9 @@ async function adminShop(box){
   <label class="muted">متاح لحد (اختياري — بعده العنصر بيقفل)<input id="sh-until" type="datetime-local" value="${toLocal(+v.until)}"></label>
   <label class="muted" style="display:flex;gap:8px;align-items:center"><input id="sh-on" type="checkbox" ${v.on===false?'':'checked'}> ظاهر في المتجر</label>
   <div class="row"><button class="btn gold" data-a="shsave">💾 ${e?'حفظ التعديل':'إضافة للمتجر'}</button>${e?'<button class="btn ghost" data-a="shcancel">إلغاء</button>':''}</div></div>
-  <div class="card"><b>🔥 عرض سريع على المتجر كله</b><div class="row"><select id="fl-p" style="flex:1">${[10,20,30,50].map(n=>`<option value="${n}">خصم ${n}%</option>`).join('')}</select><select id="fl-h" style="flex:1">${[[6,'6 ساعات'],[24,'يوم'],[72,'3 أيام'],[168,'أسبوع']].map(([n,t])=>`<option value="${n}">${t}</option>`).join('')}</select></div><div class="row"><button class="btn gold" data-a="shflash">🔥 تفعيل العرض</button><button class="btn ghost" data-a="shflashend">إنهاء كل العروض</button><button class="btn ghost" data-a="shseed">📦 إضافة الافتراضي الناقص</button></div></div>
-  <div class="card"><b>📊 ${its.length} عنصر • ${sold} عملية شراء • ~${rev} XP اتصرفوا</b></div>
-  <div class="list">${its.map(x=>`<div class="item">${shMini(x)}<div class="g"><b>${esc(x.name)}</b><div class="muted">${TYN[x.type]||x.type} • ${iPrice(x)} XP • ${(RAR[x.rarity]||RAR.common)[0]} • اتباع ${+x.sold||0}${+x.stock>0?'/'+x.stock:''}${saleOn(x)?' • 🔥 عرض '+Math.round(+x.sale):''}${shExpired(x)?' • انتهى':''}${x.on===false?' • مخفي':''}</div></div><button class="btn sm ghost" data-a="shedit" data-v="${esc(x.id)}">✏️</button><button class="btn sm ${x.on===false?'gold':'ghost'}" data-a="shon" data-v="${esc(x.id)}">${x.on===false?'👁':'🙈'}</button><button class="btn sm ghost" data-a="shdel" data-v="${esc(x.id)}">🗑</button></div>`).join('')||'<p class="muted">المتجر فاضي — دوس "إضافة الافتراضي الناقص"</p>'}</div>`;
+  <div class="card"><b>🔥 عرض سريع على المتجر كله</b><div class="row"><select id="fl-p" style="flex:1">${[10,20,30,50].map(n=>`<option value="${n}">خصم ${n}%</option>`).join('')}</select><select id="fl-h" style="flex:1">${[[6,'6 ساعات'],[24,'يوم'],[72,'3 أيام'],[168,'أسبوع']].map(([n,t])=>`<option value="${n}">${t}</option>`).join('')}</select></div><div class="row"><button class="btn gold" data-a="shflash">🔥 تفعيل العرض</button><button class="btn ghost" data-a="shflashend">إنهاء كل العروض</button><button class="btn ghost" data-a="shseed">📦 إضافة الافتراضي الناقص</button><button class="btn ghost" data-a="shconv">🪙 تحويل أسعار العناصر من XP لـ GZ (÷${GZ_RATE})</button></div></div>
+  <div class="card"><b>📊 ${its.length} عنصر • ${sold} عملية شراء • ~${rev} GZ اتصرفوا</b></div>
+  <div class="list">${its.map(x=>`<div class="item">${shMini(x)}<div class="g"><b>${esc(x.name)}</b><div class="muted">${TYN[x.type]||x.type} • ${iPrice(x)} GZ • ${(RAR[x.rarity]||RAR.common)[0]} • اتباع ${+x.sold||0}${+x.stock>0?'/'+x.stock:''}${saleOn(x)?' • 🔥 عرض '+Math.round(+x.sale):''}${shExpired(x)?' • انتهى':''}${x.on===false?' • مخفي':''}</div></div><button class="btn sm ghost" data-a="shedit" data-v="${esc(x.id)}">✏️</button><button class="btn sm ${x.on===false?'gold':'ghost'}" data-a="shon" data-v="${esc(x.id)}">${x.on===false?'👁':'🙈'}</button><button class="btn sm ghost" data-a="shdel" data-v="${esc(x.id)}">🗑</button></div>`).join('')||'<p class="muted">المتجر فاضي — دوس "إضافة الافتراضي الناقص"</p>'}</div>`;
   box.querySelectorAll('#shf input,#shf select').forEach(i=>{i.addEventListener('input',shPreview);i.addEventListener('change',shPreview)});shPreview()}
 ACT.shsave=async()=>{
   if(!S.admin)return;const f=shFormVal(),e=SHE?SHOPC[SHE]:null;
@@ -1534,6 +1557,11 @@ ACT.shflash=async()=>{
   if(!await gzConfirm('خصم '+pc+'% على '+its.length+' عنصر لمدة '+hr+' ساعة؟',{icon:'🔥',ok:'شغّل العرض'}))return;
   for(let i=0;i<its.length;i+=400){const b=writeBatch(db);its.slice(i,i+400).forEach(x=>b.update(doc(db,'shop',x.id),{sale:Math.max(1,Math.round(iPrice(x)*(1-pc/100))),saleUntil:end}));await b.commit()}
   toast('🔥 العرض اشتغل','ok');await adminShop($('#at'))};
+ACT.shconv=async()=>{
+  if(!S.admin)return;const its=shItems();if(!its.length)return toast('مفيش عناصر');
+  if(!await gzConfirm('هتتقسم أسعار كل العناصر ('+its.length+') على '+GZ_RATE+' (الأسعار القديمة كانت بالـ XP). اعملها مرة واحدة بس!',{icon:'🪙',danger:true,ok:'حوّل الأسعار'}))return;
+  for(let i=0;i<its.length;i+=400){const b=writeBatch(db);its.slice(i,i+400).forEach(x=>{const d={price:Math.max(1,Math.round((+x.price||0)/GZ_RATE))};if(+x.sale>0)d.sale=Math.max(1,Math.round(+x.sale/GZ_RATE));b.update(doc(db,'shop',x.id),d)});await b.commit()}
+  await warmShop(true);toast('اتحوّلت الأسعار لـ GZ ✅','ok');await adminShop($('#at'))};
 ACT.shflashend=async()=>{
   if(!S.admin)return;const its=shItems().filter(x=>+x.sale>0);if(!its.length)return toast('مفيش عروض شغالة');
   if(!await gzConfirm('إنهاء العروض على '+its.length+' عنصر؟',{icon:'⏹️',ok:'أنهي'}))return;
@@ -1552,7 +1580,7 @@ async function adminStats(box){
     getDocs(query(collection(db,'stats'),where(documentId(),'>=','d'+keys[0]),where(documentId(),'<=','d'+keys[keys.length-1]))).catch(e=>{console.error(e);return null}),
     Promise.all(keys.map(k=>cnt(collection(db,'stats','d'+k,'act')))),
     Promise.all(keys.map(k=>cnt(query(collection(db,'users'),where('createdAt','>=',t0(k)),where('createdAt','<',t0(k)+864e5))))),
-    getAggregateFromServer(collection(db,'users'),{n:fsCount(),xp:fsSum('xp'),sp:fsSum('spent'),pl:fsSum('played'),w:fsSum('wins')}).then(x=>x.data()).catch(()=>null),
+    getAggregateFromServer(collection(db,'users'),{n:fsCount(),xp:fsSum('xp'),sp:fsSum('spent'),gz:fsSum('gz'),gs:fsSum('gzSpent'),pl:fsSum('played'),w:fsSum('wins')}).then(x=>x.data()).catch(()=>null),
     getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(5))).then(s=>s.docs.map(d=>({id:d.id,...d.data()}))).catch(()=>[]),
     getDocs(collection(db,'quizQuestions')).then(s=>s.docs.map(d=>d.data())).catch(()=>[]),
     import('/quizdata.js').then(m=>m.QDATA||[]).catch(()=>[])]);
@@ -1577,7 +1605,7 @@ async function adminStats(box){
   <div class="card"><b>🆕 تسجيلات جديدة يوميًا</b>${sbars(su,keys)}</div>
   <div class="card"><b>🏆 أكتر الألعاب لعبًا (${days} يوم)</b>${gr.map(([k,n])=>`<div class="wr"><span>${GI[k]} ${GN[k]}</span><div class="bar"><i style="width:${Math.round(n/gmx*100)}%"></i></div><b>${nf(n)}</b><em>${WING.has(k)?nf(GW[k]||0)+' فوز':''}</em></div>`).join('')||'<p class="muted">لسه مفيش بيانات ألعاب في الفترة دي</p>'}</div>
   <div class="card"><b>❌ أكتر الأسئلة اللي بتتغلط فيها (${days} يوم)</b><p class="muted" style="margin:4px 0">بالنسبة المئوية للغلط — لازم السؤال يتجاوب عليه 5 مرات على الأقل.</p>${qrows.map(x=>{const pc=Math.round(x.r*100);return `<div class="item"><div class="g">${x.m?`<span class="tag">${esc(QG[x.m.game]?.name||x.m.game)}</span> ${esc(x.m.q)}`:'<span class="muted">سؤال متغيّر أو محذوف</span>'}<div class="bar" style="margin-top:6px"><i style="width:${pc}%;background:var(--bad)"></i></div><div class="muted">غلط ${nf(x.w)} من ${nf(x.a)} • ${pc}%</div></div></div>`}).join('')||'<p class="muted">محتاج بيانات أكتر — لسه مفيش سؤال اتجاوب 5 مرات</p>'}</div>
-  <div class="card"><b>🛍️ المتجر والاقتصاد</b><div class="skg">${kp(tot&&tot.xp,'⭐ إجمالي XP عند اللاعبين')}${kp(tot&&tot.sp,'💸 إجمالي XP المصروف')}</div><div class="muted">${tot&&tot.xp?'اللاعبين صرفوا '+Math.round(tot.sp/tot.xp*100)+'% من كل XP اتكسب':''}</div>
+  <div class="card"><b>🛍️ المتجر والاقتصاد</b><div class="skg">${kp(tot&&tot.xp,'⭐ إجمالي XP عند اللاعبين')}${kp(tot&&tot.sp,'💸 إجمالي XP اللي اتبدّل')}${kp(tot&&tot.gz,'🪙 إجمالي GZ اتصدّر')}${kp(tot&&tot.gs,'🛒 إجمالي GZ اتصرف')}</div><div class="muted">${tot&&tot.xp?'اللاعبين صرفوا '+Math.round(tot.sp/tot.xp*100)+'% من كل XP اتكسب':''}</div>
   ${sell.map((x,i)=>`<div class="item"><span style="font-size:22px">${['🥇','🥈','🥉'][i]||i+1}</span>${shMini(x)}<div class="g"><b>${esc(x.name)}</b><div class="muted">اتباع ${nf(x.sold)} مرة • ~${nf((+x.sold)*iPrice(x))} XP</div></div></div>`).join('')||'<p class="muted" style="margin-top:8px">لسه مفيش مبيعات</p>'}</div>
   <div class="card"><b>⭐ أعلى 5 لاعبين في XP</b>${top.map((u,i)=>`<div class="item"><span style="font-size:22px">${['🥇','🥈','🥉'][i]||i+1}</span><span class="fav">${AVH(u.avatar,u.eq&&u.eq.frame)}</span><div class="g"><b>${NM(u.name,u)}${VF(u)}</b><div class="muted">Lv ${lvl(u.xp)} • ${nf(u.xp)} XP • ${nf(u.played||0)} لعبة</div></div></div>`).join('')}</div>`}
 ACT.stdays=el=>{SSD=+el.dataset.v||14;adminStats($('#at'))};
@@ -1587,7 +1615,7 @@ ACT.stexport=()=>{if(!ST)return;
   ST.keys.forEach((k,i)=>rows.push([k,ST.dau[i]==null?'':ST.dau[i],ST.su[i]==null?'':ST.su[i],ST.plays[i],ST.xpd[i]]));
   rows.push([]);rows.push(['game','plays','wins']);Object.entries(ST.G).forEach(([g,n])=>rows.push([GN[g]||g,n,ST.GW[g]||0]));
   rows.push([]);rows.push(['question','game','answers','wrong']);ST.qrows.forEach(x=>rows.push([x.m?x.m.q:'(unknown)',x.m?(QG[x.m.game]?.name||x.m.game):'',x.a,x.w]));
-  rows.push([]);rows.push(['shop_purchases',ST.sp]);rows.push(['shop_xp_spent',ST.sx]);
+  rows.push([]);rows.push(['shop_purchases',ST.sp]);rows.push(['shop_gz_spent',ST.sx]);
   const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(',')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='gz-stats-'+DK()+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
 
