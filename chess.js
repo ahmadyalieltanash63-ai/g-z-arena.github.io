@@ -568,9 +568,10 @@ function playSolo(el) {
     S1.mv = a.join(' '); S1.sel = -1; S1.tg = null; S1.promo = null; draw(); botGo();
   };
   S1.flipNow = () => { S1.flip = !S1.flip; draw(); };
-  S1.resign = () => {
+  S1.resign = async () => {
     if (S1.res || S1.busy) return;
-    if (!confirm('تستسلم؟')) return;
+    if (!await gzConfirm('تستسلم؟', { icon: '🏳️', danger: true, ok: 'استسلم', cancel: 'كمّل لعب' })) return;
+    if (S1.res || S1.busy) return;
     const turn = st().pos.t, loser = bot ? mine : turn;
     finish({ r: loser === 'w' ? 'b' : 'w', why: 'resign' }); draw();
   };
@@ -890,7 +891,7 @@ export function install(ctx) {
   A.cxres = async () => {
     const r = C.getCR(), g = r?.state?.games?.[CHS.gid], me = C.me(); if (!g || g.res) return;
     if (g.w !== me && g.b !== me) return;
-    if (!confirm('تستسلم؟')) return;
+    if (!await gzConfirm('تستسلم؟', { icon: '🏳️', danger: true, ok: 'استسلم', cancel: 'كمّل لعب' })) return;
     await chResult(CHS.gid, { r: g.w === me ? 'b' : 'w', why: 'resign' });
   };
   A.cxdraw = async () => {
@@ -906,7 +907,7 @@ export function install(ctx) {
   A.cxdrawno = () => C.upd({ [`state.games.${CHS.gid}.dr`]: C.deleteField() });
   A.cxgo = () => C.upd({ 'state.tEnd': Date.now() - 1 });
   A.cxnext = () => C.upd({ 'state.tEnd': Date.now() - 1 });
-  A.cxend = () => { if (confirm('تنهي الجلسة وتعلن النتيجة؟')) return C.upd({ 'state.phase': 'end' }); };
+  A.cxend = async () => { if (await gzConfirm('تنهي الجلسة وتعلن النتيجة؟', { icon: '🏁', ok: 'أنهي' })) return C.upd({ 'state.phase': 'end' }); };
 
   return { play: playSolo };
 }

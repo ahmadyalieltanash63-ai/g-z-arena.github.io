@@ -115,6 +115,6 @@ ACT.wans=async el=>{const k=el.dataset.k,a=el.dataset.v,it=ctx.CR.state.qa[k];if
   if(it.t==='g'&&a==='صح')return wend(ctx.CR,it.u,false);
   const nq=Object.values(ctx.CR.state.qa).filter(x=>x.t==='q').length;if(it.t==='q'&&nq>=ctx.CR.state.qmax)return wend(ctx.CR,null,false)};
 ACT.wreveal=()=>wend(ctx.CR,null,true);
-ACT.whint=()=>{const h=prompt('اكتب التلميح (من غير ما تقول الإجابة):');if(h&&h.trim())return upd({'state.hint':h.trim()})};
+ACT.whint=async()=>{const h=await gzPrompt('اكتب التلميح (من غير ما تقول الإجابة):','',{icon:'💡'});if(h&&h.trim())return upd({'state.hint':h.trim()})};
 ACT.wnew=()=>{const st=ctx.CR.state,ids=ctx.CR.playerIds,n=ids[(ids.indexOf(st.thinker)+1)%ids.length];return upd({state:{phase:'pick',thinker:n,secret:'',qa:{},wrong:{},hint:'',qmax:st.qmax,mins:st.mins,v:Date.now()}})};
 }
