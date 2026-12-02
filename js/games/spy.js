@@ -54,5 +54,5 @@ ACT.sreveal=()=>{spyShowUntil=Date.now()+4000;if(ctx.CR)paint(view());setTimeout
 ACT.scall=()=>{const k=`state.callVote.${me()}`;return upd({[k]:ctx.CR.state.callVote?.[me()]?deleteField():true})};
 ACT.scast=el=>{sfx('pop');return upd({[`state.votes.${me()}`]:el.dataset.v})};
 ACT.sguess=el=>{const w=el.dataset.v;return spyEnd(ctx.CR,norm(w)===norm(ctx.CR.state.word)?'spyWin':'crewWin',w,false)};
-ACT.snew=()=>upd({state:G.spy.start(ctx.CR)});
+ACT.snew=()=>{const r=ctx.CR,o=ctx.promoteSpecs(r,{});return upd({...o,state:G.spy.start(o.playerIds?{...r,playerIds:o.playerIds}:r)})};
 }

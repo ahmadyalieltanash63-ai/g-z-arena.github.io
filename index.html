@@ -1027,7 +1027,7 @@ function roomsLive(el){
 const newPl=()=>({name:S.profile.name,avatar:S.profile.avatar,fr:(S.profile.eq&&S.profile.eq.frame)||'',score:0});
 ACT.mk=async el=>{const k=el.dataset.v,u=S.user.uid;const r=await addDoc(collection(db,'rooms'),{game:k,code:String(1000+Math.random()*9000|0),host:u,hostName:S.profile.name,status:'lobby',players:{[u]:newPl()},playerIds:[u],state:{},createdAt:Date.now()});go('/room/'+r.id)};
 ACT.join=el=>{go('/room/'+el.dataset.v)};
-ACT.joinCode=async()=>{const c=$('#jc').value.trim();if(!c)return;const s=await getDocs(query(collection(db,'rooms'),where('code','==',c),limit(5)));const d=s.docs.find(x=>x.data().status==='lobby'||x.data().playerIds.includes(S.user.uid)||(x.data().status==='playing'&&G[x.data().game]?.spectate));if(!d)return toast('الكود ده مش صح أو الغرفة بدأت','bad');go('/room/'+d.id)};
+ACT.joinCode=async()=>{const c=$('#jc').value.trim();if(!c)return;const s=await getDocs(query(collection(db,'rooms'),where('code','==',c),limit(5)));const d=s.docs.find(x=>x.data().status==='lobby'||x.data().playerIds.includes(S.user.uid)||x.data().status==='playing');if(!d)return toast('الكود ده مش صح','bad');go('/room/'+d.id)};
 const pgBanner=()=>`<img src="assets/Banner1.webp" alt="GZ Arena — Gaming Hub" decoding="async" fetchpriority="high" onerror="this.onerror=null;this.src='assets/Banner1.png'">`;
 function viewGames(){warmGames();warmAv();
   const nm=Object.values(G).filter(g=>!g.mix).length,nx=Object.values(G).filter(g=>g.mix).length,ns=SOLO.length;
@@ -1174,14 +1174,18 @@ function viewRoom(id){
     if(!r.players[me()]){
       if((r.kicked&&r.kicked[me()]||0)>Date.now()){toast('⛔ اتطردت من الغرفة دي مؤقتًا','bad');go('/games');return}
       if((r.status==='lobby'||(r.status==='playing'&&G[r.game].spectate))&&r.playerIds.length<G[r.game].max){CR=r;await updateDoc(doc(db,'rooms',id),{[`players.${me()}`]:newPl(),playerIds:arrayUnion(me())});return}
-      toast('الغرفة دي شغالة أو كاملة','bad');go('/games');return}
+      /* اللعبة شغالة: يدخل متفرج (برا playerIds) لحد ما الهوست يرجّع اللوبي، وبعدها بيتحوّل للاعب */
+      if(r.status==='playing'&&(r.playerIds.length+(r.specIds||[]).length)<G[r.game].max+20){CR=r;await updateDoc(doc(db,'rooms',id),{[`players.${me()}`]:{...newPl(),spec:true},specIds:arrayUnion(me())});toast('👀 دخلت كمتفرج لحد ما الجولة تخلص');return}
+      toast('الغرفة دي كاملة','bad');go('/games');return}
     CR=r;chatSync(r);
     if(LASTFX===null)LASTFX=r.fx?.t||0;else if(r.fx&&r.fx.t>LASTFX){LASTFX=r.fx.t;spawnFx(r.fx)}
     paint(el);
   }));
-  const iv=setInterval(()=>{if(CR&&CR.status==='playing'){try{G[CR.game].tick?.(CR)}catch(e){console.error(e)}}},400);
+  const iv=setInterval(()=>{if(CR&&CR.status==='playing'&&!isSpec(CR)){try{G[CR.game].tick?.(CR)}catch(e){console.error(e)}}},400);
   listen(()=>clearInterval(iv));listen(chatStop);listen(()=>{const d=document.getElementById('drw');if(d)d.remove()});
 }
+const isSpec=r=>!!r.players[me()]?.spec;
+function specLock(){document.querySelectorAll('#rzb button,#rzb input,#rzb textarea,#rzb select,#rzb canvas').forEach(e=>{if('disabled' in e)e.disabled=true;else e.style.pointerEvents='none'});}
 function lobbyHTML(r){
   const g=G[r.game],host=r.host===me(),n=r.playerIds.length;
   return `<div class="card center"><div class="lobi">${g.icon}</div><h2 class="ch">${g.name}</h2><p class="muted">${g.desc}</p><div class="code">كود الغرفة <b>${r.code}</b></div>
@@ -1191,24 +1195,31 @@ function lobbyHTML(r){
   ${host?`<button class="btn gold lg" data-a="start" ${n<g.min?'disabled':''}>▶ ابدأ اللعب</button>`:'<p>⏳ مستني الهوست يبدأ…</p>'}</div>`;
 }
 function paint(el){
-  const r=CR,g=G[r.game],host=r.host===me();
+  const r=CR,g=G[r.game],host=r.host===me(),sp=isSpec(r),spN=(r.specIds||[]).filter(u=>r.players[u]).length;
   const pls=r.playerIds.filter(u=>r.players[u]).map(u=>`<span class="pl ${r.status==='playing'&&g.turn&&g.turn(r)===u?'turn':''}">${AVH(r.players[u].avatar,r.players[u].fr)} ${esc(r.players[u].name)} ${u===r.host?'👑':''} <b class="gold">${r.players[u].score||0}</b></span>`).join('');
   const top=`<div class="row" style="justify-content:space-between"><button class="btn ghost sm" data-a="leave">⬅ خروج</button><span class="chip">${g.icon} ${g.name} • #${r.code}</span><span class="row"><button class="btn ghost sm" data-a="sfx"><span class="ms">${SFX_ON?'volume_up':'volume_off'}</span></button><button class="btn ghost sm" data-a="copylink"><span class="ms">link</span></button>${host?'<button class="btn ghost sm" data-a="delroom">🗑</button>':''}</span></div>
-  <div class="center" style="margin:8px 0">${pls}</div><div class="rx">${Object.entries(RX).map(([k,v])=>`<button data-a="react" data-v="${k}"><span class="ms ${v[1]}">${v[0]}</span></button>`).join('')}</div>`;
+  <div class="center" style="margin:8px 0">${pls}</div>${sp?'<div class="center"><span class="chip gold">👀 إنت متفرج — هتدخل اللعب في الجولة الجاية</span></div>':(spN&&r.status==="playing"?`<div class="center muted">👀 ${spN} متفرج</div>`:'')}<div class="rx">${Object.entries(RX).map(([k,v])=>`<button data-a="react" data-v="${k}"><span class="ms ${v[1]}">${v[0]}</span></button>`).join('')}</div>`;
   const sig=r.game+'|'+r.status+'|'+(r.status==='playing'&&g.sig?g.sig(r):'');
-  if(r.status==='playing'&&g.patch&&sig===SIG&&$('#rzb')){$('#rzt').innerHTML=top;g.patch(r);return}
+  if(r.status==='playing'&&g.patch&&sig===SIG&&$('#rzb')){$('#rzt').innerHTML=top;if(!sp)g.patch(r);return}
   SIG=sig;
   const ae=document.activeElement,keep=ae&&ae.id&&el.contains(ae)?{id:ae.id,v:ae.value,s:ae.selectionStart}:null;
-  el.innerHTML=`<div id="rzt">${top}</div><div id="rzb">${r.status==='lobby'?lobbyHTML(r):g.render(r)}</div>`;
+  let body;try{body=r.status==='lobby'?lobbyHTML(r):g.render(r)}catch(e){if(!sp)throw e;body='<div class="card center"><div class="lobi">'+g.icon+'</div><h2 class="ch">👀 بتتفرج</h2><p class="muted">اللعبة شغالة… هتدخل مع الكل في الجولة الجاية</p></div>'}
+  el.innerHTML=`<div id="rzt">${top}</div><div id="rzb">${body}</div>`;if(sp)specLock();
   if(keep){const n=document.getElementById(keep.id);if(n){n.value=keep.v;n.focus();try{n.setSelectionRange(keep.s,keep.s)}catch{}}}
-  if(r.status==='playing')g.after?.(r);
+  if(r.status==='playing'&&!sp)g.after?.(r);
 }
 ACT.start=async()=>{const g=G[CR.game];if(CR.playerIds.length<g.min)return toast(`محتاجين ${g.min} لاعبين على الأقل`,'bad');const st=await g.start(CR);const o={status:'playing',state:st};CR.playerIds.forEach(u=>o[`players.${u}.score`]=0);await upd(o)};
-ACT.tolobby=()=>{const o={status:'lobby',state:{}};CR.playerIds.forEach(u=>o[`players.${u}.score`]=0);return upd(o)};
+const promoteSpecs=(r,o)=>{const sp=(r.specIds||[]).filter(u=>r.players[u]);
+  if(sp.length){sp.forEach(u=>{o[`players.${u}.spec`]=deleteField();o[`players.${u}.score`]=0});o.playerIds=[...r.playerIds,...sp.filter(u=>!r.playerIds.includes(u))]}
+  o.specIds=[];return o};
+ACT.tolobby=()=>{const o={status:'lobby',state:{}};CR.playerIds.forEach(u=>o[`players.${u}.score`]=0);return upd(promoteSpecs(CR,o))};
 ACT.delroom=async()=>{const id=CR.id;await chatPurge(id);await deleteDoc(doc(db,'rooms',id));go('/games')};
-ACT.leave=async()=>{const r=CR,others=r.playerIds.filter(u=>u!==me());go('/games');
+ACT.leave=async()=>{const r=CR,m=me(),spec=isSpec(r);go('/games');
+  if(spec){await updateDoc(doc(db,'rooms',r.id),{[`players.${m}`]:deleteField(),specIds:arrayRemove(m)});return}
+  const others=r.playerIds.filter(u=>u!==m&&r.players[u]);
   if(!others.length){await chatPurge(r.id);await deleteDoc(doc(db,'rooms',r.id));return}
-  const o={[`players.${me()}`]:deleteField(),playerIds:arrayRemove(me())};if(r.host===me()){o.host=others[0];o.hostName=r.players[others[0]].name}
+  const o={[`players.${m}`]:deleteField(),playerIds:arrayRemove(m)};
+  if(r.host===m){const nh=others[Math.floor(Math.random()*others.length)];o.host=nh;o.hostName=r.players[nh].name}
   await updateDoc(doc(db,'rooms',r.id),o)};
 const hostBtns=r=>r.host===me()?`<div class="row" style="margin-top:12px"><button class="btn" data-a="tolobby">↩ رجوع للوبي</button></div>`:'<p class="muted">مستني الهوست…</p>';
 function rankHTML(r,title,extra=''){
@@ -1232,7 +1243,7 @@ const clk=ms=>{const l=Math.max(0,ms);return Math.floor(l/60000)+':'+String(Math
 const GAME_FILES={guess:'/js/games/guess.js',spy:'/js/games/spy.js',memory:'/js/games/memory.js',who:'/js/games/who.js',chess:'/chess.js',quiz:'/js/games/quiz.js',snake:'/js/games/snake.js',reaction:'/js/games/reaction.js',typing:'/js/games/typing.js'};
 const gameCtx=()=>({G,ACT,S,QG,FL,db,doc,collection,query,where,getDocs,runTransaction,serverTimestamp,increment,deleteField,arrayUnion,
   $,esc,norm,shuffle,pick,AVH,LD,clk,sleep,RETRY,toast,sfx,confetti,listen,lock,view,go,amodal,gIco,warmGames,paint,viewPlay,
-  me,upd,opt,optRow,rankHTML,isTop,celebrate,finalize,best,acOn,acVal,
+  me,upd,promoteSpecs,opt,optRow,rankHTML,isTop,celebrate,finalize,best,acOn,acVal,
   getCR:()=>CR,get CR(){return CR},get QGW(){return QGW}});
 const GAME_P={};
 /* بيرجّع نفس الـ Promise لكل طلب، فملف اللعبة بيتحمّل ويتركّب مرة واحدة بس */
@@ -1747,12 +1758,13 @@ const DUR=[['15 دقيقة',9e5],['ساعة',36e5],['6 ساعات',216e5],['يو
 const durBtns=(act,extra)=>`<div class="opts">${DUR.map(([n,ms])=>`<button class="btn sm" data-a="${act}" data-d="${ms}" ${extra}>${n}</button>`).join('')}</div>`;
 const amodal=h=>{$('#modal').innerHTML=`<div class="modal" data-a="closeauth"><div class="card am"><button class="x" data-a="closeauth">✕</button>${h}</div></div>`};
 async function kickFromRoom(id,r,uid,until){const others=(r.playerIds||[]).filter(x=>x!==uid);
-  if(!others.length){await chatPurge(id);await deleteDoc(doc(db,'rooms',id));return}
-  const o={[`players.${uid}`]:deleteField(),playerIds:arrayRemove(uid)};if(until)o[`kicked.${uid}`]=until;
-  if(r.host===uid){o.host=others[0];o.hostName=r.players?.[others[0]]?.name||''}
+  const wasSpec=(r.specIds||[]).includes(uid);
+  if(!others.length&&!wasSpec){await chatPurge(id);await deleteDoc(doc(db,'rooms',id));return}
+  const o={[`players.${uid}`]:deleteField(),playerIds:arrayRemove(uid),specIds:arrayRemove(uid)};if(until)o[`kicked.${uid}`]=until;
+  if(r.host===uid){const nh=others[Math.floor(Math.random()*others.length)];o.host=nh;o.hostName=r.players?.[nh]?.name||''}
   await updateDoc(doc(db,'rooms',id),o)}
-async function evictFromRooms(uid,until){const sn=await getDocs(query(collection(db,'rooms'),where('playerIds','array-contains',uid)));
-  await Promise.all(sn.docs.map(d=>kickFromRoom(d.id,d.data(),uid,until)))}
+async function evictFromRooms(uid,until){const [a,b]=await Promise.all([getDocs(query(collection(db,'rooms'),where('playerIds','array-contains',uid))),getDocs(query(collection(db,'rooms'),where('specIds','array-contains',uid)))]);
+  await Promise.all([...a.docs,...b.docs].map(d=>kickFromRoom(d.id,d.data(),uid,until)))}
 const needAdmin=()=>{if(!S.admin){toast('للأدمن بس','bad');return false}return true};
 
 ACT.admclose=async el=>{if(!needAdmin())return;const r=ADRM[el.dataset.v];if(!await gzConfirm('قفل الغرفة '+(r?'#'+r.code:'')+'؟ اللاعبين اللي جواها هيتخرجوا.',{icon:'🚪',danger:true,ok:'اقفلها'}))return;
