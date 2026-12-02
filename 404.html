@@ -9,7 +9,7 @@
    ولو غلط فعلًا بنعرض صفحة الـ 404 اللي تحت. */
 (function () {
   var p = location.pathname;
-  if (/^\/(home|games|room|leaderboard|events|profile|admin|play|quiz|diag)(\/|$)/.test(p)) {
+  if (/^\/(home|games|room|leaderboard|events|shop|profile|admin|play|quiz|diag)(\/|$)/.test(p)) {
     try { sessionStorage.setItem('gz_redirect', p + location.search + location.hash); } catch (e) {}
     document.documentElement.style.display = 'none';
     location.replace('/');
