@@ -528,7 +528,7 @@ html.sl .avf.fresh.lg{opacity:1;animation:none}
 .rl{position:relative;isolation:isolate}
 .rl:before{content:"";position:absolute;inset:-20px;z-index:-1;pointer-events:none;background:radial-gradient(40% 45% at 18% 15%,#2f7bff45,transparent),radial-gradient(40% 45% at 82% 75%,#8b3dff45,transparent);filter:blur(28px);animation:rlaur 9s ease-in-out infinite alternate}
 @keyframes rlaur{to{transform:translate(18px,-12px) scale(1.07);opacity:.75}}
-.rl>.card{animation:rlin .5s cubic-bezier(.2,.8,.2,1) both}
+.rl-first>.card{animation:rlin .5s cubic-bezier(.2,.8,.2,1) both}.rl:not(.rl-first) .gbn img{animation:none}
 @keyframes rlin{from{opacity:0;transform:translateY(16px)}}
 .rl-code{max-width:100%;flex-wrap:wrap;justify-content:center;display:inline-flex;align-items:center;gap:10px;margin:6px 0 2px;padding:5px 8px 5px 16px;border:1px dashed #ffb40099;border-radius:14px;background:#120a00;box-shadow:0 0 22px #ffb40018}
 .rl-code b{font:800 30px Changa;letter-spacing:7px;color:var(--gold);text-shadow:0 0 14px #ffb40066;direction:ltr}
@@ -1140,7 +1140,7 @@ ACT.gfil=el=>{const k=el.dataset.v;document.querySelectorAll('.gfil button').for
   document.querySelectorAll('.gmain [data-k]').forEach(n=>n.classList.toggle('gh',k!=='all'&&n.dataset.k!==k))};
 
 /* ---------- شاشة الغرفة ---------- */
-let CR=null,LASTFX=null,SIG='',SFX_ON=true;
+let CR=null,LASTFX=null,LASTK='',SIG='',SFX_ON=true;
 try{SFX_ON=localStorage.getItem('gz_sfx')!=='0'}catch{}
 const me=()=>S.user.uid;
 const upd=o=>updateDoc(doc(db,'rooms',CR.id),o);
@@ -1165,7 +1165,7 @@ function confetti(n=70){
   for(let i=0;i<n;i++){const p=document.createElement('i');p.style.cssText=`left:${Math.random()*100}%;background:${cs[i%6]};animation-delay:${Math.random()*.7}s;animation-duration:${1.8+Math.random()*1.5}s;transform:rotate(${Math.random()*360}deg)`;box.append(p)}
   document.body.append(box);setTimeout(()=>box.remove(),4000);
 }
-const RX={fire:['local_fire_department','c-orange'],clap:['thumb_up','c-blue'],laugh:['sentiment_very_satisfied','c-gold'],wow:['celebration','c-pink']};
+const RX={fire:['local_fire_department','c-orange'],clap:['thumb_up','c-blue'],laugh:['sentiment_very_satisfied','c-gold'],wow:['celebration','c-pink'],sad:['sentiment_sad','c-cyan'],heart:['favorite','c-red']};
 function spawnFx(f){const e=document.createElement('div');e.className='fl';e.style.left=(8+Math.random()*78)+'%';const x=RX[f.k]||['star',''];e.innerHTML=`<span class="ms ${x[1]}">${x[0]}</span><span>${esc(f.n)}</span>`;document.body.append(e);sfx('pop');setTimeout(()=>e.remove(),2500)}
 ACT.react=el=>upd({fx:{u:me(),n:S.profile.name,k:el.dataset.v,t:Date.now()}});
 ACT.sfx=()=>{SFX_ON=!SFX_ON;try{localStorage.setItem('gz_sfx',SFX_ON?'1':'0')}catch{}sfxUI();if(CR)paint(view())};
@@ -1255,7 +1255,7 @@ ACT.chsend=async()=>{
 async function chatPurge(id){try{const sn=await getDocs(query(collection(db,'rooms',id,'messages'),limit(300)));await Promise.all(sn.docs.map(d=>deleteDoc(d.ref)));await deleteDoc(doc(db,'rooms',id,'meta','chat'))}catch(e){console.error(e)}}
 
 function viewRoom(id){
-  const el=view();el.innerHTML=LD('داخل الغرفة…');CR=null;LASTFX=null;SIG='';
+  const el=view();el.innerHTML=LD('داخل الغرفة…');CR=null;LASTFX=null;LASTK='';SIG='';
   let alive=true;listen(()=>{alive=false});
   listen(onSnapshot(doc(db,'rooms',id),async s=>{
     if(!s.exists()){toast('الغرفة اتقفلت');go('/games');return}
@@ -1271,6 +1271,8 @@ function viewRoom(id){
       toast('الغرفة دي كاملة','bad');go('/games');return}
     CR=r;chatSync(r);
     if(LASTFX===null)LASTFX=r.fx?.t||0;else if(r.fx&&r.fx.t>LASTFX){LASTFX=r.fx.t;spawnFx(r.fx)}
+    /* الريأكشن بيغيّر fx بس: مانعيدش رسم الصفحة (كان بيخلّي البنر والعناصر تختفي وترجع) */
+    const k=JSON.stringify(r,(kk,v)=>kk==='fx'?undefined:v);if(k===LASTK&&$('#rzb'))return;LASTK=k;
     paint(el);
   }));
   const iv=setInterval(()=>{if(CR&&CR.status==='playing'&&!isSpec(CR)){try{G[CR.game].tick?.(CR)}catch(e){console.error(e)}}},400);
@@ -1282,12 +1284,12 @@ function specLock(){document.querySelectorAll('#rzb button,#rzb input,#rzb texta
 const LSEEN={};
 function lobbyHTML(r){
   const g=G[r.game],host=r.host===me(),ids=r.playerIds.filter(u=>r.players[u]),n=ids.length,seen=LSEEN[r.id]||(LSEEN[r.id]=new Set());
-  let k=0;
+  const first=!seen.size;let k=0;
   const seats=ids.map(u=>{const p=r.players[u],isNew=!seen.has(u);seen.add(u);
     return `<div class="rl-seat${isNew?' new':''}${u===r.host?' host':''}${u===me()?' me':''}" style="--i:${isNew?k++:0}">${u===r.host?'<span class="rl-crown" title="الهوست">👑</span>':''}<span class="pav">${AVH(p.avatar,p.fr)}</span><b>${esc(p.name)}</b>${u===me()?'<small class="rl-you">إنت</small>':''}</div>`}).join('')
     +Array.from({length:Math.max(0,g.max-n)},(_,i)=>`<div class="rl-seat empty" style="--i:${i}"><span class="pav">＋</span><small>${n+i<g.min?'مقعد مطلوب':'مقعد فاضي'}</small></div>`).join('');
   const ready=n>=g.min,pct=Math.min(100,Math.round(n/Math.max(1,g.min)*100));
-  return `<div class="rl"><div class="card center">${gBanner(r.game)||`<div class="lobi">${g.icon}</div>`}<h2 class="ch">${g.name}</h2><p class="muted">${g.desc}</p>
+  return `<div class="rl${first?' rl-first':''}"><div class="card center">${gBanner(r.game)||`<div class="lobi">${g.icon}</div>`}<h2 class="ch">${g.name}</h2><p class="muted">${g.desc}</p>
   <div class="rl-code"><span class="muted">كود الغرفة</span><b>${r.code}</b><button class="btn sm ghost" data-a="copycode" title="انسخ الكود"><span class="ms">content_copy</span></button><button class="btn sm ghost" data-a="copylink" title="انسخ رابط الغرفة"><span class="ms">link</span></button></div>
   <div class="rl-seats" style="--c:${g.max<=4?g.max:g.max===6?3:4}">${seats}</div>
   <div class="rl-meter${ready?' ready':''}"><i style="width:${pct}%"></i></div>
