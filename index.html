@@ -11,8 +11,8 @@ if(/^\/(home|index\.html)\/?$/.test(location.pathname))history.replaceState(null
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GZ Arena — ألعاب جماعية أونلاين مع صحابك | شطرنج وتحديات ومتصدرين</title>
-<meta name="description" content="GZ Arena ساحة ألعاب عربية مباشرة: العب شطرنج وخمّن اللعبة وبرا السالفة ودبل الذاكرة مع صحابك في غرف أونلاين، وتحدّى نفسك في الثعبان وسرعة الكتابة، ونافس في المتصدرين واكسب XP وشارات.">
-<meta name="keywords" content="GZ Arena, العاب اونلاين, العاب جماعية, شطرنج اونلاين, برا السالفة, خمن اللعبة, العاب مع الاصدقاء, العاب عربية, متصدرين, تحديات">
+<meta name="description" content="GZ Arena ساحة ألعاب عربية مباشرة: العب شطرنج وخمّن اللعبة وبرا السالفة ودبل الذاكرة والعملية صفر (فكّوا القنبلة مع بعض) مع صحابك في غرف أونلاين، وتحدّى نفسك في الثعبان وسرعة الكتابة، ونافس في المتصدرين واكسب XP وشارات.">
+<meta name="keywords" content="GZ Arena, العاب اونلاين, العاب جماعية, شطرنج اونلاين, برا السالفة, العملية صفر, خمن اللعبة, العاب مع الاصدقاء, العاب عربية, متصدرين, تحديات">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="author" content="GZ Arena">
 <link rel="canonical" href="https://g-z-arena.github.io/">
@@ -525,6 +525,42 @@ html.sl .avf.fresh.lg{opacity:1;animation:none}
 .fx-spin::after,.fx-rainbow::after{border-color:transparent;background:conic-gradient(var(--c1),var(--c2),var(--c1)) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:frsp 2.6s linear infinite}
 .fx-rainbow::after{background:conic-gradient(#ff4d6d,#ffb400,#2ee59d,#2f7bff,#8b3dff,#ff4d6d) border-box}
 @keyframes frsp{to{transform:rotate(360deg)}}
+.rl{position:relative;isolation:isolate}
+.rl:before{content:"";position:absolute;inset:-20px;z-index:-1;pointer-events:none;background:radial-gradient(40% 45% at 18% 15%,#2f7bff45,transparent),radial-gradient(40% 45% at 82% 75%,#8b3dff45,transparent);filter:blur(28px);animation:rlaur 9s ease-in-out infinite alternate}
+@keyframes rlaur{to{transform:translate(18px,-12px) scale(1.07);opacity:.75}}
+.rl>.card{animation:rlin .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rlin{from{opacity:0;transform:translateY(16px)}}
+.rl-code{max-width:100%;flex-wrap:wrap;justify-content:center;display:inline-flex;align-items:center;gap:10px;margin:6px 0 2px;padding:5px 8px 5px 16px;border:1px dashed #ffb40099;border-radius:14px;background:#120a00;box-shadow:0 0 22px #ffb40018}
+.rl-code b{font:800 30px Changa;letter-spacing:7px;color:var(--gold);text-shadow:0 0 14px #ffb40066;direction:ltr}
+.rl-code .btn{padding:4px 8px}.rl-code .ms{font-size:18px}
+.rl-seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:16px 0 12px}
+.rl-seat{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:96px;padding:12px 6px 8px;border-radius:16px;background:linear-gradient(160deg,#141b55,#0a0f2a);border:1px solid #2c3790;transition:transform .2s ease,border-color .2s ease,box-shadow .25s ease}
+.rl-seat:not(.empty):hover{transform:translateY(-3px);border-color:#5b6be8;box-shadow:0 8px 22px #2f7bff33}
+.rl-seat b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.rl-seat.me{border-color:var(--blue);box-shadow:0 0 16px #2f7bff55}
+.rl-seat.host{border-color:var(--gold);box-shadow:0 0 18px #ffb40055}
+.rl-seat.new{animation:rlpop .55s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i)*80ms)}
+@media(min-width:600px){.rl-seats{grid-template-columns:repeat(var(--c,4),1fr)}}
+@media(max-width:480px){.rl-code b{font-size:26px;letter-spacing:4px}}
+@keyframes rlpop{from{opacity:0;transform:scale(.4) translateY(14px)}}
+.rl-crown{position:absolute;top:-13px;left:50%;font-size:22px;filter:drop-shadow(0 2px 6px #ffb400aa);animation:rlbob 2.2s ease-in-out infinite}
+@keyframes rlbob{0%,100%{transform:translateX(-50%) translateY(0) rotate(-6deg)}50%{transform:translateX(-50%) translateY(-4px) rotate(6deg)}}
+.rl-you{background:var(--blue);color:#fff;border-radius:8px;padding:0 7px;font-size:10px}
+.rl-seat.empty{border:2px dashed #2c3790;background:transparent;color:#5663b8;animation:rlbreath 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*.25s)}
+.rl-seat.empty .pav{opacity:.6}.rl-seat.empty small{font-size:11px}
+@keyframes rlbreath{50%{opacity:.45;border-color:#4658d8}}
+.rl-meter{height:8px;border-radius:6px;background:#1a2260;overflow:hidden;max-width:420px;margin:0 auto}
+.rl-meter i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.rl-meter.ready i{background:linear-gradient(90deg,#2ee59d,#7dffcb);box-shadow:0 0 10px #2ee59d88}
+.rl-cnt{margin:6px 0}
+.rl-opts{margin:8px 0;padding:6px 10px;border:1px solid #26307a;border-radius:14px;background:#0a0f2a88}
+.rl-start{animation:rlglow 2.2s ease-in-out infinite}
+@keyframes rlglow{50%{box-shadow:0 0 30px #ffb400aa,0 0 8px #ffb400}}
+.rl-wait{margin:14px 0 4px}
+.rl-dots i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:var(--gold);animation:rldot 1.2s infinite}
+.rl-dots i:nth-child(2){animation-delay:.2s}.rl-dots i:nth-child(3){animation-delay:.4s}
+@keyframes rldot{0%,80%,100%{opacity:.2;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.rl:before,.rl>.card,.rl-seat,.rl-crown,.rl-start,.rl-dots i{animation:none!important}}
 .gbn{position:relative;margin:-4px -4px 14px;border-radius:16px;overflow:hidden;aspect-ratio:16/7;background:linear-gradient(135deg,#0d1230,#1a1060);border:1px solid #3a46a8;box-shadow:0 8px 28px #2f7bff30}.gbn img{width:100%;height:100%;object-fit:cover;object-position:center 35%;display:block;animation:gbnin .6s ease both}.gbn i{position:absolute;inset:auto 0 0 0;height:40%;background:linear-gradient(transparent,#0a0f2acc)}@keyframes gbnin{from{opacity:0;transform:scale(1.04)}}@media(prefers-reduced-motion:reduce){.gbn img{animation:none}}@media(max-width:560px){.gbn{aspect-ratio:16/9}}
 .gzc{height:1em;width:auto;vertical-align:-.12em;margin-inline:2px}.shbal .gzc{height:.8em}.gzx{margin-top:12px;padding:12px;border:1px solid #26307a;border-radius:14px;background:rgba(47,123,255,.07)}.gzx input{width:100px;text-align:center}.shbal{font:800 34px Changa;color:var(--gold);margin:6px 0}.shbal b{font-size:44px}
 .shg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
@@ -607,13 +643,13 @@ html.sl .avf.fresh.lg{opacity:1;animation:none}
 <script>try{var _a=localStorage.getItem('gz_myav');if(_a&&/^[\w\/.-]+\.(png|webp|jpe?g|gif)$/i.test(_a)){var _l=document.createElement('link');_l.rel='preload';_l.as='image';_l.href='assets/avatars/'+_a;document.head.appendChild(_l)}}catch(e){}</script>
 </head>
 <body>
-<noscript><main style="max-width:720px;margin:40px auto;padding:20px;font-family:sans-serif;line-height:2;color:#eef1ff;text-align:center"><h1>GZ Arena — ساحة الألعاب الجماعية المباشرة</h1><p>العب شطرنج وخمّن اللعبة وبرا السالفة ودبل الذاكرة وخمّن الشخصية مع صحابك في غرف أونلاين، وجرّب الثعبان ورد الفعل وسرعة الكتابة وجيمر كويز، ونافس في المتصدرين واكسب XP وشارات.</p><p>الموقع محتاج JavaScript عشان يشتغل — فعّله من المتصفح وحدّث الصفحة.</p></main></noscript>
+<noscript><main style="max-width:720px;margin:40px auto;padding:20px;font-family:sans-serif;line-height:2;color:#eef1ff;text-align:center"><h1>GZ Arena — ساحة الألعاب الجماعية المباشرة</h1><p>العب شطرنج وخمّن اللعبة وبرا السالفة ودبل الذاكرة وخمّن الشخصية والعملية صفر مع صحابك في غرف أونلاين، وجرّب الثعبان ورد الفعل وسرعة الكتابة وجيمر كويز، ونافس في المتصدرين واكسب XP وشارات.</p><p>الموقع محتاج JavaScript عشان يشتغل — فعّله من المتصفح وحدّث الصفحة.</p></main></noscript>
 <div id="app"><div class="boot"><div class="boot-logo"><img class="avf fresh lg" src="Logo.png" alt="" fetchpriority="high" onload="this.classList.add('rdy')" onerror="this.classList.add('rdy')"></div><div class="boot-t">GZ ARENA</div>
 <div class="boot-more"><div class="boot-bar"><i></i></div><div class="boot-tip" id="bootTip"></div>
 <div class="boot-slow" id="bootSlow"><p>الاتصال بطيء شوية…</p><button class="btn ghost sm" onclick="location.reload()">إعادة المحاولة</button></div></div></div></div>
 <div id="toast"></div><div id="modal"></div>
 <script>
-(function(){var T=['💡 كل ما تلعب أكتر، مستواك بيعلى وألقابك بتتفتح','🏆 اكسب 15 مباراة وخد لقب Arena Champion','🧠 في جيمر كويز: الإجابات الصح ورا بعض بتضاعف نقاطك','🕵️ في «برا السالفة» ركّز في الكلام… الجاسوس بيتلخبط','⚡ جرّب تكسر رقمك في رد الفعل وسرعة الكتابة','📤 شارك Player Card بتاعك مع صحابك','🎮 ادعي صحابك بكود الغرفة وابدأوا مع بعض'];
+(function(){var T=['💡 كل ما تلعب أكتر، مستواك بيعلى وألقابك بتتفتح','🏆 اكسب 15 مباراة وخد لقب Arena Champion','🧠 في جيمر كويز: الإجابات الصح ورا بعض بتضاعف نقاطك','🕵️ في «برا السالفة» ركّز في الكلام… الجاسوس بيتلخبط','💣 في «العملية صفر» كل واحد ليه دور: المفكّك والخبير والمراقب… اتكلموا قبل ما القنبلة تنفجر','⚡ جرّب تكسر رقمك في رد الفعل وسرعة الكتابة','📤 شارك Player Card بتاعك مع صحابك','🎮 ادعي صحابك بكود الغرفة وابدأوا مع بعض'];
 var i=Math.floor(Math.random()*T.length),el=document.getElementById('bootTip');if(!el)return;el.textContent=T[i];
 var iv=setInterval(function(){var e=document.getElementById('bootTip');if(!e){clearInterval(iv);return}e.style.opacity=0;setTimeout(function(){i=(i+1)%T.length;e.textContent=T[i];e.style.opacity=1},300)},3200);
 setTimeout(function(){var b=document.getElementById('bootSlow');if(b)b.style.display='block'},10000)})();
@@ -1028,7 +1064,7 @@ const GSVG={
   quiz:'<path d="M31 12c-6-6-17-2-16 6-8 2-10 12-4 17-4 7 2 16 10 14 2 7 8 7 10 4z" fill="#eef1ff"/><path d="M33 12c6-6 17-2 16 6 8 2 10 12 4 17 4 7-2 16-10 14-2 7-8 7-10 4z" fill="#8b3dff"/><path d="M17 24c6-1 9 3 7 8M15 39c4-3 9-2 11 2M47 24c-6-1-9 3-7 8M49 39c-4-3-9-2-11 2" fill="none" stroke="#8b3dff" stroke-width="2.5" opacity=".9"/><circle cx="50" cy="50" r="12" fill="#ffb400"/><path d="M46 46c0-5 9-5 9 0 0 3-4.5 3-4.5 6" fill="none" stroke="#070a1c" stroke-width="3"/><circle cx="50.5" cy="57" r="1.8" fill="#070a1c" stroke="none"/>',
   snake:'<path d="M9 53h27a9 9 0 0 0 0-18H24a9 9 0 0 1 0-18h18" fill="none" stroke="#070a1c" stroke-width="15"/><path d="M9 53h27a9 9 0 0 0 0-18H24a9 9 0 0 1 0-18h18" fill="none" stroke="#8b3dff" stroke-width="10"/><path d="M13 53h23a9 9 0 0 0 0-18H24a9 9 0 0 1 0-18h14" fill="none" stroke="#eef1ff" stroke-width="3" stroke-dasharray="1 9"/><path d="M53 17h8l3-3M61 17l3 3" fill="none" stroke="#ffb400" stroke-width="2"/><ellipse cx="46" cy="17" rx="10" ry="9" fill="#8b3dff"/><circle cx="48" cy="14" r="3" fill="#fff" stroke="none"/><circle cx="49" cy="14" r="1.6" fill="#070a1c" stroke="none"/><circle cx="52" cy="46" r="8" fill="#ffb400"/><path d="M52 38c0-4 2-6 5-6" fill="none" stroke="#8b3dff" stroke-width="3"/>',
   reaction:'<circle cx="32" cy="32" r="27" fill="#8b3dff" opacity=".4" stroke="none"/><path d="M38 3L12 37h16l-5 24 29-37H35z" fill="#ffb400"/><path d="M35 11L20 32h13" fill="none" stroke="#fff3b0" stroke-width="3"/><path d="M5 18h9M3 28h6M50 44h10M47 53h7" fill="none" stroke="#eef1ff" stroke-width="3.5"/>',
-  zero:'<path d="M40 14c4-6 10-6 14-2" fill="none" stroke="#070a1c" stroke-width="7"/><path d="M40 14c4-6 10-6 14-2" fill="none" stroke="#ffb400" stroke-width="3.5"/><path d="M55 3l2 6 6 1-5 4 1 6-5-4-6 3 2-6-4-5 6-1z" fill="#ffb400"/><rect x="26" y="12" width="14" height="10" rx="3" fill="#eef1ff"/><circle cx="28" cy="40" r="20" fill="#8b3dff"/><path d="M15 34a15 15 0 0 1 10-11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/><path d="M18 46h20M23 40l-3 12M33 40l-3 12" stroke="#ffb400" stroke-width="3" fill="none" stroke-linecap="round"/>',
+  zero:'<path d="M32 17c0-7 6-9 11-7" fill="none" stroke="#070a1c" stroke-width="7"/><path d="M32 17c0-7 6-9 11-7" fill="none" stroke="#ffb400" stroke-width="3.5"/><path d="M50 2l2.5 6.5 6.5 1-5 4.5 1.5 6.5-5.5-4-6 3 2.5-6.5-4.5-5 6.5-.5z" fill="#ffb400"/><rect x="25" y="13" width="14" height="11" rx="3" fill="#eef1ff"/><circle cx="32" cy="42" r="21" fill="#8b3dff"/><path d="M17 36a16 16 0 0 1 10-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/><circle cx="32" cy="42" r="8" fill="#eef1ff"/><path d="M32 36v6l4 3" fill="none" stroke="#e53935" stroke-width="3" stroke-linecap="round"/>',
   typing:'<rect x="3" y="15" width="58" height="42" rx="9" fill="#eef1ff"/><rect x="9" y="22" width="7" height="7" rx="2" fill="#8b3dff" stroke="none"/><rect x="19" y="22" width="7" height="7" rx="2" fill="#8b3dff" stroke="none"/><rect x="29" y="22" width="7" height="7" rx="2" fill="#8b3dff" stroke="none"/><rect x="39" y="22" width="7" height="7" rx="2" fill="#8b3dff" stroke="none"/><rect x="48" y="22" width="7" height="7" rx="2" fill="#8b3dff" stroke="none"/><rect x="9" y="32" width="7" height="7" rx="2" fill="#5b2bd0" stroke="none"/><rect x="19" y="32" width="7" height="7" rx="2" fill="#5b2bd0" stroke="none"/><rect x="29" y="32" width="7" height="7" rx="2" fill="#5b2bd0" stroke="none"/><rect x="39" y="32" width="7" height="7" rx="2" fill="#5b2bd0" stroke="none"/><rect x="48" y="32" width="7" height="7" rx="2" fill="#5b2bd0" stroke="none"/><rect x="17" y="43" width="30" height="7" rx="3" fill="#ffb400" stroke="none"/><path d="M32 15c0-8 12-3 12-11" fill="none" stroke="#8b3dff" stroke-width="3"/>'
 };
 /* بانر اللعبة: صورة ثابتة من /assets/banners (بتتخزّن في كاش الـ service worker). بيظهر في اللوبي/شاشة بداية كل لعبة */
@@ -1242,14 +1278,25 @@ function viewRoom(id){
 }
 const isSpec=r=>!!r.players[me()]?.spec;
 function specLock(){document.querySelectorAll('#rzb button,#rzb input,#rzb textarea,#rzb select,#rzb canvas').forEach(e=>{if('disabled' in e)e.disabled=true;else e.style.pointerEvents='none'});}
+/* لوبي الغرفة: مقاعد اللاعبين (الفاضي بيظهر بنبض خفيف)، ظهور متحرّك للي بيدخل جديد بس، عدّاد الحد الأدنى */
+const LSEEN={};
 function lobbyHTML(r){
-  const g=G[r.game],host=r.host===me(),n=r.playerIds.length;
-  return `<div class="card center">${gBanner(r.game)||`<div class="lobi">${g.icon}</div>`}<h2 class="ch">${g.name}</h2><p class="muted">${g.desc}</p><div class="code">كود الغرفة <b>${r.code}</b></div>
-  <div class="plg">${r.playerIds.filter(u=>r.players[u]).map(u=>`<div class="pcard"><span class="pav">${AVH(r.players[u].avatar,r.players[u].fr)}</span><b>${esc(r.players[u].name)}</b>${u===r.host?'<span class="chip gold">الهوست</span>':''}</div>`).join('')}</div>
-  <p class="muted">${n}/${g.max} لاعبين • لازم ${g.min} على الأقل</p>${g.lobby?g.lobby(r):''}${optRow(r,'chat','💬 شات الغرفة',[['on','مفعّل'],['off','مقفول']])}
+  const g=G[r.game],host=r.host===me(),ids=r.playerIds.filter(u=>r.players[u]),n=ids.length,seen=LSEEN[r.id]||(LSEEN[r.id]=new Set());
+  let k=0;
+  const seats=ids.map(u=>{const p=r.players[u],isNew=!seen.has(u);seen.add(u);
+    return `<div class="rl-seat${isNew?' new':''}${u===r.host?' host':''}${u===me()?' me':''}" style="--i:${isNew?k++:0}">${u===r.host?'<span class="rl-crown" title="الهوست">👑</span>':''}<span class="pav">${AVH(p.avatar,p.fr)}</span><b>${esc(p.name)}</b>${u===me()?'<small class="rl-you">إنت</small>':''}</div>`}).join('')
+    +Array.from({length:Math.max(0,g.max-n)},(_,i)=>`<div class="rl-seat empty" style="--i:${i}"><span class="pav">＋</span><small>${n+i<g.min?'مقعد مطلوب':'مقعد فاضي'}</small></div>`).join('');
+  const ready=n>=g.min,pct=Math.min(100,Math.round(n/Math.max(1,g.min)*100));
+  return `<div class="rl"><div class="card center">${gBanner(r.game)||`<div class="lobi">${g.icon}</div>`}<h2 class="ch">${g.name}</h2><p class="muted">${g.desc}</p>
+  <div class="rl-code"><span class="muted">كود الغرفة</span><b>${r.code}</b><button class="btn sm ghost" data-a="copycode" title="انسخ الكود"><span class="ms">content_copy</span></button><button class="btn sm ghost" data-a="copylink" title="انسخ رابط الغرفة"><span class="ms">link</span></button></div>
+  <div class="rl-seats" style="--c:${g.max<=4?g.max:g.max===6?3:4}">${seats}</div>
+  <div class="rl-meter${ready?' ready':''}"><i style="width:${pct}%"></i></div>
+  <p class="muted rl-cnt">${n}/${g.max} لاعبين • ${ready?'✅ جاهزين للبدء':`محتاجين ${g.min-n} كمان على الأقل`}</p>
+  <div class="rl-opts">${g.lobby?g.lobby(r):''}${optRow(r,'chat','💬 شات الغرفة',[['on','مفعّل'],['off','مقفول']])}</div>
   ${inviteHTML(r)}
-  ${host?`<button class="btn gold lg" data-a="start" ${n<g.min?'disabled':''}>▶ ابدأ اللعب</button>`:'<p>⏳ مستني الهوست يبدأ…</p>'}</div>`;
+  ${host?`<button class="btn gold lg${ready?' rl-start':''}" data-a="start" ${ready?'':'disabled'}>▶ ابدأ اللعب</button>`:'<p class="rl-wait">⏳ مستني الهوست يبدأ<span class="rl-dots"><i></i><i></i><i></i></span></p>'}</div></div>`;
 }
+ACT.copycode=async()=>{if(!CR)return;if(await copyText(CR.code))toast('اتنسخ كود الغرفة ✅','ok');else gzCopy('انسخ كود الغرفة:',CR.code)};
 function paint(el){
   const r=CR,g=G[r.game],host=r.host===me(),sp=isSpec(r),spN=(r.specIds||[]).filter(u=>r.players[u]).length;
   const pls=r.playerIds.filter(u=>r.players[u]).map(u=>`<span class="pl ${r.status==='playing'&&g.turn&&g.turn(r)===u?'turn':''}">${AVH(r.players[u].avatar,r.players[u].fr)} ${esc(r.players[u].name)} ${u===r.host?'👑':''} <b class="gold">${r.players[u].score||0}</b></span>`).join('');
