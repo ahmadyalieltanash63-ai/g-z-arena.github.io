@@ -525,6 +525,7 @@ html.sl .avf.fresh.lg{opacity:1;animation:none}
 .fx-spin::after,.fx-rainbow::after{border-color:transparent;background:conic-gradient(var(--c1),var(--c2),var(--c1)) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:frsp 2.6s linear infinite}
 .fx-rainbow::after{background:conic-gradient(#ff4d6d,#ffb400,#2ee59d,#2f7bff,#8b3dff,#ff4d6d) border-box}
 @keyframes frsp{to{transform:rotate(360deg)}}
+.gbn{position:relative;margin:-4px -4px 14px;border-radius:16px;overflow:hidden;aspect-ratio:16/7;background:linear-gradient(135deg,#0d1230,#1a1060);border:1px solid #3a46a8;box-shadow:0 8px 28px #2f7bff30}.gbn img{width:100%;height:100%;object-fit:cover;object-position:center 35%;display:block;animation:gbnin .6s ease both}.gbn i{position:absolute;inset:auto 0 0 0;height:40%;background:linear-gradient(transparent,#0a0f2acc)}@keyframes gbnin{from{opacity:0;transform:scale(1.04)}}@media(prefers-reduced-motion:reduce){.gbn img{animation:none}}@media(max-width:560px){.gbn{aspect-ratio:16/9}}
 .gzc{height:1em;width:auto;vertical-align:-.12em;margin-inline:2px}.shbal .gzc{height:.8em}.gzx{margin-top:12px;padding:12px;border:1px solid #26307a;border-radius:14px;background:rgba(47,123,255,.07)}.gzx input{width:100px;text-align:center}.shbal{font:800 34px Changa;color:var(--gold);margin:6px 0}.shbal b{font-size:44px}
 .shg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
 .shc{background:var(--card);border:1px solid var(--rc,var(--line));border-radius:16px;padding:12px 10px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center;box-shadow:0 0 14px color-mix(in srgb,var(--rc,#0000) 25%,transparent)}
@@ -1030,6 +1031,9 @@ const GSVG={
   zero:'<path d="M40 14c4-6 10-6 14-2" fill="none" stroke="#070a1c" stroke-width="7"/><path d="M40 14c4-6 10-6 14-2" fill="none" stroke="#ffb400" stroke-width="3.5"/><path d="M55 3l2 6 6 1-5 4 1 6-5-4-6 3 2-6-4-5 6-1z" fill="#ffb400"/><rect x="26" y="12" width="14" height="10" rx="3" fill="#eef1ff"/><circle cx="28" cy="40" r="20" fill="#8b3dff"/><path d="M15 34a15 15 0 0 1 10-11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/><path d="M18 46h20M23 40l-3 12M33 40l-3 12" stroke="#ffb400" stroke-width="3" fill="none" stroke-linecap="round"/>',
   typing:'<rect x="3" y="15" width="58" height="42" rx="9" fill="#eef1ff"/><rect x="9" y="22" width="7" height="7" rx="2" fill="#8b3dff" stroke="none"/><rect x="19" y="22" width="7" height="7" rx="2" fill="#8b3dff" stroke="none"/><rect x="29" y="22" width="7" height="7" rx="2" fill="#8b3dff" stroke="none"/><rect x="39" y="22" width="7" height="7" rx="2" fill="#8b3dff" stroke="none"/><rect x="48" y="22" width="7" height="7" rx="2" fill="#8b3dff" stroke="none"/><rect x="9" y="32" width="7" height="7" rx="2" fill="#5b2bd0" stroke="none"/><rect x="19" y="32" width="7" height="7" rx="2" fill="#5b2bd0" stroke="none"/><rect x="29" y="32" width="7" height="7" rx="2" fill="#5b2bd0" stroke="none"/><rect x="39" y="32" width="7" height="7" rx="2" fill="#5b2bd0" stroke="none"/><rect x="48" y="32" width="7" height="7" rx="2" fill="#5b2bd0" stroke="none"/><rect x="17" y="43" width="30" height="7" rx="3" fill="#ffb400" stroke="none"/><path d="M32 15c0-8 12-3 12-11" fill="none" stroke="#8b3dff" stroke-width="3"/>'
 };
+/* بانر اللعبة: صورة ثابتة من /assets/banners (بتتخزّن في كاش الـ service worker). بيظهر في اللوبي/شاشة بداية كل لعبة */
+const BANNERS=new Set(['guess','spy','memory','who','quiz','snake','reaction','typing','chess','zero']);
+const gBanner=k=>BANNERS.has(k)?`<div class="gbn"><img src="/assets/banners/${k}.webp" width="1200" height="675" alt="${esc((G[k]||{}).name||GN[k]||'')}" decoding="async"><i></i></div>`:'';
 const gameIcon=k=>`<span class="gi" aria-hidden="true"><svg viewBox="0 0 64 64" stroke="#070a1c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${GSVG[k]}</svg></span>`;
 function gameCards(guest,type){
   const mp=Object.entries(G).filter(([k,g])=>!g.mix).map(([k,g])=>`<button class="gc play ${guest?'lk':''}" style="--g:${GRAD[k]}" data-a="${guest?'needauth':'mk'}" data-v="${k}"><span class="tg">جماعي مباشر</span>${gameIcon(k)}<b>${g.name}</b><span>${g.desc}</span><i class="go-gap"></i><em class="go">${guest?'🔒 سجّل عشان تلعب':'إنشاء غرفة ←'}</em></button>`).join('');
@@ -1240,7 +1244,7 @@ const isSpec=r=>!!r.players[me()]?.spec;
 function specLock(){document.querySelectorAll('#rzb button,#rzb input,#rzb textarea,#rzb select,#rzb canvas').forEach(e=>{if('disabled' in e)e.disabled=true;else e.style.pointerEvents='none'});}
 function lobbyHTML(r){
   const g=G[r.game],host=r.host===me(),n=r.playerIds.length;
-  return `<div class="card center"><div class="lobi">${g.icon}</div><h2 class="ch">${g.name}</h2><p class="muted">${g.desc}</p><div class="code">كود الغرفة <b>${r.code}</b></div>
+  return `<div class="card center">${gBanner(r.game)||`<div class="lobi">${g.icon}</div>`}<h2 class="ch">${g.name}</h2><p class="muted">${g.desc}</p><div class="code">كود الغرفة <b>${r.code}</b></div>
   <div class="plg">${r.playerIds.filter(u=>r.players[u]).map(u=>`<div class="pcard"><span class="pav">${AVH(r.players[u].avatar,r.players[u].fr)}</span><b>${esc(r.players[u].name)}</b>${u===r.host?'<span class="chip gold">الهوست</span>':''}</div>`).join('')}</div>
   <p class="muted">${n}/${g.max} لاعبين • لازم ${g.min} على الأقل</p>${g.lobby?g.lobby(r):''}${optRow(r,'chat','💬 شات الغرفة',[['on','مفعّل'],['off','مقفول']])}
   ${inviteHTML(r)}
@@ -1296,7 +1300,7 @@ const clk=ms=>{const l=Math.max(0,ms);return Math.floor(l/60000)+':'+String(Math
 const GAME_FILES={guess:'/js/games/guess.js',spy:'/js/games/spy.js',memory:'/js/games/memory.js',who:'/js/games/who.js',chess:'/chess.js',quiz:'/js/games/quiz.js',snake:'/js/games/snake.js',reaction:'/js/games/reaction.js',typing:'/js/games/typing.js',zero:'/js/games/zero.js'};
 const gameCtx=()=>({G,ACT,S,QG,FL,db,doc,collection,query,where,getDocs,runTransaction,serverTimestamp,increment,deleteField,arrayUnion,
   $,esc,norm,shuffle,pick,AVH,LD,clk,sleep,RETRY,toast,sfx,confetti,listen,lock,view,go,amodal,gIco,warmGames,paint,viewPlay,
-  me,upd,promoteSpecs,opt,optRow,rankHTML,isTop,celebrate,finalize,best,acOn,acVal,
+  gBanner,me,upd,promoteSpecs,opt,optRow,rankHTML,isTop,celebrate,finalize,best,acOn,acVal,
   getCR:()=>CR,get CR(){return CR},get QGW(){return QGW}});
 const GAME_P={};
 /* بيرجّع نفس الـ Promise لكل طلب، فملف اللعبة بيتحمّل ويتركّب مرة واحدة بس */

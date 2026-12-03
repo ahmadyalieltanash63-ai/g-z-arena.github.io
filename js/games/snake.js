@@ -5,7 +5,7 @@ const {S,$,toast,finalize,best,listen}=ctx;
 
 function playSnake(el){
   const N=18,T=20,W=N*T;
-  el.innerHTML=`<div class="card center"><h2 class="ch">🐍 ثعبان</h2>
+  el.innerHTML=`<div class="card center">${ctx.gBanner('snake')}<h2 class="ch">🐍 ثعبان</h2>
   <div class="hud"><span class="chip">⭐ النقاط: <b id="sc">0</b></span><span class="chip">🏆 الأفضل: <b>${S.profile.scores?.snake||0}</b></span><span class="chip">⚡ المستوى: <b id="sp">1</b></span></div>
   <canvas id="cv" class="sncv" width="${W}" height="${W}"></canvas>
   <div class="dpad" dir="ltr"><button data-d="U"><span class="ms">keyboard_arrow_up</span></button><div><button data-d="L"><span class="ms">keyboard_arrow_left</span></button><button data-d="D"><span class="ms">keyboard_arrow_down</span></button><button data-d="R"><span class="ms">keyboard_arrow_right</span></button></div></div>

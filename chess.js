@@ -839,7 +839,7 @@ function roomTick(r) {
 
 /* ============================== النوافذ والأوامر ============================== */
 function modalMain() {
-  C.amodal(`<h3 class="ch">♟️ الشطرنج</h3><p class="muted">اختار طريقة اللعب</p>
+  C.amodal(`${C.gBanner('chess')}<h3 class="ch">♟️ الشطرنج</h3><p class="muted">اختار طريقة اللعب</p>
   <div class="xm"><button class="xmc" data-a="cxsolo"><span class="ms">smart_toy</span><b>فردي</b><small>ضد البوت أو مع صاحبك على نفس الجهاز</small></button>
   <button class="xmc" data-a="cxmulti"><span class="ms">groups</span><b>جماعي</b><small>غرفة أونلاين مع صحابك</small></button></div>
   <button class="btn ghost sm" data-a="cxtut">📖 شرح اللعبة</button>`);

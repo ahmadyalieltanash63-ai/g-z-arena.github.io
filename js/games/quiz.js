@@ -1,7 +1,7 @@
 /* GZ Arena — جيمر كويز
    بيتحمّل وقت الحاجة بس من index.html وبيتوصّل بالموقع من خلال install(ctx). */
 export function install(ctx){
-const {ACT,S,QG,db,collection,query,where,getDocs,increment,$,esc,shuffle,toast,sfx,confetti,amodal,gIco,warmGames,view,LD,listen,finalize,best,FL,acOn,acVal}=ctx;
+const {gBanner,ACT,S,QG,db,collection,query,where,getDocs,increment,$,esc,shuffle,toast,sfx,confetti,amodal,gIco,warmGames,view,LD,listen,finalize,best,FL,acOn,acVal}=ctx;
 
 const BUILTIN_Q=[
 {game:'hollow',q:'إيه اسم المملكة اللي بتدور فيها أحداث Hollow Knight؟',o:['هالونست (Hallownest)','دورتماوث','جرايف باث','كينغدوم هارت'],c:0},
@@ -24,7 +24,7 @@ const QGR={hollow:'linear-gradient(135deg,#3a4a8a,#0f1b4d)',bomb:'linear-gradien
 async function viewQuiz(){
   view().innerHTML=ctx.QGW?'':LD('بنجهّز الألعاب…');await warmGames();if(!view()||!location.pathname.startsWith('/quiz'))return;
   const qg=k=>QGR[k]||QGP[[...k].reduce((a,c)=>a+c.charCodeAt(0),0)%QGP.length];
-  view().innerHTML=`<div class="sec"><h2>🧠 جيمر كويز</h2></div><p class="muted">اختار لعبتك وبعدها المستوى (🟢 سهل • 🟡 متوسط • 🔴 صعب) — 10 أسئلة في كل جولة. معاك 3 مساعدات: 50/50 وتخطي و+10 ثواني. كل ما تجاوب صح ورا بعض نقاطك بتتضاعف، وكل ما المستوى أصعب الـXP أكتر!</p>
+  view().innerHTML=`${gBanner('quiz')}<div class="sec"><h2>🧠 جيمر كويز</h2></div><p class="muted">اختار لعبتك وبعدها المستوى (🟢 سهل • 🟡 متوسط • 🔴 صعب) — 10 أسئلة في كل جولة. معاك 3 مساعدات: 50/50 وتخطي و+10 ثواني. كل ما تجاوب صح ورا بعض نقاطك بتتضاعف، وكل ما المستوى أصعب الـXP أكتر!</p>
   <div class="gg" style="margin-top:12px">${Object.entries(QG).map(([k,g])=>`<button class="gc ql" style="--g:${qg(k)}" data-a="qlevel" data-v="${k}">${g.logo?`<span class="ic gl"><img src="${esc(g.logo)}" alt="${esc(g.name)}"></span>`:`<span class="ic">${g.icon}</span>`}<b>${esc(g.name)}</b><span>أفضل نتيجة: ${S.profile.scores?.['quiz_'+k]||0}</span><em class="go">ابدأ التحدي ←</em></button>`).join('')}</div>`;
 }
 let Q=null;

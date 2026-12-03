@@ -5,7 +5,7 @@ const {S,$,finalize,best,listen,acOn,acVal}=ctx;
 
 function playReaction(el){
   let n=0,times=[],t0,to,state='idle';
-  el.innerHTML=`<div class="card center"><h2 class="ch">⚡ رد الفعل</h2><p class="muted">اضغط أول ما اللون يبقى أخضر — 5 محاولات • أفضل متوسط: ${S.profile.scores?.reaction?S.profile.scores.reaction+'ms':'—'}</p><div id="rb" class="react"></div><div id="rr" class="row"></div></div>`;
+  el.innerHTML=`<div class="card center">${ctx.gBanner('reaction')}<h2 class="ch">⚡ رد الفعل</h2><p class="muted">اضغط أول ما اللون يبقى أخضر — 5 محاولات • أفضل متوسط: ${S.profile.scores?.reaction?S.profile.scores.reaction+'ms':'—'}</p><div id="rb" class="react"></div><div id="rr" class="row"></div></div>`;
   const rb=$('#rb');
   const set=(cls,ic,tx)=>{rb.className='react '+cls;rb.innerHTML=`<div><div class="big">${ic}</div><div>${tx}</div></div>`};
   set('','⚡','اضغط للبدء');
