@@ -85,8 +85,8 @@ service cloud.firestore {
       let gb = b.get('gz', 0);
       let ha = a.get('gzSpent', 0);
       let hb = b.get('gzSpent', 0);
-      return sa is int && sa >= sb && sa <= a.get('xp', 0)
-        && ga is int && ga >= gb && ha is int && ha >= hb && ha <= ga
+      return sa is number && sa >= sb && sa <= a.get('xp', 0)
+        && ga is number && ga >= gb && ha is number && ha >= hb && ha <= ga
         && (same ? (ha == hb && sa - sb == (ga - gb) * 10) : (sa == sb && ga == gb));
     }
 
@@ -298,6 +298,40 @@ service cloud.firestore {
         && request.resource.data.get('sold', 0) == resource.data.get('sold', 0) + 1
         && (id in getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('inv', []))
         && !(id in get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('inv', [])));
+    }
+
+    // إحصائيات الأدمن: stats/d{YYYYMMDD} عدّادات يومية (بتزيد بس، بحدود صغيرة لكل كتابة) — القراءة للأدمن بس.
+    // (القاعدة دي كانت ناقصة: من غيرها كل الإحصائيات كانت بتترفض ومابتظهرش في لوحة الأدمن)
+    function statGames() { return ['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'reaction', 'typing', 'chess', 'zero']; }
+    function statOld() { return resource == null ? {} : resource.data; }
+    function statOk() {
+      let a = request.resource.data;
+      let b = statOld();
+      return a.keys().hasOnly(['plays', 'xp', 'g', 'gw', 'aq', 'wq', 'sp', 'sx', 'gx'])
+        && a.get('plays', 0) - b.get('plays', 0) >= 0 && a.get('plays', 0) - b.get('plays', 0) <= 1
+        && a.get('xp', 0) - b.get('xp', 0) >= 0 && a.get('xp', 0) - b.get('xp', 0) <= 1500
+        && a.get('sp', 0) - b.get('sp', 0) >= 0 && a.get('sp', 0) - b.get('sp', 0) <= 1
+        && a.get('sx', 0) - b.get('sx', 0) >= 0 && a.get('sx', 0) - b.get('sx', 0) <= 100000
+        && a.get('gx', 0) - b.get('gx', 0) >= 0 && a.get('gx', 0) - b.get('gx', 0) <= 100000
+        && a.get('g', {}).diff(b.get('g', {})).affectedKeys().hasOnly(statGames())
+        && a.get('gw', {}).diff(b.get('gw', {})).affectedKeys().hasOnly(statGames())
+        && a.get('aq', {}).diff(b.get('aq', {})).affectedKeys().size() <= 40
+        && a.get('wq', {}).diff(b.get('wq', {})).affectedKeys().size() <= 40;
+    }
+
+    match /stats/{day} {
+      allow read: if isAdmin();
+      allow create, update: if signed() && statOk();
+      allow delete: if isAdmin();
+
+      // النشطين يوميًا: مستند واحد لكل لاعب في اليوم (id = uid)
+      match /act/{u} {
+        allow read: if isAdmin();
+        allow create: if signed() && request.auth.uid == u
+          && request.resource.data.keys().hasOnly(['t'])
+          && request.resource.data.t == request.time;
+        allow update, delete: if isAdmin();
+      }
     }
 
     match /events/{id} {

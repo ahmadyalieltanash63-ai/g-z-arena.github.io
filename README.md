@@ -31,7 +31,7 @@
 
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/Banner1.png" alt="GZ Arena Main Banner" width="100%">
+<img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/og-image.jpg" alt="GZ Arena Main Banner" width="100%">
 
 </div>
 
@@ -53,8 +53,72 @@ Built around an Arabic-first experience, a right-to-left interface, and a dark g
 
 ## 🕹️ Game Modes
 
-| Game | Description |
-|---|---|
+Every game has its own banner and lobby. Room games support up to 8 players (Operation Zero up to 6), spectators who join mid-round, and an in-room chat with reactions.
+
+<table>
+<tr>
+<td width="50%" valign="top" align="center">
+<img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/banners/quiz.webp" alt="Gamer Quiz" width="100%"><br>
+<b>🧠 Gamer Quiz</b> · <sub>Solo</sub><br>
+<sub>Answer themed question sets, build streaks, and climb the score ladder.</sub>
+</td>
+<td width="50%" valign="top" align="center">
+<img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/banners/reaction.webp" alt="Reaction Test" width="100%"><br>
+<b>⚡ Reaction Test</b> · <sub>Solo</sub><br>
+<sub>Hit the button the instant it turns green — quick rounds that measure your reflexes.</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top" align="center">
+<img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/banners/typing.webp" alt="Typing Challenge" width="100%"><br>
+<b>⌨️ Typing Challenge</b> · <sub>Solo</sub><br>
+<sub>Race the clock for speed and accuracy. Copy-paste is blocked, so every word is yours.</sub>
+</td>
+<td width="50%" valign="top" align="center">
+<img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/banners/snake.webp" alt="Snake" width="100%"><br>
+<b>🐍 Snake</b> · <sub>Solo</sub><br>
+<sub>The arcade classic: eat, grow, and don’t bite your own tail.</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top" align="center">
+<img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/banners/guess.webp" alt="Guess the Game" width="100%"><br>
+<b>🎯 Guess the Game</b> · <sub>Rooms</sub><br>
+<sub>Decode emoji clues and name the game before your friends do.</sub>
+</td>
+<td width="50%" valign="top" align="center">
+<img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/banners/memory.webp" alt="Memory Duel" width="100%"><br>
+<b>🧩 Memory Duel</b> · <sub>Rooms</sub><br>
+<sub>Flip cards, remember positions, and out-match your opponents.</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top" align="center">
+<img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/banners/spy.webp" alt="Outside the Story (Spy)" width="100%"><br>
+<b>🕵️ Outside the Story (Spy)</b> · <sub>Rooms</sub><br>
+<sub>One player has no idea what the topic is. Bluff, question, and expose the spy.</sub>
+</td>
+<td width="50%" valign="top" align="center">
+<img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/banners/who.webp" alt="Guess the Character" width="100%"><br>
+<b>🎭 Guess the Character</b> · <sub>Rooms</sub><br>
+<sub>Ask yes/no questions and work out who the secret character is.</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top" align="center">
+<img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/banners/chess.webp" alt="Chess" width="100%"><br>
+<b>♟️ Chess</b> · <sub>Solo · Rooms</sub><br>
+<sub>Play locally, against the bot, or online in a room with spectators.</sub>
+</td>
+<td width="50%" valign="top" align="center">
+<img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/banners/zero.webp" alt="Operation Zero" width="100%"><br>
+<b>💣 Operation Zero</b> · <sub>Solo · Co-op rooms</sub><br>
+<sub>A co-op bomb-defusal game: the Defuser, the Expert and the Observer must talk to each other to crack the code before time runs out.</sub>
+</td>
+</tr>
+</table>
+
+---|---|
 | 🐍 **Snake** | A classic arcade game focused on timing and control. |
 | ⚡ **Reaction Test** | Test your reaction speed through quick rounds. |
 | ⌨️ **Typing Challenge** | Challenge your typing speed and accuracy. |
@@ -72,9 +136,11 @@ Built around an Arabic-first experience, a right-to-left interface, and a dark g
 - **XP & Levels** — earn experience and progress.
 - **Achievements** — unlock badges through milestones.
 - **Player Statistics** — track scores and performance.
+- **GZ Coins & Shop** — swap XP for **GZ**, the site’s official currency (10 XP = 1 GZ), and spend it on frames, titles, name colors and avatars. Limited-time sales and stock are supported.
+- **Friends & Invites** — add friends and invite them straight into a room.
 - **Leaderboards** — compare results with other players.
 - **Events & Tournaments** — participate in community activities.
-- **Admin Dashboard** — manage supported content, games, and events.
+- **Admin Dashboard** — manage content, games, events, the shop, anti-cheat limits, and view usage statistics (daily players, games played, shop and GZ economy).
 
 ---
 
@@ -180,25 +246,33 @@ GZ Arena is designed to run as a static website using GitHub Pages.
 ```text
 g-z-arena.github.io/
 │
-├── index.html
-├── README.md
+├── index.html            # app shell, styles, router, rooms, shop, admin
+├── chess.js              # chess engine + UI (lazy-loaded)
+├── quiz.js · quizdata.js # quiz mode and built-in questions
+├── ui.js                 # themed modals and custom dropdowns
+├── sw.js                 # service worker (caches avatars, logo, game banners)
+├── 404.html              # SPA redirect for GitHub Pages
+├── robots.txt · sitemap.xml
 ├── Logo.png
 │
-├── assets/
-│   ├── Banner1.png
-│   ├── Banner2.png
-│   └── avatars/
+├── js/
+│   ├── firestore.rules   # Firestore Security Rules (publish in Firebase Console)
+│   └── games/            # guess, spy, memory, who, quiz, snake, reaction, typing, zero
 │
-└── firestore.rules
+└── assets/
+    ├── banners/          # one banner per game (webp)
+    ├── avatars/
+    ├── gz-coin.png       # GZ currency icon
+    └── og-image.jpg      # social-sharing preview
 ```
 
-The current frontend is primarily self-contained in `index.html`, which includes the application markup, styles, and JavaScript modules.
+The core of the frontend lives in `index.html`; each game is a lazy-loaded module under `js/games/` that plugs into the room system through a small `install(ctx)` contract.
 
 ---
 
 ## 🔐 Security
 
-- Configure Firestore Security Rules to validate database access.
+- Publish `js/firestore.rules` in the Firebase Console (Firestore → Rules) after every update, and set your admin e-mail inside it.
 - Restrict administrative operations to authorized accounts.
 - Do not rely on client-side checks as the only authorization mechanism.
 - Never publish service-account credentials or private keys.

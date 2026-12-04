@@ -1562,7 +1562,7 @@ ACT.shex=async()=>{
       const ref=doc(db,'users',me()),s=await tx.get(ref),p=s.data()||{};
       if(bal(p)<cost)throw{code:'poor'};
       u={spent:(p.spent||0)+cost,gz:(p.gz||0)+n};tx.update(ref,u)});
-    Object.assign(S.profile,u);toast('🎉 اتحوّل '+n+' GZ لرصيدك','ok');drawShop();
+    Object.assign(S.profile,u);statSet({gx:increment(n)});toast('🎉 اتحوّل '+n+' GZ لرصيدك','ok');drawShop();
   }catch(e){if(e&&e.code==='poor'){toast('رصيد الـ XP مش كفاية','bad');drawShop()}
     else if(e&&e.code==='permission-denied')toast('⛔ التبديل اترفض — firestore.rules لازم تتنشر','bad');
     else throw e}
@@ -1683,16 +1683,18 @@ async function adminStats(box){
     getDocs(query(collection(db,'stats'),where(documentId(),'>=','d'+keys[0]),where(documentId(),'<=','d'+keys[keys.length-1]))).catch(e=>{console.error(e);return null}),
     Promise.all(keys.map(k=>cnt(collection(db,'stats','d'+k,'act')))),
     Promise.all(keys.map(k=>cnt(query(collection(db,'users'),where('createdAt','>=',t0(k)),where('createdAt','<',t0(k)+864e5))))),
-    getAggregateFromServer(collection(db,'users'),{n:fsCount(),xp:fsSum('xp'),sp:fsSum('spent'),gz:fsSum('gz'),gs:fsSum('gzSpent'),pl:fsSum('played'),w:fsSum('wins')}).then(x=>x.data()).catch(()=>null),
+    /* حد Firestore: 5 عمليات تجميع في الاستعلام الواحد — فبنقسّمهم لاستعلامين (قبل كده كانوا 7 فكل الإجماليات كانت بتفشل) */
+    Promise.all([getAggregateFromServer(collection(db,'users'),{n:fsCount(),xp:fsSum('xp'),sp:fsSum('spent'),pl:fsSum('played'),w:fsSum('wins')}).then(x=>x.data()).catch(e=>{console.error(e);return null}),
+      getAggregateFromServer(collection(db,'users'),{gz:fsSum('gz'),gs:fsSum('gzSpent')}).then(x=>x.data()).catch(e=>{console.error(e);return null})]).then(([a,b])=>a||b?{...a,...b}:null),
     getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(5))).then(s=>s.docs.map(d=>({id:d.id,...d.data()}))).catch(()=>[]),
     getDocs(collection(db,'quizQuestions')).then(s=>s.docs.map(d=>d.data())).catch(()=>[]),
     import('/quizdata.js').then(m=>m.QDATA||[]).catch(()=>[])]);
   if(!$('#at')||AT!=='st')return;
   const D={};if(sn)sn.docs.forEach(d=>{D[d.id.slice(1)]=d.data()});
   const plays=keys.map(k=>+(D[k]||{}).plays||0),xpd=keys.map(k=>+(D[k]||{}).xp||0);
-  const G={},GW={},AQ={},WQ={};let sp=0,sx=0;
+  const G={},GW={},AQ={},WQ={};let sp=0,sx=0,gx=0;
   const add=(T,m)=>Object.entries(m||{}).forEach(([a,b])=>{T[a]=(T[a]||0)+(+b||0)});
-  keys.forEach(k=>{const d=D[k]||{};sp+=+d.sp||0;sx+=+d.sx||0;add(G,d.g);add(GW,d.gw);add(AQ,d.aq);add(WQ,d.wq)});
+  keys.forEach(k=>{const d=D[k]||{};sp+=+d.sp||0;sx+=+d.sx||0;gx+=+d.gx||0;add(G,d.g);add(GW,d.gw);add(AQ,d.aq);add(WQ,d.wq)});
   const QM={};[...qs,...qd].forEach(x=>{if(x&&x.q&&x.game)QM[qKey(x.game,x.q)]={q:x.q,game:x.game}});
   const qrows=Object.keys(AQ).filter(k=>AQ[k]>=5).map(k=>({k,a:AQ[k],w:WQ[k]||0,r:(WQ[k]||0)/AQ[k],m:QM[k]})).sort((a,b)=>b.r-a.r||b.w-a.w).slice(0,10);
   const sum=a=>a.reduce((s,v)=>s+(v||0),0),dl=dau[dau.length-1],avg=Math.round(sum(dau)/Math.max(1,dau.filter(v=>v!=null).length));
@@ -1702,14 +1704,14 @@ async function adminStats(box){
   const kp=(n,l)=>`<div class="skp"><b data-n="${n==null?'':n}">${nf(n)}</b><span>${l}</span></div>`;
   box.innerHTML=`<div class="row" style="justify-content:space-between"><div class="row">${[7,14,30].map(n=>`<button class="btn sm ${SSD===n?'gold':'ghost'}" data-a="stdays" data-v="${n}">${n} يوم</button>`).join('')}</div><div class="row"><button class="btn sm ghost" data-a="strefresh">🔄 تحديث</button><button class="btn sm ghost" data-a="stexport">⬇️ CSV</button></div></div>
   <p class="muted" style="margin:6px 0">النشاط واللعب والأسئلة والمشتريات بتتسجّل من وقت رفع التحديث ده — الأيام اللي قبله هتظهر فاضية.</p>
-  <div class="skg">${kp(tot&&tot.n,'👥 إجمالي اللاعبين')}${kp(dl,'🟢 نشطين النهارده')}${kp(avg,'📈 متوسط النشطين يوميًا')}${kp(sum(su),'🆕 لاعبين جدد ('+days+' يوم)')}${kp(sum(plays),'🎮 ألعاب اتلعبت')}${kp(sum(xpd),'⭐ XP اتوزّع')}${kp(sp,'🛒 مشتريات المتجر')}${kp(sx,'💸 XP اتصرف في المتجر')}</div>
+  <div class="skg">${kp(tot&&tot.n,'👥 إجمالي اللاعبين')}${kp(dl,'🟢 نشطين النهارده')}${kp(avg,'📈 متوسط النشطين يوميًا')}${kp(sum(su),'🆕 لاعبين جدد ('+days+' يوم)')}${kp(sum(plays),'🎮 ألعاب اتلعبت')}${kp(sum(xpd),'⭐ XP اتوزّع')}${kp(sp,'🛒 مشتريات المتجر')}${kp(sx,'💸 GZ اتصرف في المتجر')+kp(gx,'🔄 GZ اتبدّلت ('+days+' يوم)')}</div>
   <div class="card"><b>🟢 اللاعبين النشطين يوميًا</b>${sbars(dau,keys)}</div>
   <div class="card"><b>🎮 عدد الألعاب يوميًا</b>${sbars(plays,keys)}</div>
   <div class="card"><b>🆕 تسجيلات جديدة يوميًا</b>${sbars(su,keys)}</div>
   <div class="card"><b>🏆 أكتر الألعاب لعبًا (${days} يوم)</b>${gr.map(([k,n])=>`<div class="wr"><span>${GI[k]} ${GN[k]}</span><div class="bar"><i style="width:${Math.round(n/gmx*100)}%"></i></div><b>${nf(n)}</b><em>${WING.has(k)?nf(GW[k]||0)+' فوز':''}</em></div>`).join('')||'<p class="muted">لسه مفيش بيانات ألعاب في الفترة دي</p>'}</div>
   <div class="card"><b>❌ أكتر الأسئلة اللي بتتغلط فيها (${days} يوم)</b><p class="muted" style="margin:4px 0">بالنسبة المئوية للغلط — لازم السؤال يتجاوب عليه 5 مرات على الأقل.</p>${qrows.map(x=>{const pc=Math.round(x.r*100);return `<div class="item"><div class="g">${x.m?`<span class="tag">${esc(QG[x.m.game]?.name||x.m.game)}</span> ${esc(x.m.q)}`:'<span class="muted">سؤال متغيّر أو محذوف</span>'}<div class="bar" style="margin-top:6px"><i style="width:${pc}%;background:var(--bad)"></i></div><div class="muted">غلط ${nf(x.w)} من ${nf(x.a)} • ${pc}%</div></div></div>`}).join('')||'<p class="muted">محتاج بيانات أكتر — لسه مفيش سؤال اتجاوب 5 مرات</p>'}</div>
   <div class="card"><b>🛍️ المتجر والاقتصاد</b><div class="skg">${kp(tot&&tot.xp,'⭐ إجمالي XP عند اللاعبين')}${kp(tot&&tot.sp,'💸 إجمالي XP اللي اتبدّل')}${kp(tot&&tot.gz,'🪙 إجمالي GZ اتصدّر')}${kp(tot&&tot.gs,'🛒 إجمالي GZ اتصرف')}</div><div class="muted">${tot&&tot.xp?'اللاعبين صرفوا '+Math.round(tot.sp/tot.xp*100)+'% من كل XP اتكسب':''}</div>
-  ${sell.map((x,i)=>`<div class="item"><span style="font-size:22px">${['🥇','🥈','🥉'][i]||i+1}</span>${shMini(x)}<div class="g"><b>${esc(x.name)}</b><div class="muted">اتباع ${nf(x.sold)} مرة • ~${nf((+x.sold)*iPrice(x))} XP</div></div></div>`).join('')||'<p class="muted" style="margin-top:8px">لسه مفيش مبيعات</p>'}</div>
+  ${sell.map((x,i)=>`<div class="item"><span style="font-size:22px">${['🥇','🥈','🥉'][i]||i+1}</span>${shMini(x)}<div class="g"><b>${esc(x.name)}</b><div class="muted">اتباع ${nf(x.sold)} مرة • ~${nf((+x.sold)*iPrice(x))} GZ</div></div></div>`).join('')||'<p class="muted" style="margin-top:8px">لسه مفيش مبيعات</p>'}</div>
   <div class="card"><b>⭐ أعلى 5 لاعبين في XP</b>${top.map((u,i)=>`<div class="item"><span style="font-size:22px">${['🥇','🥈','🥉'][i]||i+1}</span><span class="fav">${AVH(u.avatar,u.eq&&u.eq.frame)}</span><div class="g"><b>${NM(u.name,u)}${VF(u)}</b><div class="muted">Lv ${lvl(u.xp)} • ${nf(u.xp)} XP • ${nf(u.played||0)} لعبة</div></div></div>`).join('')}</div>`}
 ACT.stdays=el=>{SSD=+el.dataset.v||14;adminStats($('#at'))};
 ACT.strefresh=()=>adminStats($('#at'));
