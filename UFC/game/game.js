@@ -56,7 +56,7 @@ var K = { coins: 'gz_ufc_coins', owned: 'gz_ufc_owned', wins: 'gz_ufc_wins', los
 
  var S = {
  coins: rd(K.coins, 300),
- owned: rd(K.owned, ['islam', 'dern', 'pimblett']),
+ owned: rd(K.owned, ['islam', 'nickal', 'pimblett']),
  wins: rd(K.wins, 0),
  losses: rd(K.losses, 0),
  seen: rd(K.seen, 0),
@@ -64,7 +64,7 @@ var K = { coins: 'gz_ufc_coins', owned: 'gz_ufc_owned', wins: 'gz_ufc_wins', los
  diff: rd(K.diff, 'normal'),
  opp: rd(K.opp, 'gaethje')
  };
- if (!Array.isArray(S.owned)) S.owned = ['islam', 'dern', 'pimblett'];
+ if (!Array.isArray(S.owned)) S.owned = ['islam', 'nickal', 'pimblett'];
 
  function owns(id) {
  var d = byId(id);
@@ -121,7 +121,7 @@ var K = { coins: 'gz_ufc_coins', owned: 'gz_ufc_owned', wins: 'gz_ufc_wins', los
  foot = own ? '<span class="owned">OWNED</span>' : '<span class="lockTag">Locked in the store</span>';
  }
  return '<div class="card ' + (sel ? 'sel' : '') + ' ' + (locked ? 'locked' : '') + '" data-pick="' + d.id + '" data-mode="' + mode + '" role="button" tabindex="0">' +
- '<div class="port"><canvas width="160" height="130" data-port="' + d.id + '"></canvas><div class="ov">' + ov + '</div>' + lockIc + '</div>' +
+ '<div class="port"><img class="pimg" width="320" height="260" loading="lazy" decoding="async" alt="' + esc(d.name) + '" src="assets/' + d.id + '.webp" data-port="' + d.id + '"><div class="ov">' + ov + '</div>' + lockIc + '</div>' +
  '<div class="body">' +
  '<div class="nm">' + esc(d.name) + '</div>' +
  '<div class="nk">' + esc(d.nick) + '</div>' +
@@ -133,9 +133,21 @@ var K = { coins: 'gz_ufc_coins', owned: 'gz_ufc_owned', wins: 'gz_ufc_wins', los
  }
 
  function paintPortraits(root) {
- $$('canvas[data-port]', root).forEach(function (cv) {
- var d = byId(cv.getAttribute('data-port'));
- if (d) ART.drawPortrait(cv, d);
+ $$('[data-port]', root).forEach(function (el) {
+ var d = byId(el.getAttribute('data-port'));
+ if (!d) return;
+ if (el.tagName === 'CANVAS') { ART.drawPortrait(el, d); return; }
+ if (!el._pf) {
+ el._pf = 1;
+ el.addEventListener('error', function () {
+ var cv = document.createElement('canvas');
+ cv.width = 160; cv.height = 130;
+ cv.className = el.className;
+ cv.setAttribute('data-port', d.id);
+ if (el.parentNode) el.parentNode.replaceChild(cv, el);
+ ART.drawPortrait(cv, d);
+ });
+ }
  });
  }
 
@@ -377,6 +389,7 @@ var K = { coins: 'gz_ufc_coins', owned: 'gz_ufc_owned', wins: 'gz_ufc_wins', los
  /* ================= بدء النزال ================= */
  function startFight(me, opp) {
  cv = $('#cv'); ctx2d = cv.getContext('2d');
+ if (ART.preloadPortraits) ART.preloadPortraits([me, opp]);
  G = {
  a: mkFighter(me, 0), b: mkFighter(opp, 1),
  round: 1, clock: ROUND_TIME, t: 0, over: false, phase: 'intro',
