@@ -39,6 +39,7 @@
  <button class="btn" data-go="roster">FIGHTERS</button>
  <button class="btn" data-go="store">STORE</button>
  <button class="btn ghost" data-go="help">CONTROLS</button>
+ <button class="btn" data-go="online">ONLINE</button>
  </div>
  <div class="record" id="record"></div>
  </div>
@@ -108,6 +109,45 @@
  <div class="stickyCta"><button class="btn gold" data-go="menu">Got it, let us fight</button></div>
  </section>
 
+
+ <!-- ============ ONLINE ============ -->
+ <section id="scr-online" class="screen">
+ <div class="scrHead">
+ <h2>PLAY ONLINE</h2>
+ <p>Create a room and send the code to your friend, or join with the code they sent you. Free and peer to peer over the internet, no account needed.</p>
+ </div>
+ <div class="onWrap">
+ <div class="onCard">
+ <h3>Create a room</h3>
+ <button class="btn gold big" id="onCreate">CREATE ROOM</button>
+ <div class="onCode" id="onCode" hidden>
+ <span>Room code</span>
+ <b id="onCodeVal">-----</b>
+ <button class="btn ghost" id="onCopy">Copy code</button>
+ </div>
+ <p class="onHint" id="onHostHint"></p>
+ </div>
+ <div class="onCard">
+ <h3>Join a room</h3>
+ <input id="onJoinCode" class="onInput" maxlength="5" placeholder="CODE" autocomplete="off" spellcheck="false">
+ <button class="btn big" id="onJoin">JOIN ROOM</button>
+ <p class="onHint" id="onJoinHint"></p>
+ </div>
+ </div>
+ <div class="onBar">
+ <div class="onStatus" id="onStatus">Not connected</div>
+ <button class="btn ghost" id="onRetry" hidden>Retry</button>
+ </div>
+ <div class="onSides">
+ <div class="onSide"><span>You</span><b id="onPickMe">—</b></div>
+ <div class="vs">VS</div>
+ <div class="onSide"><span>Opponent</span><b id="onPickOpp">—</b></div>
+ </div>
+ <p class="onWait" id="onWait" hidden></p>
+ <h3 class="sech">Your fighter</h3>
+ <div class="grid" id="onGrid"></div>
+ <div class="stickyCta"><button class="btn gold big" id="onStart" hidden>START THE FIGHT</button></div>
+ </section>
  <!-- ============ النزال ============ -->
  <section id="scr-fight" class="screen fight">
  <div class="stage">
@@ -180,6 +220,8 @@
 <script src="roster.js"></script>
 <script src="audio.js"></script>
 <script src="art.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="net.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

@@ -288,3 +288,27 @@ p, li { text-align: left; }
 .dbtn:hover{border-color:rgba(200,220,255,.5)}
 .dbtn.on{background:linear-gradient(135deg,#ffb400,#ff7a00);color:#0b0b12;border-color:transparent;font-weight:700;
   box-shadow:0 0 18px rgba(255,180,0,.35)}
+
+/* ============ ONLINE ROOM ============ */
+.onWrap{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 14px}
+@media(max-width:720px){.onWrap{grid-template-columns:1fr}}
+.onCard{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.onCard h3{margin:0;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:#cfe0ff}
+.onCard .btn{width:100%;justify-content:center}
+.onCode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(255,208,74,.08);border:1px solid rgba(255,208,74,.35);border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box}
+.onCode span{font-size:12px;color:#a9b6d6;text-transform:uppercase;letter-spacing:.08em}
+.onCode b{font-size:26px;letter-spacing:.22em;color:#ffd24a;font-family:ui-monospace,Menlo,Consolas,monospace}
+.onCode .btn{width:auto;margin-inline-start:auto;padding:6px 12px;font-size:12px}
+.onInput{width:100%;box-sizing:border-box;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);border-radius:12px;color:#fff;font-size:24px;letter-spacing:.3em;text-align:center;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase}
+.onInput::placeholder{color:#5a6786;letter-spacing:.2em}
+.onHint{margin:0;font-size:12px;color:#8e9bbd;min-height:14px}
+.onBar{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.onStatus{flex:1;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font-size:14px;color:#c9d4ee}
+.onStatus.ok{border-color:rgba(74,222,128,.45);color:#9df3b6;background:rgba(74,222,128,.08)}
+.onStatus.bad{border-color:rgba(255,106,74,.5);color:#ffb3a1;background:rgba(255,106,74,.1)}
+.onStatus.wait{border-color:rgba(255,208,74,.45);color:#ffe09a;background:rgba(255,208,74,.08)}
+.onSides{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.onSide{flex:1;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+.onSide span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8e9bbd}
+.onSide b{font-size:17px;color:#fff}
+.onWait{margin:0 0 10px;color:#ffe09a;font-size:13px}

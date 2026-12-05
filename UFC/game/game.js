@@ -97,6 +97,7 @@ var K = { coins: 'gz_ufc_coins', owned: 'gz_ufc_owned', wins: 'gz_ufc_wins', los
  window.scrollTo(0, 0);
  if (name === 'roster') renderRoster();
  if (name === 'store') renderStore();
+ if (name === 'online') renderOnline();
  if (name === 'menu') renderMenu();
  if (name === 'fight') { /* canvas مدار من اللوب */ }
  }
@@ -213,7 +214,14 @@ var K = { coins: 'gz_ufc_coins', owned: 'gz_ufc_owned', wins: 'gz_ufc_wins', los
  var v = go.getAttribute('data-go');
  AU.click();
  if (v === 'quick') return quickFight();
- if (v === 'rematch') return quickFight();
+ if (v === 'rematch') {
+ if (window.NET && NET.connected) {
+ if (NET.role === 'host') { NET.sendRematch(); NET.sendStart(NET.myPick, NET.oppPick); startOnline(NET.myPick, NET.oppPick); }
+ else toast('Waiting for the host to start the next fight');
+ return;
+ }
+ return quickFight();
+ }
  return show(v);
  }
  var tab = e.target.closest ? e.target.closest('[data-tab]') : null;
@@ -230,6 +238,7 @@ var K = { coins: 'gz_ufc_coins', owned: 'gz_ufc_owned', wins: 'gz_ufc_wins', los
  var pick = e.target.closest ? e.target.closest('[data-pick]') : null;
  if (pick && !pick.classList.contains('locked')) {
  var id = pick.getAttribute('data-pick'), mode = pick.getAttribute('data-mode');
+ if (mode === 'netpick') { if (window.NET) NET.sendPick(id); renderOnline(); return; }
  if (mode === 'me') { if (!owns(id)) return toast('That fighter is locked. Buy him in the store.'); S.me = id; }
  else if (mode === 'opp') { S.opp = id; }
  else if (mode === 'menu') { if (owns(id)) { S.me = id; } quickFight(); return; }
@@ -310,12 +319,22 @@ var K = { coins: 'gz_ufc_coins', owned: 'gz_ufc_owned', wins: 'gz_ufc_wins', los
  f.state = s; f.st = dur || 0; f.hitDone = false;
  }
 
- function announce(txt, dur, big) {
+ function showMsg(txt, dur, big) {
  var el = $('#announce');
+ if (!el) return;
  el.innerHTML = '<b>' + esc(txt) + '</b>';
  el.classList.toggle('big', !!big);
  el.classList.add('show');
  G.msgT = dur || 1.2;
+ }
+
+ function announce(txt, dur, big) {
+ if (!G) return;
+ showMsg(txt, dur, big);
+ if (window.NET && NET.role === 'host' && NET.connected) {
+ netMsgSeq++;
+ NET.msg = { txt: txt, dur: dur || 1.2, big: !!big, seq: netMsgSeq };
+ }
  }
 
  // صوت المعلق: صوت صناعي من المتصفح (مش تسجيل ولا تقليد لصوت حد)
@@ -746,7 +765,9 @@ var K = { coins: 'gz_ufc_coins', owned: 'gz_ufc_owned', wins: 'gz_ufc_wins', los
  /* ================= إنهاء النزال ================= */
  function finish(method, winner) {
  if (G.over) return;
+ if (window.NET && NET.role === 'guest' && !NET.applying) return;
  G.over = true; G.phase = 'over';
+ if (window.NET && NET.role === 'host' && NET.connected) NET.sendEnd(method, winner.side);
  G.result = { method: method, winner: winner.side, round: G.round, time: ROUND_TIME - G.clock };
  var loser = winner === G.a ? G.b : G.a;
  setState(loser, 'ko');
@@ -803,7 +824,7 @@ var K = { coins: 'gz_ufc_coins', owned: 'gz_ufc_owned', wins: 'gz_ufc_wins', los
  G.clock -= dt;
  if (G.clock <= 0) { G.clock = 0; endRound(); }
  else {
- aiUpdate(G.b, G.a, dt);
+ if (window.NET && NET.role === 'host') netDrive(G.b, G.a, dt); else aiUpdate(G.b, G.a, dt);
  updateFighter(G.a, G.b, dt);
  updateFighter(G.b, G.a, dt);
  updateSub(dt);
@@ -851,7 +872,7 @@ var K = { coins: 'gz_ufc_coins', owned: 'gz_ufc_owned', wins: 'gz_ufc_wins', los
  // الBLOCK
  if (f.ctrl.block) { if (f.state !== 'block') f.state = 'block'; }
  else if (f.state === 'block') f.state = 'idle';
- var dir = (f.ctrl.r ? 1 : 0) - (f.ctrl.l ? 1 : 0);
+ var dir = ((f.ctrl.r || f.ctrl.right) ? 1 : 0) - ((f.ctrl.l || f.ctrl.left) ? 1 : 0);
  var speed = 300 * (f.stam >25 ? 1 : 0.72) * (f.state === 'block' ? 0.34 : 1);
  if (dir) {
  f.x += dir * speed * dt;
@@ -1176,8 +1197,11 @@ var K = { coins: 'gz_ufc_coins', owned: 'gz_ufc_owned', wins: 'gz_ufc_wins', los
  if (!G.last) G.last = now;
  var raw = Math.min(0.05, Math.max(0, now - G.last));
  G.last = now;
- update(raw * G.timeScale);
+ if (window.NET && NET.role === 'guest') netGuestTick(raw);
+ else update(raw * G.timeScale);
  drawFrame();
+ if (window.NET && NET.role === 'host') netPublish();
+ if (window.NET && NET.role === 'guest' && G.a) NET.pump(G.a.ctrl);
  G.raf = requestAnimationFrame(loop);
  }
 
@@ -1223,7 +1247,13 @@ var K = { coins: 'gz_ufc_coins', owned: 'gz_ufc_owned', wins: 'gz_ufc_wins', los
  if (!G || cur !== 'fight' || G.over) return;
  var f = G.a;
  if (name === 'left' || name === 'right') { f.ctrl[name] = down; return; }
- if (name === 'block') { f.ctrl.block = down; if (down) act(f, 'block'); return; }
+ if (name === 'block') {
+ f.ctrl.block = down;
+ if (window.NET && NET.role === 'guest') return;
+ if (down) act(f, 'block');
+ return;
+ }
+ if (window.NET && NET.role === 'guest') { NET.input(name, down); return; }
  if (down) act(f, name);
  }
 
@@ -1303,11 +1333,141 @@ var K = { coins: 'gz_ufc_coins', owned: 'gz_ufc_owned', wins: 'gz_ufc_wins', los
  stick.addEventListener('contextmenu', function (e) { e.preventDefault(); });
  }
 
+ /* ================= أونلاين ================= */
+ var netMsgSeq = 0, netLastMsg = 0;
+
+ function packF(f) {
+ var p = f.pose;
+ return [Math.round(f.x), Math.round(f.hp * 10) / 10, Math.round(f.stam * 10) / 10, f.state,
+ Math.round(f.st * 100) / 100, Math.round(f.flash * 100) / 100, Math.round(f.walk * 100) / 100,
+ f.kd, Math.round(f.fat * 100) / 100,
+ Math.round(p.lean * 1000) / 1000, Math.round(p.headTilt * 1000) / 1000, Math.round(p.rot * 1000) / 1000,
+ Math.round(p.scale * 1000) / 1000, Math.round(p.yOff),
+ Math.round(p.handF.x), Math.round(p.handF.y), Math.round(p.handB.x), Math.round(p.handB.y),
+ Math.round(p.footF.x), Math.round(p.footF.y), Math.round(p.footB.x), Math.round(p.footB.y)];
+ }
+
+ function netPublish() {
+ var N = window.NET;
+ if (!N || !G || !N.connected) return;
+ var now = performance.now();
+ if (now - (N.lastPub || 0) < 62) return;
+ N.lastPub = now;
+ var sub = null;
+ if (G.sub) sub = { att: G.sub.att === G.a ? 0 : 1, m: Math.round(G.sub.meter), t: Math.round(G.sub.t * 10) / 10 };
+ var msg = null;
+ if (N.msg && N.msg.seq !== N.lastSentMsg) { N.lastSentMsg = N.msg.seq; msg = N.msg; }
+ N.conn.send({ t: 's', a: packF(G.a), b: packF(G.b), c: Math.round(G.clock * 10) / 10, r: G.round,
+ p: G.phase, o: G.over ? 1 : 0, s: sub, m: msg });
+ }
+
+ function lerpTo(cur, target, k) { return cur + (target - cur) * k; }
+
+ function netApplyF(f, d, k) {
+ f.hp = d[1]; f.stam = d[2];
+ if (f.state !== d[3]) { f.state = d[3]; f.st = d[4]; }
+ f.flash = d[5]; f.walk = d[6]; f.kd = d[7]; f.fat = d[8];
+ f.x = lerpTo(f.x, d[0], k);
+ var p = f.pose;
+ p.lean = lerpTo(p.lean, d[9], k); p.headTilt = lerpTo(p.headTilt, d[10], k);
+ p.rot = lerpTo(p.rot, d[11], k); p.scale = lerpTo(p.scale, d[12], k); p.yOff = lerpTo(p.yOff, d[13], k);
+ p.handF.x = lerpTo(p.handF.x, d[14], k); p.handF.y = lerpTo(p.handF.y, d[15], k);
+ p.handB.x = lerpTo(p.handB.x, d[16], k); p.handB.y = lerpTo(p.handB.y, d[17], k);
+ p.footF.x = lerpTo(p.footF.x, d[18], k); p.footF.y = lerpTo(p.footF.y, d[19], k);
+ p.footB.x = lerpTo(p.footB.x, d[20], k); p.footB.y = lerpTo(p.footB.y, d[21], k);
+ }
+
+ function netGuestTick(dt) {
+ var N = window.NET;
+ if (!G) return;
+ if (!N || !N.snap) { updateHUD(); return; }
+ var s = N.snap, k = Math.min(1, dt * 18);
+ netApplyF(G.a, s.b, k);
+ netApplyF(G.b, s.a, k);
+ G.clock = s.c; G.round = s.r; G.phase = s.p;
+ if (s.m && s.m.seq !== netLastMsg) { netLastMsg = s.m.seq; showMsg(s.m.txt, s.m.dur, s.m.big); }
+ if (G.msgT > 0) { G.msgT -= dt; if (G.msgT <= 0) { var el = $('#announce'); if (el) el.classList.remove('show'); } }
+ if (s.s) {
+ $('#subWrap').classList.add('show');
+ $('#subFill').style.width = clamp(s.s.m, 0, 100) + '%';
+ var mine = s.s.att === 1;
+ $('#subTitle').textContent = 'CHOKE! ' + (mine ? 'Tap GRAPPLE fast' : 'Tap BLOCK to escape');
+ $('#subHint').textContent = mine ? 'GRAPPLE = tighten the choke' : 'BLOCK = fight it';
+ } else {
+ $('#subWrap').classList.remove('show');
+ }
+ updateHUD();
+ }
+
+ function netDrive(f, opp, dt) {
+ var N = window.NET;
+ var r = N.remote || {};
+ f.ctrl.l = !!r.l; f.ctrl.r = !!r.r;
+ if (r.b && f.state !== 'block') act(f, 'block');
+ f.ctrl.block = !!r.b;
+ var q = N.takeActs ? N.takeActs() : [];
+ for (var i = 0; i < q.length; i++) act(f, q[i]);
+ f.st -= dt;
+ f.flash = Math.max(0, f.flash - dt * 3.5);
+ f.cdSpecial = Math.max(0, f.cdSpecial - dt);
+ f.comboT = Math.max(0, (f.comboT || 0) - dt);
+ }
+
+ function renderOnline() {
+ var grid = $('#onGrid');
+ if (!grid) return;
+ if (window.NET && NET.renderPicks) NET.renderPicks();
+ var list = ROSTER.filter(function (d) { return owns(d.id); });
+ grid.innerHTML = list.map(function (d) {
+ var on = window.NET && NET.myPick === d.id;
+ return cardHTML(d, on ? 'me' : 'netpick');
+ }).join('');
+ paintPortraits(grid);
+ }
+
+ function startOnline(hostId, guestId) {
+ var host = byId(hostId), guest = byId(guestId);
+ if (!host || !guest) { toast('That fighter is not in the roster'); return; }
+ if (window.NET && NET.role === 'guest') startFight(guest, host);
+ else startFight(host, guest);
+ }
+
+ function bindOnline() {
+ var N = window.NET;
+ if (!N) return;
+ N.hooks.onStart = function (hostId, guestId) { startOnline(hostId, guestId); };
+ N.hooks.onEnd = function (method, side) {
+ if (!G) return;
+ N.applying = true;
+ finish(method, side === 0 ? G.b : G.a);
+ N.applying = false;
+ };
+ N.hooks.onClose = function () {
+ if (G && cur === 'fight') {
+ if (G.raf) { cancelAnimationFrame(G.raf); G.raf = 0; }
+ G = null;
+ toast('Opponent left the room');
+ show('online');
+ }
+ };
+ N.hooks.onRematch = function () { if (cur === 'result') toast('Host is starting the next fight'); };
+ N.hooks.onPick = function () { renderOnline(); };
+ N.hooks.onReady = function () { renderOnline(); };
+ var st = $('#onStart');
+ if (st) st.addEventListener('click', function () {
+ if (!N.myPick || !N.oppPick) return;
+ N.sendStart(N.myPick, N.oppPick);
+ startOnline(N.myPick, N.oppPick);
+ });
+ N.renderPicks();
+ }
+
  /* ================= التهيئة ================= */
  function init() {
  renderMenu(); renderHelp();
  bindPad();
  bindStick();
+ bindOnline();
  $('#coins').textContent = S.coins;
  $('#soundBtn').addEventListener('click', function () {
  AU.init();
@@ -1334,6 +1494,7 @@ var K = { coins: 'gz_ufc_coins', owned: 'gz_ufc_owned', wins: 'gz_ufc_wins', los
  $('#exitFight').addEventListener('click', function () {
  if (G && G.raf) { cancelAnimationFrame(G.raf); G.raf = 0; }
  G = null;
+ if (window.NET && NET.role) { NET.reset(); show('online'); return; }
  show('menu');
  });
  // أول مرة: نعرض CONTROLS
