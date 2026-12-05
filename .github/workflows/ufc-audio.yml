@@ -1,0 +1,31 @@
+name: UFC audio
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild and place the audio
+        run: |
+          set -e
+          cat _audio/a.b64.* > /tmp/a.b64
+          base64 -d /tmp/a.b64 > /tmp/a.mp3
+          sha=$(sha256sum /tmp/a.mp3 | cut -d' ' -f1)
+          echo "sha256: $sha"
+          echo "size: $(stat -c%s /tmp/a.mp3)"
+          if [ "$sha" != "a72a30ea125739e1faeab8a19aa35b0d8627577a21c87c77bfe02af23e57dcce" ]; then echo "CHECKSUM MISMATCH"; exit 1; fi
+          mkdir -p UFC/assets
+          cp /tmp/a.mp3 UFC/assets/setup_audio.mp3
+          rm -rf _audio
+          git rm -q -f .github/workflows/ufc-audio.yml
+          git config user.name "ahmadyalieltanash63-ai"
+          git config user.email "ahmadyalieltanash63-ai@users.noreply.github.com"
+          git add -A
+          git commit -m "UFC: add the set-up audio asset (setup_audio.mp3)"
+          for i in 1 2 3 4 5; do
+            git pull --rebase -q origin main && git push && break || sleep 5
+          done
+          git log --oneline -1
