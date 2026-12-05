@@ -312,3 +312,5 @@ p, li { text-align: left; }
 .onSide span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8e9bbd}
 .onSide b{font-size:17px;color:#fff}
 .onWait{margin:0 0 10px;color:#ffe09a;font-size:13px}
+
+[hidden]{display:none!important}

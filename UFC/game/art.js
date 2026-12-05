@@ -53,7 +53,9 @@ window.UFC_Art = (function () {
     ctx.fill();
   }
 
-  function drawArena(ctx, t, hype) {
+  var arenaCache = null, arenaHype = -1, baking = false;
+
+  function drawArenaFull(ctx, t, hype) {
     var w = ctx.canvas.width, h = ctx.canvas.height;
     var hz = GROUND - h * 0.46;
     if (!motes) initMotes();
@@ -148,7 +150,7 @@ window.UFC_Art = (function () {
     }
 
     // غبار طاير
-    for (var m = 0; m < motes.length; m++) {
+    if (!baking) for (var m = 0; m < motes.length; m++) {
       var mo = motes[m];
       var mx = ((mo.x + t * 0.004 * mo.s) % 1) * w;
       var my = (mo.y + Math.sin(t * 0.6 + mo.p) * 0.01) * h * 0.8;
@@ -164,6 +166,35 @@ window.UFC_Art = (function () {
     ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
 
     // وميض الحماس
+    if (hype > 0.45) {
+      ctx.fillStyle = 'rgba(190,215,255,' + ((hype - 0.45) * 0.10).toFixed(3) + ')';
+      ctx.fillRect(0, 0, w, h);
+    }
+  }
+
+  /* الأرينا ثابتة: نرسمها مرة واحدة على كانفاس خارجي، وكل فريم نلصقها + حركة خفيفة فوقها */
+  function drawArena(ctx, t, hype) {
+    var w = ctx.canvas.width, h = ctx.canvas.height;
+    var bucket = Math.round(hype * 4) / 4;
+    if (!arenaCache || arenaCache.width !== w || arenaCache.height !== h || arenaHype !== bucket) {
+      var c = arenaCache || document.createElement('canvas');
+      c.width = w; c.height = h;
+      var x2 = c.getContext('2d');
+      baking = true;
+      drawArenaFull(x2, 0, bucket);
+      baking = false;
+      arenaCache = c; arenaHype = bucket;
+    }
+    ctx.drawImage(arenaCache, 0, 0);
+    if (!motes) initMotes();
+    for (var m = 0; m < motes.length; m++) {
+      var mo = motes[m];
+      var mx = ((mo.x + t * 0.004 * mo.s) % 1) * w;
+      var my = (mo.y + Math.sin(t * 0.6 + mo.p) * 0.01) * h * 0.8;
+      var al = 0.10 + 0.22 * (0.5 + 0.5 * Math.sin(t * 1.3 + mo.p));
+      ctx.fillStyle = 'rgba(200,224,255,' + al.toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(mx, my, mo.r, 0, 6.3); ctx.fill();
+    }
     if (hype > 0.45) {
       ctx.fillStyle = 'rgba(190,215,255,' + ((hype - 0.45) * 0.10).toFixed(3) + ')';
       ctx.fillRect(0, 0, w, h);
