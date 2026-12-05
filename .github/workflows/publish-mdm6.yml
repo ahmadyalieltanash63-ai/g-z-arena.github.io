@@ -1,0 +1,38 @@
+name: Publish MDM update 199
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch, verify and place the APK
+        run: |
+          set -e
+          UA="Mozilla/5.0"
+          landing="https://tmpfiles.org/wrA5zBAtyEYV/tab_unlocker_mdm-1.99-code101-3ece56c1.apk"
+          html=$(curl -sSL -A "$UA" --retry 3 "$landing")
+          dl=$(printf "%s" "$html" | grep -oE "https://tmpfiles[.]org/dl/[^\"]+" | head -1)
+          echo "download url: $dl"
+          test -n "$dl"
+          curl -sSL -A "$UA" --retry 3 -o /tmp/apk "$dl"
+          sha=$(sha256sum /tmp/apk | cut -d" " -f1)
+          size=$(stat -c%s /tmp/apk)
+          echo "sha256: $sha"
+          echo "size: $size"
+          if [ "$sha" != "6d28f0dfe0e06c1b9627c01f081c72e5827fce4df3ce3b792234a684990a7502" ]; then echo "CHECKSUM MISMATCH"; exit 1; fi
+          if [ "$size" != "18863569" ]; then echo "SIZE MISMATCH"; exit 1; fi
+          mkdir -p tab-unlocker-mdm
+          cp /tmp/apk tab-unlocker-mdm/tab_unlocker_mdm-1.99-code101.apk
+          printf "%s" "{\"versionName\":\"1.99\",\"versionCode\":101,\"sha256\":\"6d28f0dfe0e06c1b9627c01f081c72e5827fce4df3ce3b792234a684990a7502\",\"size\":18863569,\"apkUrl\":\"https://raw.githubusercontent.com/ahmadyalieltanash63-ai/g-z-arena.github.io/main/tab-unlocker-mdm/tab_unlocker_mdm-1.99-code101.apk\"}" > tab-unlocker-mdm/update.json
+          git rm -q -f .github/workflows/publish-mdm6.yml
+          git config user.name "ahmadyalieltanash63-ai"
+          git config user.email "ahmadyalieltanash63-ai@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish TAB UNLOCKER MDM 1.99 APK"
+          for i in 1 2 3 4 5; do
+            git pull --rebase -q origin main && git push && break || sleep 5
+          done
+          git log --oneline -1
