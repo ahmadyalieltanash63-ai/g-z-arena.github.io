@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">TAB UNLOCKER MDM</string>
+  <string name="admin_label">TAB UNLOCKER MDM device manager</string>
+  <string name="admin_description">Local device manager. If you allow it, this app can disable the camera. As Device Owner it can also freeze apps, block uninstalling, block USB data and turn on restrictions. It has no remote control and no wipe feature, and sends nothing off this phone.</string>
+  <string name="admin_explanation">TAB UNLOCKER MDM will be able to: disable the camera on this phone. As Device Owner (set up with adb) it can also freeze apps, block uninstalling, block USB data and set restrictions. It cannot wipe the phone, lock it remotely, read your data or send anything off this phone.</string>
+  <string name="admin_disable_warning">Deactivating removes the camera control. Frozen apps stay frozen until you unfreeze them in the app.</string>
+</resources>

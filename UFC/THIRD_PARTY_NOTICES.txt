@@ -1,0 +1,6 @@
+TAB UNLOCKER MDM bundles these third-party components (binaries are in the APK; unmodified):
+1. libadb-android 3.1.1 - https://github.com/MuntashirAkon/libadb-android - dual GPL-3.0-or-later OR Apache-2.0. Used under Apache-2.0.
+2. spake2-android 2.2.1 - https://github.com/MuntashirAkon/spake2-java - LGPL-3.0. Unmodified, separate native library and jar, replaceable.
+3. Conscrypt 2.5.3 - https://github.com/google/conscrypt - Apache-2.0.
+4. Bouncy Castle bcprov-jdk15to18 1.81 - https://www.bouncycastle.org - MIT-style license.
+The source in com.tb.factoryreset is original. No code or assets from Alliance Shield X were used.

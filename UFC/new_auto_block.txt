@@ -1,0 +1,99 @@
+  int num(EditText e) { try { return Integer.parseInt(e.getText().toString().trim()); } catch (Exception x) { return 0; } }
+
+  String pairStatus() {
+    boolean paired = Activator.isPaired(this);
+    String s = paired ? "Pairing: paired" : "Pairing: not paired yet";
+    String when = Activator.pairedWhen(this);
+    if (paired && !when.isEmpty()) s += " (" + when + ")";
+    if (isOwner()) s += "   |   Device Owner: active";
+    return s;
+  }
+
+  /** PAIR: pairing only. The result is stored on the phone, so ACTIVATE can be retried on its own. */
+  void startPair() {
+    Activator.log("");
+    Activator.log("PAIR pressed.");
+    if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+      Activator.log("Asking for permission to show notifications...");
+      requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 7);
+      return;
+    }
+    continuePair();
+  }
+  @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+    super.onRequestPermissionsResult(code, perms, res);
+    if (code != 7) return;
+    boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
+    Activator.log(ok ? "Notification permission granted." : "Notification permission denied. The notification will not show; type the code in the fields on this screen instead.");
+    continuePair();
+  }
+  void continuePair() {
+    try {
+      android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+      if (!nm.areNotificationsEnabled()) {
+        Activator.log("Notifications are blocked for this app. Opening its notification settings: turn them on, then tap PAIR again. Or type the code in the fields on this screen.");
+        try { startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())); } catch (Throwable e) {}
+        return;
+      }
+      Activator.log("Starting the pairing watcher...");
+      try { Activator.startPairingWatch(this); } catch (Throwable e) { Activator.log("Could not start discovery: " + e.getClass().getSimpleName() + ": " + e.getMessage() + ". Use the fields on this screen."); }
+      boolean ok = Activator.post(this, "Pairing code needed", "Open Wireless debugging > Pair device with pairing code, then tap Enter pairing code.", true);
+      Activator.log(ok ? "Notification posted. After the pairing popup opens, pull down the notification shade and tap Enter pairing code." : "The notification did not show. Type the code in the fields on this screen.");
+      openWireless();
+    } catch (Throwable e) {
+      Activator.log("PAIR failed to start: " + e.getClass().getSimpleName() + ": " + e.getMessage());
+    }
+  }
+
+  void showAuto() {
+    page("Activate on this phone");
+    root.addView(text("Uses Wireless debugging (Android 11 or newer) on this same phone. No computer. Wi-Fi must be connected.", 13, false), lp(4));
+    LinearLayout a = card("1. Remove accounts", "Android only allows Device Owner with no accounts on the phone. Remove Google, Samsung and other accounts first. You can add them back after.");
+    a.addView(btn("Open accounts settings", v -> { try { startActivity(new Intent(Settings.ACTION_SYNC_SETTINGS)); } catch (Exception e) { toast("Open Settings > Accounts"); } }), lp(6));
+    LinearLayout b = card("2. Turn on Wireless debugging", "Developer options > Wireless debugging. If Developer options is hidden, tap Build number 7 times in About phone.");
+    b.addView(btn("Open Developer options", v -> { try { startActivity(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)); } catch (Exception e) { toast("Open Settings > Developer options"); } }), lp(6));
+
+    LinearLayout c = card("3. PAIR (once)", "Pairing links this app to the phone's own debugging port and is saved on the phone. Do it once. ACTIVATE reuses it, so a failed activation never asks for the code again.");
+    final TextView status = text(pairStatus(), 14, true);
+    status.setTextColor(Activator.isPaired(this) ? TXT : WARN);
+    status.setPadding(0, dp(6), 0, dp(6));
+    c.addView(status);
+    c.addView(btn("PAIR", v -> startPair()), lp(6));
+    c.addView(text("When the phone is ready a notification appears: type the 6-digit code from the pairing popup there. You can also type the port and code below.", 12, false), lp(8));
+    final EditText pp = field("Pairing port (from the popup)", true), pc = field("Pairing code", true);
+    c.addView(pp, lp(6)); c.addView(pc, lp(6));
+    final Button pairGo = btn("Pair with these values", null);
+    c.addView(pairGo, lp(10));
+
+    LinearLayout d = card("4. ACTIVATE", "Connects with the pairing from step 3 and runs set-device-owner. Tap it again as often as you need; it never asks for the pairing code.");
+    final Button act = btn("ACTIVATE", null);
+    d.addView(act, lp(6));
+    final EditText cp = field("Connect port (leave empty to find it)", true);
+    d.addView(cp, lp(10));
+
+    LinearLayout e = card("Log (updates here)", null);
+    final TextView log = text(Activator.logText().isEmpty() ? "Nothing yet. Tap PAIR first." : Activator.logText(), 12, false);
+    log.setTypeface(android.graphics.Typeface.MONOSPACE); log.setTextIsSelectable(true); e.addView(log);
+
+    pairGo.setOnClickListener(v -> {
+      final int port = num(pp); final String code = pc.getText().toString();
+      pairGo.setEnabled(false);
+      new Thread(() -> { Activator.runPair(getApplicationContext(), port, code); ui.post(() -> pairGo.setEnabled(true)); }).start();
+    });
+    act.setOnClickListener(v -> {
+      final int port = num(cp);
+      act.setEnabled(false);
+      Activator.log("");
+      Activator.log("ACTIVATE pressed.");
+      if (!Activator.isPaired(this)) Activator.log("No pairing is recorded on this phone. Trying anyway; if the phone asks for pairing, tap PAIR first.");
+      new Thread(() -> { Activator.runActivate(getApplicationContext(), port); ui.post(() -> act.setEnabled(true)); }).start();
+    });
+    Activator.listener = () -> {
+      log.setText(Activator.logText().isEmpty() ? "Nothing yet. Tap PAIR first." : Activator.logText());
+      status.setText(pairStatus());
+      status.setTextColor(Activator.isPaired(this) ? TXT : WARN);
+      if (isOwner() && act.isEnabled()) { act.setEnabled(false); toast("Device Owner active"); }
+    };
+    Button t = btn("Use the Termux guide instead", v -> showSetup()); t.setBackground(round(CARD, 12)); t.setTextColor(ACC); root.addView(t, lp(14));
+  }
+

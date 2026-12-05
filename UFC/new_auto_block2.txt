@@ -1,0 +1,238 @@
+  void showAuto() {
+    page("Activate on this phone");
+    root.addView(text("Uses Wireless debugging (Android 11 or newer) on this same phone. No computer. Wi-Fi must be connected.", 13, false), lp(4));
+    LinearLayout a = card("1. Remove accounts", "Android only allows Device Owner with no accounts on the phone. Remove Google, Samsung and other accounts first. You can add them back after.");
+    a.addView(btn("Open accounts settings", v -> { try { startActivity(new Intent(Settings.ACTION_SYNC_SETTINGS)); } catch (Exception e) { toast("Open Settings > Accounts"); } }), lp(6));
+    LinearLayout b = card("2. Turn on Wireless debugging", "Developer options > Wireless debugging. If Developer options is hidden, tap Build number 7 times in About phone.");
+    b.addView(btn("Open Developer options", v -> { try { startActivity(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)); } catch (Exception e) { toast("Open Settings > Developer options"); } }), lp(6));
+
+    LinearLayout c = card("3. PAIR (once)", "Pairing links this app to the phone's own debugging port and is saved on the phone. Do it once. ACTIVATE reuses it, so a failed activation never asks for the code again.");
+    final TextView status = text(pairStatus(), 14, true);
+    status.setTextColor(Activator.isPaired(this) ? TXT : WARN);
+    status.setPadding(0, dp(6), 0, dp(6));
+    c.addView(status);
+    c.addView(btn("PAIR", v -> startPair()), lp(6));
+    final ProgressBar pairBusy = busyBar();
+    pairBusy.setVisibility(Activator.isWatching() ? View.VISIBLE : View.GONE);
+    c.addView(pairBusy, lp(2));
+    c.addView(text("When the phone is ready a notification appears: type the 6-digit code from the pairing popup there. You can also type the port and code below.", 12, false), lp(8));
+    final EditText pp = field("Pairing port (from the popup)", true), pc = field("Pairing code", true);
+    c.addView(pp, lp(6)); c.addView(pc, lp(6));
+    final Button pairGo = btn("Pair with these values", null);
+    c.addView(pairGo, lp(10));
+
+    LinearLayout d = card("4. ACTIVATE", "Connects with the pairing from step 3 and runs set-device-owner. Tap it again as often as you need; it never asks for the pairing code.");
+    final Button act = btn("ACTIVATE", null);
+    d.addView(act, lp(6));
+    final ProgressBar actBusy = busyBar();
+    d.addView(actBusy, lp(2));
+    final EditText cp = field("Connect port (leave empty to find it)", true);
+    d.addView(cp, lp(10));
+
+    LinearLayout e = card("Log (updates here)", null);
+    final TextView log = text(Activator.logText().isEmpty() ? "Nothing yet. Tap PAIR first." : Activator.logText(), 12, false);
+    log.setTypeface(android.graphics.Typeface.MONOSPACE); log.setTextIsSelectable(true); e.addView(log);
+
+    pairGo.setOnClickListener(v -> {
+      final int port = num(pp); final String code = pc.getText().toString();
+      pairGo.setEnabled(false); pairGo.setText("PAIRING ..."); pairGo.animate().alpha(0.6f).setDuration(120).start();
+      pairBusy.setVisibility(View.VISIBLE);
+      new Thread(() -> {
+        Activator.runPair(getApplicationContext(), port, code);
+        ui.post(() -> {
+          pairGo.setEnabled(true); pairGo.setText("Pair with these values");
+          pairGo.animate().alpha(1f).setDuration(150).start();
+          pairBusy.setVisibility(Activator.isWatching() ? View.VISIBLE : View.GONE);
+          Runnable l = Activator.listener; if (l != null) l.run();
+        });
+      }).start();
+    });
+    act.setOnClickListener(v -> {
+      final int port = num(cp);
+      act.setEnabled(false); act.setText("ACTIVATING ..."); act.animate().alpha(0.6f).setDuration(120).start();
+      actBusy.setVisibility(View.VISIBLE);
+      Activator.log("");
+      Activator.log("ACTIVATE pressed.");
+      if (!Activator.isPaired(this)) Activator.log("No pairing is recorded on this phone. Trying anyway; if the phone asks for pairing, tap PAIR first.");
+      new Thread(() -> {
+        Activator.runActivate(getApplicationContext(), port);
+        ui.post(() -> {
+          act.setEnabled(true); act.setText("ACTIVATE");
+          act.animate().alpha(1f).setDuration(150).start();
+          actBusy.setVisibility(View.GONE);
+          Runnable l = Activator.listener; if (l != null) l.run();
+        });
+      }).start();
+    });
+    Activator.listener = () -> {
+      log.setText(Activator.logText().isEmpty() ? "Nothing yet. Tap PAIR first." : Activator.logText());
+      status.setText(pairStatus());
+      status.setTextColor(Activator.isPaired(this) ? TXT : WARN);
+      if (Activator.isWatching()) pairBusy.setVisibility(View.VISIBLE);
+      else if (pairGo.isEnabled()) pairBusy.setVisibility(View.GONE);
+      if (isOwner() && act.isEnabled()) { act.setEnabled(false); toast("Device Owner active"); }
+    };
+    Button q = sbtn("Provision by QR (new or reset phone)", v -> showQr());
+    root.addView(q, lp(14));
+    Button t = sbtn("Use the Termux guide instead", v -> showSetup());
+    root.addView(t, lp(8));
+  }
+
+  // ---------------------------------------------------------------- QR provisioning
+
+  /** SHA-256 of the installed APK, as URL-safe base64 without padding (what provisioning expects). */
+  String apkChecksum() {
+    try {
+      java.io.File f = new java.io.File(getApplicationInfo().sourceDir);
+      java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+      java.io.FileInputStream in = new java.io.FileInputStream(f);
+      byte[] buf = new byte[8192];
+      int n;
+      while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+      in.close();
+      return android.util.Base64.encodeToString(md.digest(),
+        android.util.Base64.URL_SAFE | android.util.Base64.NO_WRAP | android.util.Base64.NO_PADDING);
+    } catch (Throwable e) { return null; }
+  }
+
+  /** SHA-256 of this APK's signing certificate, URL-safe base64 without padding. */
+  String signatureChecksum() {
+    try {
+      PackageInfo pi = pm.getPackageInfo(getPackageName(), PackageManager.GET_SIGNING_CERTIFICATES);
+      byte[] sig = pi.signingInfo.getApkContentsSigners()[0].toByteArray();
+      java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+      return android.util.Base64.encodeToString(md.digest(sig),
+        android.util.Base64.URL_SAFE | android.util.Base64.NO_WRAP | android.util.Base64.NO_PADDING);
+    } catch (Throwable e) { return null; }
+  }
+
+  /** Accepts a hex or base64url checksum and returns the URL-safe base64 form the QR needs. */
+  String normalizeChecksum(String in) {
+    String s = in.trim().replace(" ", "");
+    if (s.matches("(?i)[0-9a-f]{64}")) {
+      byte[] b = new byte[32];
+      for (int i = 0; i < 32; i++) b[i] = (byte) Integer.parseInt(s.substring(i * 2, i * 2 + 2), 16);
+      return android.util.Base64.encodeToString(b,
+        android.util.Base64.URL_SAFE | android.util.Base64.NO_WRAP | android.util.Base64.NO_PADDING);
+    }
+    return s;
+  }
+
+  String jsonEsc(String s) {
+    return s.replace("\\", "\\\\").replace("\"", "\\\"");
+  }
+
+  String provisioningJson(String url, String checksum) {
+    StringBuilder sb = new StringBuilder("{");
+    sb.append("\"android.app.extra.PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME\":\"com.tb.factoryreset/.AdminReceiver\",");
+    sb.append("\"android.app.extra.PROVISIONING_DEVICE_ADMIN_PACKAGE_NAME\":\"com.tb.factoryreset\",");
+    sb.append("\"android.app.extra.PROVISIONING_DEVICE_ADMIN_PACKAGE_DOWNLOAD_LOCATION\":\"").append(jsonEsc(url)).append("\",");
+    sb.append("\"android.app.extra.PROVISIONING_DEVICE_ADMIN_PACKAGE_CHECKSUM\":\"").append(jsonEsc(checksum)).append("\"");
+    String sig = signatureChecksum();
+    if (sig != null) sb.append(",\"android.app.extra.PROVISIONING_DEVICE_ADMIN_SIGNATURE_CHECKSUM\":\"").append(sig).append("\"");
+    sb.append(",\"android.app.extra.PROVISIONING_LEAVE_ALL_SYSTEM_APPS_ENABLED\":true");
+    sb.append("}");
+    return sb.toString();
+  }
+
+  android.graphics.Bitmap qrBitmap(QrCode q) {
+    int n = q.size, quiet = 4;
+    int scale = Math.max(2, 900 / (n + quiet * 2));
+    int dim = (n + quiet * 2) * scale;
+    int[] px = new int[dim * dim];
+    java.util.Arrays.fill(px, 0xFFFFFFFF);
+    for (int y = 0; y < n; y++) {
+      for (int x = 0; x < n; x++) {
+        if (!q.modules[y][x]) continue;
+        for (int dy = 0; dy < scale; dy++) {
+          int base = ((y + quiet) * scale + dy) * dim + (x + quiet) * scale;
+          for (int dx = 0; dx < scale; dx++) px[base + dx] = 0xFF000000;
+        }
+      }
+    }
+    return android.graphics.Bitmap.createBitmap(px, dim, dim, android.graphics.Bitmap.Config.ARGB_8888);
+  }
+
+  void showQr() {
+    page("Provision by QR");
+    LinearLayout w = card("Read this first / اقرأ هذا أولاً", null);
+    ((TextView) w.getChildAt(0)).setTextColor(WARN);
+    w.addView(text("This works only on a phone that was just factory reset (or is brand new). It cannot be used on a phone that is already set up. The QR is scanned at the welcome screen; nothing on this phone changes.", 13, false));
+    w.addView(text("هذه الطريقة تعمل فقط على هاتف جديد أو بعد إعادة ضبط المصنع. لا تعمل على هاتف مُعدّ بالفعل. الكود يُقرأ في شاشة الترحيب، وهذه الشاشة لا تغيّر أي شيء على هذا الهاتف.", 13, false), lp(8));
+
+    LinearLayout i = card("Steps / الخطوات", null);
+    i.addView(text("1. Upload the APK somewhere with a direct link (Google Drive with a direct download link, your own server, or any file host that serves the file itself).\n2. Paste that link below. The checksum is filled in for this installed APK; replace it only if you host a different build.\n3. Tap Build QR.\n4. On the reset phone: at the welcome screen tap the same empty spot about 6 times to open the QR reader, connect to Wi-Fi if asked, then scan this code.\n5. The phone downloads the APK, installs it and sets it as Device Owner during setup.", 13, false));
+    i.addView(text("١. ارفع ملف APK على أي مكان بيديك رابط مباشر (سيرفرك أو Google Drive برابط تحميل مباشر).\n٢. الصق الرابط تحت. بصمة الملف (checksum) معمولة للتطبيق المثبت على هذا الهاتف؛ غيّرها فقط لو هترفع نسخة تانية.\n٣. اضغط Build QR.\n٤. على الهاتف بعد إعادة الضبط: في شاشة الترحيب اضغط على نفس المكان الفاضي حوالي ٦ مرات لفتح قارئ الكود، وصّل الواي فاي لو طلب، وبعدين صوّر الكود.\n٥. الهاتف هينزّل التطبيق ويثبّته ويخليه Device Owner أثناء الإعداد.", 13, false), lp(10));
+
+    LinearLayout f = card("Link and checksum", null);
+    final EditText url = field("https://.../TAB_UNLOCKER_MDM.apk", false);
+    url.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI);
+    f.addView(url, lp(6));
+    String mine = apkChecksum();
+    final EditText sum = field("SHA-256 of the APK (base64url)", false);
+    if (mine != null) sum.setText(mine);
+    sum.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
+    f.addView(sum, lp(6));
+    final TextView sigLine = text("Signature checksum: " + (signatureChecksum() == null ? "unavailable" : signatureChecksum()), 11, false);
+    sigLine.setTextIsSelectable(true);
+    f.addView(sigLine, lp(6));
+    f.addView(text("The checksum must match the exact file at that link, or the phone refuses to install it.", 12, false), lp(6));
+    final Button build = btn("Build QR", null);
+    f.addView(build, lp(10));
+    final ProgressBar busy = busyBar();
+    f.addView(busy, lp(2));
+
+    final android.widget.ImageView img = new android.widget.ImageView(this);
+    img.setAdjustViewBounds(true);
+    img.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+    img.setBackgroundColor(0xFFFFFFFF);
+    img.setPadding(dp(12), dp(12), dp(12), dp(12));
+    img.setVisibility(View.GONE);
+    root.addView(img, lp(14));
+
+    final TextView out = text("", 11, false);
+    out.setTypeface(android.graphics.Typeface.MONOSPACE);
+    out.setTextIsSelectable(true);
+    out.setVisibility(View.GONE);
+    root.addView(out, lp(10));
+    final Button copy = sbtn("Copy the JSON", v -> copy("provisioning", out.getText().toString()));
+    copy.setVisibility(View.GONE);
+    root.addView(copy, lp(8));
+
+    build.setOnClickListener(v -> {
+      String u = url.getText().toString().trim();
+      String c = normalizeChecksum(sum.getText().toString());
+      if (!u.startsWith("https://") && !u.startsWith("http://")) { toast("Paste the full link to the APK file"); return; }
+      if (c.length() < 40) { toast("The checksum looks incomplete"); return; }
+      dlg().setTitle("Build the QR?")
+        .setMessage("Only a phone that was just factory reset can use this code. On a phone that is already set up, nothing happens.\n\nالكود ده يشتغل بس على هاتف جديد أو بعد إعادة ضبط المصنع.")
+        .setPositiveButton("Build", (dd, ww) -> {
+          build.setEnabled(false); build.setText("BUILDING ..."); build.animate().alpha(0.6f).setDuration(120).start();
+          busy.setVisibility(View.VISIBLE);
+          final String json = provisioningJson(u, c);
+          new Thread(() -> {
+            try {
+              final QrCode q = QrCode.encode(json);
+              final android.graphics.Bitmap bm = qrBitmap(q);
+              ui.post(() -> {
+                img.setImageBitmap(bm);
+                img.setVisibility(View.VISIBLE);
+                out.setText(json + "\n\n(version " + q.version + ", " + q.size + "x" + q.size + " modules)");
+                out.setVisibility(View.VISIBLE);
+                copy.setVisibility(View.VISIBLE);
+                build.setEnabled(true); build.setText("Build QR"); build.animate().alpha(1f).setDuration(150).start();
+                busy.setVisibility(View.GONE);
+              });
+            } catch (Throwable e) {
+              ui.post(() -> {
+                toast("Could not build the QR: " + e.getMessage());
+                build.setEnabled(true); build.setText("Build QR"); build.animate().alpha(1f).setDuration(150).start();
+                busy.setVisibility(View.GONE);
+              });
+            }
+          }).start();
+        })
+        .setNegativeButton("Cancel", null).show();
+    });
+  }
+

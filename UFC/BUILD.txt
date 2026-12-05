@@ -1,0 +1,729 @@
+TAB UNLOCKER MDM - source
+package com.tb.factoryreset, versionName 1.31 (versionCode 32)
+minSdk 30 (Android 11), targetSdk 36 (Android 16)
+Signed with the same key as every earlier build, so it installs over the previous version.
+
+Build without Gradle:  bash build.sh
+It needs JDK 17, Android SDK build-tools 36.0.0, platform android-36, and the
+jars from libs/ (libadb-android 3.1.1, spake2-android 2.2.1, conscrypt-android
+2.5.3, bcprov-jdk15to18 1.81, shizuku-api 13.1.0, shizuku-provider 13.1.0).
+The two Shizuku jars were fetched from Maven Central and put in libs/x/, so the
+build stays Gradle-free. It produces out/TAB_UNLOCKER_MDM.apk.
+
+What changed in 1.31
+--------------------
+1. SET UP FROM A LINK (new card, MDM screen). Paste a link to a bundle, a .zip
+   with the APKs inside it. The app downloads it, installs every APK inside with
+   "pm install -r -g" over its shell, prints the phone's own answer for each one,
+   and deletes that APK file the moment it is installed so nothing piles up on
+   the tablet. The installed apps stay. The package name of each APK is read
+   before installing, and only packages this app installed are recorded, so
+   nothing that was on the tablet before is ever touched later.
+
+2. The set-up audio. The app plays a file while it downloads and installs, on a
+   loop, and stops it the moment the installing is over, before SET UP IS DONE is
+   shown or spoken. It also stops if the run fails, and STOP SET-UP silences it at
+   once and stops the run at the next APK.
+   It looks in this order: (a) the audio built into the app,
+   assets/setup_audio.mp3 (3:50, MP3, 320 kbps stereo, 9,265,997 bytes, the track
+   he sent); (b) any media file inside the bundle; (c) /sdcard/Download/
+   tab_setup_nasheed.mp3 (or .m4a/.ogg/.wav). With none of those the set-up runs
+   in silence and says so in the output; it never fails because of audio.
+
+3. When it finishes it prints SET UP IS DONE and speaks it through Android's
+   text-to-speech.
+
+4. The wallpapers. Two are built in: assets/wallpaper_lock.jpg (gold emblem) on
+   the lock screen, assets/wallpaper_home.jpg (blue, silver emblem) on the home
+   screen. Both can be switched in the MDM screen. Before anything changes, the
+   wallpaper on each slot is copied to the app's own files; REMOVE MDM puts those
+   copies back, and a slot with no saved copy is left exactly as it is.
+   Reading the current wallpaper is restricted: from Android 14 the ordinary call
+   always throws, and the platform documentation names MANAGE_EXTERNAL_STORAGE as
+   the way through. The app declares that permission and grants it to itself over
+   its own shell ("appops set ... MANAGE_EXTERNAL_STORAGE allow") only when a
+   copy is being taken, and prints what the phone answered for each slot.
+
+5. REMOVE MDM asks first ("Remove the MDM set?"), then asks a second question:
+   uninstall the apps SET MDM installed, or keep them. The second question names
+   every recorded package. It never uninstalls anything it did not install.
+
+6. Shizuku as the second shell source. Every command in the app now goes through
+   Shell.run: the app's own adb session first, Shizuku second. Shizuku-Next keeps
+   Shizuku's package name (moe.shizuku.manager) and API, so it answers the same
+   calls. The MDM screen has a SHELL card that shows, read live: whether adb is
+   connected, whether Shizuku is installed, running and allowed for this app,
+   which uid it runs as, and where commands are currently going, with buttons to
+   ask Shizuku for permission, open it, and check again.
+   Limits, stated plainly: Shizuku's server has to be running (it stops on reboot
+   unless he starts it again), he approves this app once in Shizuku's own prompt,
+   and Shizuku runs as the same shell user as adb, so it is a second road, not
+   extra power. This app cannot host Shizuku's server, and it does not copy
+   Shizuku-Next's own manager features (its shell, firewall, app-ops editor,
+   modules, Wi-Fi credentials): those live in that app.
+
+What changed in 1.30
+--------------------
+The APPS section is now MDM, with SET MDM and REMOVE MDM at the top of it.
+
+- SET MDM applies the whole set in one tap: camera disabled, microphone denied to every app that
+  holds the record-audio permission, screenshots blocked, USB file transfer blocked (data signalling
+  off plus the restriction), installing apps from outside the store blocked, factory reset blocked.
+  Every policy is read back from the phone and printed, so a refused one is visible.
+- REMOVE MDM replays the values recorded before SET MDM: each policy is put back to what it was, and
+  the line says what the phone reports after the change. Policies this app never set are left alone.
+- The microphone is not one device-owner switch on Android 16. There is no setMicrophoneDisabled in
+  the platform, so SET MDM denies RECORD_AUDIO per app and records the previous grant state of each
+  one; REMOVE puts each app back to its own previous state. An app installed after SET MDM keeps its
+  microphone until SET MDM is run again.
+- The app list, freeze and uninstall stay where they were, under the two buttons.
+
+What changed in 1.29
+--------------------
+The new look, the twenty themes, and the app keeping itself alive in the background.
+
+Layout
+- A left rail instead of the bottom bar: Home, Gaming, Settings, Device. The app mark sits on top.
+- Home is new: ACTIVATE and RELEASE as two cards with a step ring, the four numbers he asked for
+  (connection, battery, free memory, display) and a short Recent log under them.
+- Cards have 22px corners and more room inside; buttons are taller and the quiet buttons now sit on
+  the second card colour so a page has one clear action per card.
+- My games is six icons across.
+
+Themes (Settings > Theme)
+- Twenty palettes, each changing the background, the two card surfaces, the text tones, the action
+  colour and the second accent together: Blue, Teal, Violet, Amber, Rose, Graphite, Lime, Ember,
+  Cyan, Magenta, Ice, Blood, Emerald, Indigo, Sand, Steel, Mint, Coral, Gold, Synth.
+- Saved on the phone. The six ids from earlier versions still open the same way.
+- The in-game crosshair can follow the theme accent (switch in Game plugins).
+
+Background
+- KeepAliveService: a foreground service with one quiet notification, started when the app is open
+  and activated. Every 30 seconds it puts back the keyboard and mouse bridge and the game plugins if
+  the system dropped them. It never starts a game and never changes a setting by itself.
+- Settings > Background: the switch, what it is holding, and a one-tap battery-optimisation
+  exemption so Android stops freezing the app during a long session.
+
+In-game drawer
+- Unchanged on purpose, as he asked: clear caches, free RAM, close background apps, put the screen
+  back, stop the drawer, and its state line. Per-game settings stay in the app.
+
+What changed in 1.28
+--------------------
+The Game Space set: the parts of RedMagic's gaming suite that are real on a Samsung tablet with
+this app's access, plus polish on what was already here.
+
+New in-game plugins (drawn by this app, nothing sent into the game):
+- Crosshair: four shapes (dot, cross, circle, T), five colours, size slider, draggable.
+- Guide lines: the thirds of the screen and the middle line, thin and see-through.
+- Tap counter: tap it to add one, hold it to reset. Saved per game.
+- Small panel: frame rate (the SurfaceFlinger reading this app already uses), battery temperature
+  and free memory, with Shot, Rec and Hide on it.
+- Screenshot: saved to Pictures/Screenshots with the shell user, so it works with the game in front.
+- Screen recording: saved to Movies, three minutes at most, stops itself. Stop it early from the
+  same button.
+- The plugin layer starts by itself when a game opens from My games, if any plugin is switched on.
+
+My games and the game menu:
+- Play time per game: today and total, measured by the overlay while the game is in front.
+- Play time and info: version, APK size, install date, play time and how many spots are mapped.
+- Open side by side: opens the game and a second app you chose together.
+- Set as the side app: the second app for side by side.
+
+Left out on purpose, and why:
+- Fan control, shoulder triggers, 4D vibration: that is RedMagic hardware. This tablet has none.
+- Rise and Diablo peak-clock modes: RedMagic firmware. Samsung gives an app no such switch, and
+  running the clocks at maximum from an app is not possible without root.
+- Scout Mode zoom, and highlight capture (auto-recording of the last seconds): both need a constant
+  screen-capture pipeline. They are possible in principle, but they cost battery and heat, and a
+  plain record button plus the panel does more with less.
+- Mora AI, voice control, win-rate prediction: server-side AI, which this app does not do.
+- Pre-downloading game resource packs: it is a per-game store feature, not a system one.
+- Somatosensory (tilt to tap): it would drive the same injection engine from the sensors. Left out
+  for now; say so if it is wanted.
+
+What changed in 1.27
+--------------------
+Keyboard and mouse mapping for one game at a time, built the way GG Mouse Pro does it: no
+accessibility service and no accessibility permission prompt.
+
+- A shell helper (InputHelper) starts over the app's own wireless-debugging session with
+  app_process, so it runs as the shell user. It reads the keyboard and mouse straight from
+  /dev/input/event* and re-sends them with InputManager.injectInputEvent over a loopback socket
+  on 127.0.0.1:47120. Nothing leaves the phone.
+- The spot editor: a translucent layer over the game. Tap where a button should be, then press
+  the key for it. Spots are saved per game and shown as green markers while you edit.
+- "Look area": tap the middle of the area where the mouse should turn the camera, and set the
+  sensitivity slider. Mouse movement inside that circle becomes camera movement; outside it
+  becomes the mouse cursor as usual.
+- The bridge only sends touches while the chosen game is in front. In any other app it stays out
+  of the way, so a key press can never land as a tap somewhere else.
+- A test button that reports what this phone allows: whether the shell user can open
+  /dev/input/event*, whether the input injection call exists, and the SELinux state.
+- No recoil control and no macro loops. Keys map to single touches only, one key to one spot.
+
+What changed in 1.26
+--------------------
+Frame rate and load, from the platform's own documentation rather than guesses:
+- "cmd game mode performance <pkg>": Android's Game Mode for that package.
+- "cmd game set --downscale 0.75 <pkg>": the supported form in Android 13+. The
+  older "cmd game downscale" is deprecated in AOSP and is no longer used.
+- "wm size" to 75%: fewer pixels for the GPU to fill, the screen upscales.
+- "am kill-all" plus the apps chosen in GAMING > Background apps.
+- Refresh rate locked to the panel's own maximum (or 60 Hz, his choice) through
+  min_refresh_rate and peak_refresh_rate.
+- "am set-standby-bucket <pkg> active" and "cmd deviceidle whitelist +<pkg>", so
+  the system does not hold the game back.
+- "cmd game set --fps 60 <pkg>" as a separate button, described as a cap.
+
+Deliberately not used: fixed performance mode (Android documents it as a lower,
+sustainable clock, not maximum performance), disabling Samsung's game service or
+the thermal limits (bypassing the phone's own safeguards), and root-only changes.
+The animation speed is never touched by these steps.
+
+What changed in 1.25
+--------------------
+The app picker showed one app. A ListView handed straight to an AlertDialog
+measures its height as a single row, so only the first app was visible and the
+rest could not be scrolled to. The list now sits in a frame with a real height,
+so every installed app is there and scrolls.
+
+My games is readable at a glance. Each added app is an icon on a light tile (so
+a white or transparent icon is still visible), five to a row, with no names. A
+line under the grid says how many apps are in the list. Adding one now says
+"Added. 3 apps in My games now." so a list that did not save is visible at once.
+
+Background apps close before a game starts. Opening an app from My games runs
+"am kill-all" plus the apps chosen in GAMING > Background apps, on its own
+thread, and the game opens as soon as that is done. The toast and the log say
+what closed and how much free memory there was before and after.
+
+Stable 60. A new card applies the levers this phone really has: close background
+apps, Game Mode performance, per-game render downscale, the platform's fixed
+performance mode, screen resolution at 75% (or the value already chosen), and
+the refresh rate locked to 60 Hz. Each line reports what the phone answered, and
+Put it back reverses it. The animation speed is not touched, so the 0.5x choice
+survives. No frame rate is promised anywhere.
+
+What changed in 1.24
+--------------------
+One section instead of two. "Game profile" and "My games" are now a single card,
+"My games": the chosen game at the top, Choose the game, the icons of the apps
+added to GAMING, Add an app, and Save these options as this game's profile.
+
+Icons only. Apps added to My games are drawn as their own icon in a grid, with
+no names under them. Tapping an icon opens and plays it; holding it opens the
+menu with Open and play, Make this the chosen game, Load its saved profile and
+Remove from My games.
+
+The list used while adding an app, and while choosing the game, now shows each
+app's icon next to its name instead of a line of text.
+
+What changed in 1.23
+--------------------
+Graphics settings stay. Leaving the app no longer reverts a display change: the
+30-second Keep/Revert card counts as Keep when the app is left, and the drawer no
+longer puts the resolution back when the game leaves the screen or after 25
+minutes. Restore display is the one way back.
+
+Animation speed is one value. The card, BOOST NOW and Stop and undo all use the
+speed chosen in the card. The choice is saved even when the phone refuses the
+write, and BOOST no longer falls back to 1x on the way out, so a 0.5x choice
+survives a boost.
+
+My games. Any installed app can be added to GAMING, opened from there, made the
+chosen game, or removed. Opening one applies that game's profile and mouse
+settings and starts the drawer.
+
+Side drawer. A small tab on the right edge while playing; tap it for: clear app
+caches (pm trim-caches), free RAM (am kill-all), close the apps chosen in
+GAMING > Background apps, put the screen back, stop the drawer. Each action
+reports free memory before and after.
+
+Keyboard and mouse, per game. Pointer speed and natural scrolling are saved for
+the chosen game, applied when it opens, and put back when the drawer stops. Key
+remapping is not offered: Android needs an accessibility service for that, which
+would read every keystroke on the phone, and games ignore injected keys.
+
+Frame rate. SurfaceFlinger's per-layer statistics are now also counted as frames
+over a measured sample when no average is printed. The overlay says which source
+failed, and GAMING has "Frame rate report", which copies the whole text.
+
+What changed in 1.22
+--------------------
+RELEASE reports while it runs. The step-by-step report from 1.21 is now posted to
+the Release card as each step finishes, with a running "Checking apps: 40 of 300"
+line while it walks the package list, so the screen shows what is happening
+instead of a frozen tab. The card says it runs in the background and can take a
+few seconds.
+
+Nothing that can block runs on the main thread anywhere in the app now: ACTIVATE,
+PAIR, Connect, BOOST NOW, presets, the frame-rate read and diagnostic, the app
+list, the catalog and RELEASE all run on their own threads and post their results
+back. The remaining owner-only actions (freeze/hide, restrictions, Secure Charge,
+camera, screen capture) are single binder calls with their own guards.
+
+What changed in 1.21
+--------------------
+RELEASE no longer runs on the UI thread and no longer runs as one big try block.
+It cleared restrictions, then walked every installed package with two binder calls
+each (isApplicationHidden/setApplicationHidden and isUninstallBlocked/
+setUninstallBlocked) and finally cleared Device Owner, all on the main thread:
+hundreds to thousands of binder calls with the screen frozen, which is a straight
+route to the app being killed or to a single refusal taking the activity down.
+
+It now runs on a background thread and reports each step on the Release card, one
+line per step: every restriction, camera, screen capture, USB data, how many apps
+were unhidden and unblocked and how many calls the phone refused, then the Device
+Owner release itself, then what the phone reports afterwards. Every call has its
+own guard, so one refusal prints the phone's message and the rest continues.
+
+A release flag is written before Device Owner is cleared and removed once the
+phone confirms it is gone. If the phone restarts the app at that moment, the next
+launch says so in the log instead of leaving it looking like a crash.
+
+What changed in 1.20
+--------------------
+Presets now apply to the phone instead of only moving switches. "Performance",
+"Balanced" and "Battery saver" used to change the options and then say "Tap BOOST
+NOW to use it", so nothing on the phone changed and it looked like a setting that
+does not save. Each preset now saves its options and runs the same apply path as
+BOOST NOW, and every line under Boost says what happened.
+
+Animation speed has one owner. BOOST NOW used to force all three animation scales
+to 0 or 1 every time it ran, which silently overwrote a 0.5x chosen in the
+Animation speed card; that is why the animation setting looked like it did not
+stick. The chosen speed is now stored (0.5x, 1x or 0) and BOOST NOW applies that
+same value, so the card and the boost agree. "Stop and undo" puts it back to 1x.
+The options list says so too: "Animation speed from the card below".
+
+The Animation speed card still shows the value the phone is actually using, read
+from the phone, not a stored copy.
+
+What changed in 1.19
+--------------------
+Activation is proven on this phone. The ACTIVATE screen now says so: Device
+Owner was taken on a Samsung SM-X216B running Android 16 with this flow, and the
+two rules it hit there are named (exactly one user, and no accounts left).
+
+Freeze and hide are guarded against more system packages. Hiding the wrong
+Samsung package leaves a phone that cannot be used, so the never-touch list now
+covers the launcher, System UI, both Settings packages, the permission controller
+and both package installers, the in-call and telephony UI and dialers, Google Play
+services and the store, the settings/media/storage providers, and Samsung
+Contacts. The check is a pure function so the off-device tests cover it.
+
+Camera and screen-capture switches now catch a refusal from the phone and put the
+switch back with the phone's own message, instead of the exception reaching the
+app. Secure Charge already did.
+
+What changed in 1.18
+--------------------
+Fixed the crash on the Settings tab in 1.17. card() already adds a card to the
+page, and two new cards (Saved settings, and "The screen is still changed" in
+GAMING) were added to the page a second time, which throws
+IllegalStateException: The specified child already has a parent. Both extra adds
+are gone, and a rootAdd() helper now detaches a view from any old parent before
+adding it, so the same mistake cannot crash a tab again. A source-level check in
+the off-device tests now fails if any card is ever added to the page twice.
+
+What changed in 1.17
+--------------------
+A second user can be removed from the app. When the phone check finds an extra
+user (Samsung Dual Messenger, Secure Folder, private space, a work profile, a
+guest, a clone) the ACTIVATE screen shows a "Second user on the phone" card with
+a "Remove user <id>" button. It asks first, naming the id, the kind, and that the
+second copy of every app inside it and all of its data are deleted and cannot be
+restored. Then it runs "pm remove-user <id>" over the same adb shell, falls back
+to "am stop-user <id>" and one more attempt when the phone says the user is
+running, prints the phone's own message either way, and re-runs the whole phone
+check so the log shows the blocker gone or the exact error.
+
+Accounts are now grouped by user. "dumpsys account" is parsed per user, and the
+phone check prints which user each account sits in, because that decides whether
+removing a second user also removes the account. Nothing about accounts is
+attempted over adb: there is no shell command for it, so that blocker keeps
+pointing at Settings with the reinstall-then-remove wording.
+
+What changed in 1.16
+--------------------
+Every blocker is named, not just the first. ACTIVATE now lists each condition the
+phone reports that stops set-device-owner, one per line, each with its own next
+step: an existing device owner, a second user or profile (Samsung Dual Messenger,
+Secure Folder, Private space, a work profile, a guest, a clone), a profile owner,
+accounts, a missing admin receiver, and Advanced Protection mode. The old text
+said "the phone still has 1 account" while the same check had already found two
+users, which sent the owner round the same loop twice. A second user is reported
+as its own blocker with the screen that removes it, and the log says plainly that
+the command will be refused until every one of them is cleared.
+
+Second users are read by kind. The adb user list is classified (DUAL_APP, Secure
+Folder, private space, work profile, guest, clone) and each kind gets its own
+instruction, because they are removed from different screens.
+
+The phone's own state is read more widely: dpm get-device-owner, the device-policy
+dump for a profile owner, and the Advanced Protection setting are all read and
+printed in the phone check.
+
+After a failure the cause comes from the checks first, then the phone's message,
+and only then a general answer that says so plainly.
+
+Settings could be lost when the app was killed. Every settings write used
+apply(), which hands the write to a background thread; if Android killed the app
+before that thread ran (common with aggressive battery managers, and the tablet
+kills background apps hard), the change was gone. All writes now commit()
+straight to disk.
+
+Saved settings can be proved. A launch counter is kept in two places, the
+preference file and a plain file in the app's own folder. At every launch the app
+records both numbers in the log, so if something clears the saved data the log
+says which store was emptied and when. SETTINGS has a "Saved settings" card that
+shows the data folder, each preference file with its size and time, the stored
+values, a write-and-read test, and a copy button.
+
+Opening the app no longer changes the screen. It used to put the resolution back
+by itself whenever a display change was recorded, which undid the owner's own
+setting every time the app was opened. GAMING now shows "The screen is still
+changed" with a button, and nothing is restored except by that button, by the
+overlay when the game leaves the screen, or by RELEASE.
+
+What changed in 1.15
+--------------------
+Animation speed control, in GAMING, above the live monitor. It sets the phone's
+three animation scales together (window_animation_scale, transition_animation_scale,
+animator_duration_scale) to 0.5x, 1x or off, applies at once with no restart and
+no reboot, and shows the value the phone is using now. It writes them through
+WRITE_SECURE_SETTINGS, which the app already holds after one ACTIVATE; without
+it the card says so instead of pretending.
+
+Frame rate: the layer name was wrong on Android 12 and later.
+"dumpsys SurfaceFlinger --list" prints each layer wrapped as
+RequestedLayerState{SurfaceView[pkg/Activity]#0}, and "--latency" only finds a
+layer by the plain name inside the braces. The app was handing the wrapped line
+straight back, so every read failed and the overlay said it had no timings. The
+name is now unwrapped before use, both forms are tried, and names are quoted for
+the shell because they carry [ ] / # and sometimes spaces.
+
+Frame rate: two more things are tried before giving up. The latency buffer for
+the layer is cleared and read again after a moment, and then SurfaceFlinger's own
+per-layer statistics ("--timestats", text output only) are read and matched to a
+layer that names the package. Any number still has to fall between 5 and 240 fps
+to be shown; nothing is estimated.
+
+Frame rate diagnostic: a button in the Log card (and in GAMING) prints, over the
+same adb shell, the layer list filtered to the game's package verbatim, the exact
+layer string the app used, the raw "--latency" output verbatim, and what the app
+made of it (how many real frame times, the computed rate, and why it was accepted
+or rejected). It goes into the activation log, so Copy log carries it.
+
+What changed in 1.14
+--------------------
+The activation log can be copied in one tap, from either end of the card.
+A "Copy log" button now sits at the bottom of the Log card as well as at the
+top, because the page follows the newest line: after ACTIVATE the owner is
+looking at the end of a long log, where the old top-only button had already
+scrolled out of view. Both buttons copy the entire log, every step and the
+RESULT / WHY / WHAT TO DO block, to the clipboard, and confirm with a toast that
+names the number of lines copied plus "Copied" on the button itself for a
+moment. The copied text starts with a short header (app version, phone model,
+Android version, time) so a pasted log says what it came from. "Share log" stays
+next to it and sends the same text. The fix texts in the log now say "Copy log"
+instead of "Share log", since copying is the quicker path.
+
+What changed in 1.13
+--------------------
+The frame-rate counter no longer reports a number it cannot measure.
+"dumpsys gfxinfo" was being used as a fallback. It reports the app's UI-thread
+frames, and a game like PUBG draws into a SurfaceView, so gfxinfo returned the
+menu's few frames (3) and then nothing (0) - the two numbers seen on screen.
+That source is removed. The only source now is SurfaceFlinger's own frame
+timings for the game's layer, read over the app's adb shell; every layer that
+mentions the package is tried, best first (the game's surface layer before
+helper windows, system bars and splash layers), and a rate outside 5-240 fps is
+treated as unreadable rather than shown. When nothing is available the overlay
+and the "Read frame rate" button print the exact reason and no number.
+
+Also in 1.13: the ACTIVATE screen has a "Fix and check again" card. When the
+phone check names an account, an "Open accounts settings" button appears next
+to "Check again", and the card says plainly that removing an account signs you
+out of that app and can delete its local data, including secret chats, so it is
+the owner's call. Coming back from the accounts screen re-runs the same ACTIVATE
+flow by itself and prints the same RESULT / WHY / WHAT TO DO block.
+
+What changed in 1.12
+--------------------
+1. Removed on request: the QR provisioning screen and both of its buttons, the
+   QR encoder, and the three setup-wizard activities that only that flow used
+   (GET_PROVISIONING_MODE, ADMIN_POLICY_COMPLIANCE, PROVISIONING_SUCCESSFUL).
+   Also removed: the colour tools in GAMING (colour correction profiles and the
+   invert switch). The resolution change with the Keep/Revert confirm stays.
+2. GAMING connects by itself. The Connect now and Close the connection buttons
+   are gone from that screen; it keeps the status line and the last-action text.
+   The connection is opened automatically with the saved pairing when the
+   section opens, reused for every action, and rebuilt once when it drops.
+   Connect and Close the connection now live in Settings, next to PAIR and
+   ACTIVATE.
+3. ACTIVATE and PAIR report every step, in plain words.
+   The log now always reads as a numbered sequence: [1/7] Wi-Fi, [2/7] Wireless
+   debugging, [3/7] connect port, [4/7] connection, [5/7] WRITE_SECURE_SETTINGS,
+   [6/7] phone check, [7/7] the exact command and its raw output. Every failure
+   ends with RESULT / WHY / WHAT TO DO, so the last line is never just "failed".
+   Before any of that, ACTIVATE prints a phone check read on the phone itself:
+   profiles of this user (a work profile or clone blocks device owner), whether
+   this app is device owner or an active admin, device_provisioned and
+   user_setup_complete, Developer options, Wireless debugging, and whether the
+   app can switch it on. The adb check follows and adds users, accounts with
+   their types, dpm list-owners, the admin receiver and the same flags. When the
+   check already shows a rule that will refuse it, the log says so before
+   running the command and still runs it so the phone's own message is recorded.
+   New: Copy log and Share log buttons, and the screen follows the newest line.
+   Defects fixed in this pass:
+     - The phone check gave up after 20 seconds, but "dumpsys account" alone can
+       take longer, so accounts could silently come back empty and the verdict
+       would then say "nothing obvious". It now has 60 seconds.
+     - PAIR and ACTIVATE could run at the same time on the same adb manager and
+       the pairing watcher kept its own mDNS listener alive during ACTIVATE. The
+       watcher is stopped at the start of ACTIVATE, pairing disconnects before
+       it starts, and the rest of the app is kept out of adb while either runs.
+     - A pairing was never followed by a disconnect, leaving the manager in a
+       state the next connect had to recover from.
+     - A success was reported on the command's word alone. It is now confirmed
+       with "dpm list-owners" and with the app's own device-owner check.
+4. Housekeeping: the GAMING live monitor and the icon loader are stopped when
+   the screen closes, instead of posting to a dead screen.
+
+What changed in 1.11
+--------------------
+1. Frame rate: more than one source, and a real reason when none works.
+   The overlay only ever asked SurfaceFlinger for the game's layer. On builds
+   where the layer list does not name the package, or the latency dump comes
+   back empty, that produced "--" with no explanation. Now the reading tries, in
+   order: SurfaceFlinger's layer timings, "dumpsys gfxinfo <pkg> framestats"
+   (the system's own frame timeline), and finally the frame counter in plain
+   "dumpsys gfxinfo <pkg>" sampled twice, which gives the average over the last
+   1.5 seconds. The overlay prints the source it used, and when nothing can be
+   read it prints the exact reason ("no SurfaceFlinger layer names <pkg>",
+   "SurfaceFlinger --latency returned nothing", "gfxinfo framestats had no
+   frame rows", "no adb: ..."). The Gaming screen's "Read frame rate" button
+   reports the same thing, and the overlay reuses the app's one adb connection
+   instead of opening its own.
+2. The Keep this / Revert card can no longer stay on the screen.
+   It could: every display change started the guard service again, and each
+   start added another card and another countdown, while stopping removed only
+   the newest view - the older cards stayed attached to the window and were
+   never removed, even after the app was closed. Now there is exactly one card:
+   a new start clears what was there, the countdown is tied to a token so only
+   the newest runs, and the card is removed on Keep, on Revert, at the 30-second
+   deadline, when the service stops, when the app's task is swiped away, and at
+   app start when no change is waiting for an answer. The card is also removed
+   before the restore work begins, so it never waits on adb.
+3. The white flash on every action.
+   Three causes, all removed: (a) lowering the resolution through "wm size" is a
+   configuration change, and the activity was recreated for it, showing the
+   window background before redrawing - the activity now declares the
+   configuration changes it handles, so it is not recreated; (b) the screen was
+   rebuilt (setContentView) after every display action - the result is now
+   written into the card that was tapped; (c) the colour and inversion settings
+   were written even when they already held that value, which makes the system
+   reconfigure the display for nothing - they are only written when they really
+   change, and "Stop and undo" no longer touches them unless they are set.
+   Returning to the app also no longer rebuilds the section unless something it
+   shows has actually changed.
+
+What changed in 1.10
+--------------------
+1. GAMING now connects by itself and says what it is doing.
+   Why nothing took effect: every adb item (Game Mode, lower resolution, frame
+   rate, animation scales, stopping apps) asked for its own connection and gave
+   up after one try. When the phone had not advertised its Wireless debugging
+   port yet, or the app had not been granted WRITE_SECURE_SETTINGS, each tap
+   failed and reported only "no adb session", with the real reason written to
+   the ACTIVATE screen's log where nobody could see it. Two smaller causes sat
+   on top: the option switches started unchecked, so BOOST NOW had nothing to
+   do on a fresh install, and the animation-scale item refused to run at all
+   without WRITE_SECURE_SETTINGS.
+   Now: one shared connection (Adb.java) opened with the saved pairing,
+   reused by every action, rebuilt once when it drops, and the app grants
+   itself WRITE_SECURE_SETTINGS over that same session. The GAMING screen
+   starts with a Connection card: the state in one line, "Connect now", the
+   reason plus the fix when it cannot connect, and "Last action" showing the
+   result of the last thing that ran. Every action reports each item and its
+   result ("done", the system's own words, or the reason it did not run).
+   Fresh installs start with the harmless options checked (Wi-Fi lock, Do Not
+   Disturb, animation scales, Game Mode) and the two that change the screen or
+   stop apps unchecked. Animation scales now also work over adb when the app
+   has no direct permission. "Choose game" lists games first, then every
+   launchable app, plus a "Type the package name" entry, so a game the system
+   does not label as a game can still be chosen.
+2. APPS: the list and the search box work.
+   Why nothing showed: the background loader finished with
+   "if (isDestroyed() || onHome) return;" and onHome is true exactly while a
+   tab page is showing, so the result was thrown away every single time. The
+   spinner stayed, the search box stayed disabled (it was explicitly disabled
+   until the load "finished"), and no app ever appeared. The guard now asks
+   whether the Apps tab is the one on screen; the search box is usable from the
+   first second and filters the list the moment it arrives; failures show the
+   exception class and message on screen instead of being swallowed; an empty
+   list says so and mentions package visibility.
+3. SETTINGS: the Termux material is gone (the guide screen, its copy boxes and
+   the fallback button). PAIR, ACTIVATE, the pairing and Wireless debugging
+   status lines, device info, restrictions, Secure Charge, Release Device
+   Owner, appearance, what the app can and cannot do, licenses and the crash
+   log screen all stay. The activation card now shows the Wireless debugging
+   state and the permission line directly.
+
+What changed in 1.9
+-------------------
+1. Crash fix in GAMING. The option switches were read back out of the card by
+   position (child 0 is the card title, so the cast failed) - that is a
+   ClassCastException the moment the Gaming section was opened. The switches are
+   now collected as they are created and passed around directly; nothing is read
+   back by index any more.
+2. Every section is guarded. Tapping a tab, and the refresh when the app comes
+   back to the front, now go through one opener that catches anything thrown
+   inside a section. Instead of the app closing you get an error card inside that
+   section with the exception, the stack trace and a Copy button, and the bottom
+   navigation still works.
+3. Crash log screen. The app installs its own uncaught-exception handler: if
+   anything still gets through, the stack trace (time, app version, Android
+   version, device, thread, last section, device-owner state) is saved to the
+   app's own files and shown at the next launch with "Copy crash log",
+   "Dismiss and keep it" and "Delete it".
+4. Smaller hardening in the same pass: the saved theme can no longer stop the
+   app from opening (fixed fallback palette if the theme cannot be read), a row
+   in the Apps list that fails to draw shows a plain error row instead of
+   closing the app, and the catalog list is held in a field instead of being
+   found by child index.
+
+What changed in 1.8
+-------------------
+Display changes now ask first. After the resolution, density or colour is changed
+(one tap in GAMING, or BOOST NOW), DisplayGuardService shows a 30-second
+countdown with "Keep this" and "Revert":
+  - a small overlay card with both buttons when the draw-over-apps permission is
+    granted, so it is visible over a running game;
+  - a heads-up notification with the same two actions either way.
+If nothing is tapped within 30 seconds, the originals are put back.
+It does not need the frame-rate overlay service. The deadline is saved on the
+phone and an exact alarm is set for it, so a change that was never confirmed is
+reverted even if the app is killed; the next time the app opens, a pending
+change is reverted too. "Restore display now" stays, and the 25-minute game
+guard in the overlay still covers the case where the change was kept.
+
+What changed in 1.5 - 1.7
+-------------------------
+1.5  Wi-Fi detection fixed: the app was missing ACCESS_NETWORK_STATE, so every
+     ConnectivityManager call failed and the screen said "Wi-Fi is not
+     connected" while the phone was online. The check now asks four ways (any
+     network with the Wi-Fi transport, the active network, the Wi-Fi stack's
+     own address, a wlan interface with an IPv4 address) and ACTIVATE only
+     warns, never blocks.
+     Themes: follow-system, light or dark, six accents, three text sizes,
+     saved on the phone (Theme.java). Roomier layout: spacing scale, section
+     headings, larger cards and buttons.
+1.6  GAMING screen (GameBoost.java): per-game profiles, one-tap boost, live
+     monitor (battery, temperature, thermal status, refresh rate, free RAM,
+     Wi-Fi link speed), latency measurement with real TCP connect times,
+     Android's own "cmd game mode" and "cmd game downscale" over the app's adb
+     session, Do Not Disturb, Wi-Fi low-latency lock, animation scales,
+     background-app stop list.
+     FPS overlay (FpsOverlayService.java): a draggable foreground-service
+     overlay that reads the system's frame timings over adb, with the display
+     guard described below.
+     Screen quality and colour (DisplayTweaks.java): resolution through
+     "wm size" over adb, colour correction and inversion through
+     Settings.Secure. Originals are recorded, restored by one tap, restored
+     when the game leaves the screen, after 25 minutes, and when the app opens.
+1.7  Bottom navigation with four sections: Apps, Gaming, Settings, APPS.
+     Settings now holds pairing/activation, device restrictions, Secure
+     Charge, appearance, device info, capabilities, licenses, release.
+     APPS (Catalog.java) is a catalog of downloadable apps: the address is a
+     setting, empty at first; the format is a JSON array of
+     {name, version, url, sha256, icon}; downloads are https only, the SHA-256
+     is checked before anything is offered, and the install goes through
+     Android's own confirmation prompt (PackageInstaller session), never
+     silently. Presets in Gaming: Balanced, Performance, Battery saver.
+
+What changed in 1.4
+-------------------
+1. ACTIVATE now does the same things a person would do by hand before connecting:
+     - waits up to 15 seconds for Wi-Fi, because Android switches Wireless debugging
+       off whenever Wi-Fi drops or the network changes;
+     - reads the Wireless debugging switch (Settings.Global adb_wifi_enabled);
+     - switches it on when the app holds WRITE_SECURE_SETTINGS, and says exactly
+       which screen to open when it does not;
+     - watches mDNS for the connect port for up to 9 seconds, keeps listening if
+       the port appears late, switches Wireless debugging on if it was off, and
+       after a second round restarts the switch once (off, then on) so adbd
+       advertises a fresh port;
+     - then connects, and on the first successful connection runs
+       "pm grant com.tb.factoryreset android.permission.WRITE_SECURE_SETTINGS"
+       over that same adb session. Android allows that grant because the
+       permission's protection level is signature|privileged|development. From
+       then on ACTIVATE switches Wireless debugging on by itself.
+   If the port is still missing, the log says which of the three cases it is and
+   what to tap, and the manual port field is the backup.
+2. New Wireless.java holds the Wi-Fi, Wireless debugging and permission state.
+   The activation screen shows "Wireless debugging: ON/OFF - Wi-Fi: connected
+   (address)", has a button that switches Wireless debugging on or off (it
+   explains and opens Developer options until the permission is granted), and
+   says whether the app has the right to switch it on.
+3. The phone check now also reports adb_wifi_enabled and
+   development_settings_enabled.
+
+What changed in 1.3
+-------------------
+1. Diagnostics were rewritten. In 1.2 every check command after the first one
+   came back empty ("could not read"), and reading the system log died with
+   "IOException: Stream closed". libadb closes the shell stream before the end
+   of the output can be read, so:
+     - every command now opens its own fresh shell stream (Diag.sh),
+     - output is read on a separate thread until the end marker @@TBDONE@@
+       arrives or the read times out (Diag.readUntil), so a stream that closes
+       early keeps whatever text did arrive,
+     - each command is retried once before it is reported as failed,
+     - all checks run as one script with @@SECTION markers, parsed by
+       Diag.parseDiag, so one broken command cannot hide the others,
+     - ACTIVATE reconnects once and runs the checks again if the first pass
+       came back mostly empty.
+   The app then names the cause and the fix: accounts still on the phone, more
+   than one user or profile, another device owner already set, or the admin
+   receiver missing from the installed package. If nothing is wrong it says so
+   and shows the raw dpm output instead of guessing.
+2. Setup-wizard provisioning handshake for Android 9-16 (Android 12+ refuses
+   to provision without it):
+     ProvisioningModeActivity  answers android.app.action.GET_PROVISIONING_MODE
+                               with PROVISIONING_MODE_FULLY_MANAGED_DEVICE
+     PolicyComplianceActivity  answers android.app.action.ADMIN_POLICY_COMPLIANCE
+                               with RESULT_OK (one short bilingual explanation)
+     ProvisioningSuccessActivity answers android.app.action.PROVISIONING_SUCCESSFUL
+                               and shows the owner state
+   All three are exported with the DEFAULT category, as the platform requires.
+3. The QR screen is quieter: one bilingual note that the phone must be factory
+   reset, one bilingual paragraph of steps, and the second confirmation dialog
+   is gone.
+
+Activation flow (two separate steps):
+  PAIR      Activator.runPair()      pairs once with the phone's own adbd and
+                                     saves the pairing state (SharedPreferences
+                                     "activation" + the RSA key in filesDir).
+  ACTIVATE  Activator.runActivate()  finds the connect port over mDNS
+                                     (AdbMdns SERVICE_TYPE_TLS_CONNECT, manual
+                                     field as backup), connects with the saved
+                                     pairing, runs the checks, then runs
+                                     dpm set-device-owner (and the same command
+                                     with --user 0 if the first one fails).
+                                     Safe to repeat; never asks for the code again.
+
+QR provisioning (factory-reset phone only):
+  QrCode.java is a self-contained QR encoder (byte mode, ECC level M, versions
+  1-40, automatic mask), written from ISO/IEC 18004. Its matrices were compared
+  against the Python qrcode library for 45 inputs (identical, same version and
+  mask) and decoded back with OpenCV. The screen builds the standard Android
+  Enterprise provisioning JSON: admin component, package name, APK download
+  URL, APK checksum and signature checksum, all URL-safe base64 without padding.
+
+What is not in this app, on purpose:
+  no remote management, no wipe or lock, no bypass of any device lock, no
+  factory-reset action. Android's device-owner rights technically allow a wipe;
+  this app contains no code that calls it.
