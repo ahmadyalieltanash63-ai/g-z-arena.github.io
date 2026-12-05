@@ -10,4 +10,10 @@
       <image:title>GZ Arena — ساحة الألعاب</image:title>
     </image:image>
   </url>
+  <url>
+    <loc>https://g-z-arena.github.io/UFC/game/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<title>GZ UFC — Champions Arena | GZ Arena</title>
+<meta name="description" content="Full UFC game inside GZ Arena: fighters, grappling and ground game, chokes and knockouts, a coin store, keyboard and touch controls, and a reacting crowd with sound.">
+<meta name="theme-color" content="#070a1c">
+<meta property="og:title" content="GZ UFC — Champions Arena">
+<meta property="og:description" content="A full UFC fight: Islam Makhachev, Khabib and the strongest fighters of the year. Play, earn coins, unlock fighters.">
+<link rel="icon" href="../../Logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+
+ <header class="topbar">
+ <a class="back" href="/">Arena</a>
+ <div class="brand"><b>GZ</b>UFC</div>
+ <div class="coins"><span id="coins">0</span><i>coins</i></div>
+ <button id="soundBtn" class="iconbtn" title="Sound" aria-label="Sound">Sound</button>
+ </header>
+
+ <main>
+
+ <!-- ============ MENU ============ -->
+ <section id="scr-menu" class="screen show">
+ <div class="hero">
+ <div class="heroGlow"></div>
+ <canvas class="heroArt" id="heroArt" width="420" height="470"></canvas>
+ <div class="heroIn">
+ <span class="pill">UFC FIGHTING</span>
+ <h1>ARENA <b>GZ UFC</b></h1>
+ <p class="lead">A real fight, not just swinging: distance, blocking, dodging, clinch, ground game and chokes.
+ Pick your fighter, earn coins and unlock the best of the year.</p>
+ <div class="heroBtns">
+ <button class="btn gold big" data-go="quick">START FIGHT</button>
+ <button class="btn" data-go="roster">FIGHTERS</button>
+ <button class="btn" data-go="store">STORE</button>
+ <button class="btn ghost" data-go="help">CONTROLS</button>
+ </div>
+ <div class="record" id="record"></div>
+ </div>
+ </div>
+
+ <h2 class="sech">Fighter of the day</h2>
+ <div class="featured" id="featured"></div>
+
+ <h2 class="sech">What is in the game</h2>
+ <div class="feat">
+ <div><i></i><b>Stand-up striking</b><p>Jabs, crosses, hooks and kicks, with different power and range for every fighter</p></div>
+ <div><i></i><b>Grappling and ground</b><p>Takedowns, clinch, ground and pound and chokes to a tap</p></div>
+ <div><i></i><b>CARDIO</b><p>Stamina drains and comes back, and a mistake in round three costs you</p></div>
+ <div><i></i><b>A real arena</b><p>A reacting crowd, sound, commentary, screen shake and slow motion</p></div>
+ </div>
+ </section>
+
+ <!-- ============ FIGHTERS ============ -->
+ <section id="scr-roster" class="screen">
+ <div class="scrHead">
+ <h2>FIGHTERS</h2>
+ <p>Pick a fighter you own, and any opponent from the roster.</p>
+ </div>
+ <div class="pickRow">
+ <div class="pickBox"><span>Your fighter</span><b id="pickMe">—</b></div>
+ <div class="vs">VS</div>
+ <div class="pickBox"><span>Opponent</span><b id="pickOpp">—</b></div>
+ </div>
+ <div class="rosterTabs">
+ <button class="tab on" data-tab="me">Your fighter</button>
+ <button class="tab" data-tab="opp">Opponent</button>
+ </div>
+ <div class="grid" id="rosterGrid"></div>
+ <div class="stickyCta"><button class="btn gold big" id="startBtn">START FIGHT </button></div>
+ </section>
+
+ <!-- ============ STORE ============ -->
+ <section id="scr-store" class="screen">
+ <div class="scrHead">
+ <h2>Fighter store</h2>
+ <p>Earn coins in fights and buy locked fighters. Whatever you buy stays yours.</p>
+ </div>
+ <div class="storeBar">
+ <div class="wallet"> <b id="storeCoins">0</b>coins</div>
+ <div class="hint">Reward: 120 coins a fight plus a finish bonus</div>
+ </div>
+ <div class="grid" id="storeGrid"></div>
+ </section>
+
+ <!-- ============ CONTROLS ============ -->
+ <section id="scr-help" class="screen">
+ <div class="scrHead">
+ <h2>CONTROLS</h2>
+ <p>Keyboard and phone use the same moves.</p>
+ </div>
+ <div class="keyGrid" id="keyGrid"></div>
+ <div class="note">
+ <b>Tips:</b>Under 25% stamina your strikes weaken and you are easier to take down. Blocking stops 70% of a strike but costs stamina. A dodge gives you a counter window.</div>
+ <div class="stickyCta"><button class="btn gold" data-go="menu">Got it, let us fight</button></div>
+ </section>
+
+ <!-- ============ النزال ============ -->
+ <section id="scr-fight" class="screen fight">
+ <div class="stage">
+ <canvas id="cv" width="1280" height="720"></canvas>
+
+ <div class="hud">
+ <div class="hudSide left" id="hudA">
+ <div class="hudName"><b>—</b><i></i></div>
+ <div class="bar hp"><i></i></div>
+ <div class="bar st"><i></i></div>
+ </div>
+ <div class="hudMid">
+ <div class="roundLbl">Round <b id="roundNum">1</b>/3</div>
+ <div class="clock" id="clock">1:30</div>
+ </div>
+ <div class="hudSide right" id="hudB">
+ <div class="hudName"><b>—</b><i></i></div>
+ <div class="bar hp"><i></i></div>
+ <div class="bar st"><i></i></div>
+ </div>
+ </div>
+
+ <div class="announce" id="announce"></div>
+ <div class="subWrap" id="subWrap">
+ <div class="subTitle" id="subTitle">CHOKE!</div>
+ <div class="subBar"><i id="subFill"></i></div>
+ <div class="subHint" id="subHint">tap GRAPPLE</div>
+ </div>
+ <button class="exitFight" id="exitFight"></button>
+ </div>
+
+ <div class="pad" id="pad">
+ <div class="padLeft">
+ <button class="pbtn mv" data-act="left">◀</button>
+ <button class="pbtn mv" data-act="right">▶</button>
+ <button class="pbtn" data-act="block">BLOCK</button>
+ <button class="pbtn" data-act="dodge">DODGE</button>
+ </div>
+ <div class="padRight">
+ <button class="pbtn atk" data-act="punch">PUNCH</button>
+ <button class="pbtn atk" data-act="kick">Kick</button>
+ <button class="pbtn atk" data-act="grapple">GRAPPLE</button>
+ <button class="pbtn atk" data-act="takedown">GROUND</button>
+ <button class="pbtn atk special" data-act="special">SPECIAL </button>
+ </div>
+ </div>
+ </section>
+
+ <!-- ============ النتيجة ============ -->
+ <section id="scr-result" class="screen">
+ <div class="resultCard">
+ <div class="resBadge" id="resBadge">WIN</div>
+ <h2 id="resTitle">WINNER</h2>
+ <div class="resName" id="resName">—</div>
+ <div class="resMeta" id="resMeta">—</div>
+ <div class="resCoins" id="resCoins">+0 </div>
+ <div class="resBtns">
+ <button class="btn gold" data-go="rematch">FIGHT AGAIN </button>
+ <button class="btn" data-go="store">STORE </button>
+ <button class="btn ghost" data-go="menu">MENU</button>
+ </div>
+ <div class="resNote" id="resNote"></div>
+ </div>
+ </section>
+
+ </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="roster.js"></script>
+<script src="audio.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
