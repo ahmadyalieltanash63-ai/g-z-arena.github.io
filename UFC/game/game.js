@@ -1357,7 +1357,7 @@ var K = { coins: 'gz_ufc_coins', owned: 'gz_ufc_owned', wins: 'gz_ufc_wins', los
  if (G.sub) sub = { att: G.sub.att === G.a ? 0 : 1, m: Math.round(G.sub.meter), t: Math.round(G.sub.t * 10) / 10 };
  var msg = null;
  if (N.msg && N.msg.seq !== N.lastSentMsg) { N.lastSentMsg = N.msg.seq; msg = N.msg; }
- N.conn.send({ t: 's', a: packF(G.a), b: packF(G.b), c: Math.round(G.clock * 10) / 10, r: G.round,
+ N.sendState({ t: 's', a: packF(G.a), b: packF(G.b), c: Math.round(G.clock * 10) / 10, r: G.round,
  p: G.phase, o: G.over ? 1 : 0, s: sub, m: msg });
  }
 
