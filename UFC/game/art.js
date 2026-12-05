@@ -271,15 +271,97 @@ window.UFC_Art = (function () {
     }
   }
 
+  /* صورة الراس مقصوصة بقناع ناعم عشان مفيش مستطيل غامق حوالين الراس */
+  var HEAD_SPR = {};
+  function headSprite(id) {
+    if (!id) return null;
+    if (HEAD_SPR[id] !== undefined) return HEAD_SPR[id];
+    var pim = portImg(id);
+    if (!portReady(pim)) return null;
+    var W = 220, H = Math.round(220 * HEAD_BOX.h / HEAD_BOX.w);
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var x = c.getContext('2d');
+    var pk = pim.naturalWidth / PW;
+    x.drawImage(pim, HEAD_BOX.x * pk, HEAD_BOX.y * pk, HEAD_BOX.w * pk, HEAD_BOX.h * pk, 0, 0, W, H);
+    x.globalCompositeOperation = 'destination-in';
+    var g = x.createRadialGradient(W * 0.5, H * 0.44, Math.min(W, H) * 0.28, W * 0.5, H * 0.44, Math.max(W, H) * 0.62);
+    g.addColorStop(0, 'rgba(0,0,0,1)');
+    g.addColorStop(0.70, 'rgba(0,0,0,1)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g;
+    x.beginPath(); x.ellipse(W * 0.5, H * 0.44, W * 0.53, H * 0.55, 0, 0, 6.3); x.fill();
+    HEAD_SPR[id] = c;
+    return c;
+  }
+
+  /* ملف الجسم: عرض الكتف والصدر والخصر وسمك الدراع والرجل من بنية المصارع وقوته */
+  function bodyProfile(data) {
+    var st = (data && data.stats) || {};
+    var lk = (data && data.look) || {};
+    var heft = Math.max(0.80, Math.min(1.20,
+      ((st.pow || 80) * 0.45 + (st.str || 80) * 0.30 + (st.gra || 80) * 0.25) / 88));
+    var build = lk.build || 1;
+    var m = build * (0.80 + heft * 0.20);
+    return {
+      heft: heft, build: build, m: m,
+      shoulder: 45 * m, chest: 37 * m, waist: 25 * m * (1.10 - heft * 0.14),
+      armU: (12.4 + heft * 4.2) * build, armF: (9.4 + heft * 3.0) * build,
+      legT: (17.2 + heft * 5.2) * build, legC: (11.6 + heft * 3.0) * build,
+      neck: 12.5 * m, stance: 1 + (1.06 - heft) * 0.30
+    };
+  }
+
+  /* طرف بملء العضلة: شكل مخروطي + بروز عضلة + إضاءة حافة، بدل العصاية المستوية */
+  function limb(ctx, x0, y0, x1, y1, x2, y2, w0, w1, w2, color, rim, muscle) {
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    // اوت لاين
+    ctx.strokeStyle = '#03040a';
+    ctx.lineWidth = w0 * 2 + 5;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.lineWidth = w1 * 2 + 5;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    // الجسم: القطعة العلوية أعرض (عضلة) والسفلية أرفع (مرفق/ركبة)
+    ctx.strokeStyle = color;
+    ctx.lineWidth = w0 * 2;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.lineWidth = w1 * 2;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(x1, y1, w1, 0, 6.3); ctx.fill();
+    ctx.beginPath(); ctx.arc(x2, y2, w2, 0, 6.3); ctx.fill();
+    // بروز العضلة (باي/فخذ) بظل وإضاءة
+    if (muscle) {
+      var mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+      var g = ctx.createRadialGradient(mx - w0 * 0.45, my - w0 * 0.55, 1, mx, my, w0 * 1.9);
+      g.addColorStop(0, shade(color, 26));
+      g.addColorStop(0.55, shade(color, 8));
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.ellipse(mx, my, w0 * 1.25, w0 * 1.55, Math.atan2(y1 - y0, x1 - x0) - 1.5708, 0, 6.3); ctx.fill();
+    }
+    // ريم لايت على الحافة
+    if (rim) {
+      ctx.strokeStyle = rim;
+      ctx.lineWidth = Math.max(1.1, w0 * 0.16);
+      ctx.beginPath();
+      ctx.moveTo(x0 - w0 * 0.72, y0 - w0 * 0.12);
+      ctx.lineTo(x1 - w1 * 0.72, y1 - w1 * 0.12);
+      ctx.lineTo(x2 - w2 * 0.72, y2 - w2 * 0.12);
+      ctx.stroke();
+    }
+  }
+
   function drawFighter(ctx, f) {
     var L = (f.data && f.data.look) || {};
     var P = f.pose || {};
-    var build = L.build || 1;
+    var BP = bodyProfile(f.data || {});
+    var build = BP.build || 1;
     var S = 1.08 * build;
 
     var ink = '#05060c';
-    var body = shade(L.skin || '#b98a63', -84);
-    var bodyMid = shade(L.skin || '#b98a63', -74);
+    var body = shade(L.skin || '#b98a63', -54);
+    var bodyMid = shade(L.skin || '#b98a63', -40);
     var rimCol = 'rgba(190,218,255,.62)';
     var maskBase = shade(L.skin || '#b98a63', 58);
     var mask = shade(maskBase, -6);
@@ -317,72 +399,144 @@ window.UFC_Art = (function () {
     ctx.beginPath(); ctx.ellipse(0, 2, 52, 12, 0, 0, 6.3); ctx.fill();
 
     // رجل خلفية
-    bone(ctx, 0, hipY, legB.ex, legB.ey, legB.hx, legB.hy, 26 * build, shade(body, -8), null);
+    limb(ctx, 0, hipY, legB.ex, legB.ey, legB.hx, legB.hy, BP.legT, BP.legC, BP.legC * 0.82, shade(body, -8), null, true);
     ctx.fillStyle = ink;
     ctx.beginPath(); ctx.ellipse(legB.hx + 6, legB.hy + 3, 17, 8, 0, 0, 6.3); ctx.fill();
 
     // دراع خلفية
     var armB = ik(shX, shY, handB.x, handB.y, UA, FA, 1);
-    bone(ctx, shX, shY, armB.ex, armB.ey, armB.hx, armB.hy, 19 * build, shade(body, -12), null);
+    limb(ctx, shX, shY, armB.ex, armB.ey, armB.hx, armB.hy, BP.armU, BP.armF, BP.armF * 0.86, shade(body, -12), null, true);
     ctx.fillStyle = ink;
     ctx.beginPath(); ctx.arc(armB.hx, armB.hy, 10 * build, 0, 6.3); ctx.fill();
 
-    // الجذع: سيلويت بخصر
-    ctx.fillStyle = bodyMid;
+    // الجذع: كتف عريض، صدر، خصر ضيق، مع تظليل عضلي حقيقي
+    var shW = BP.shoulder, chW = BP.chest, waW = BP.waist, hipW = waW * 1.30;
     ctx.beginPath();
-    ctx.moveTo(shX - 30 * build, shY - 6);
-    ctx.quadraticCurveTo(shX - 46 * build, shY + 46, shX - 34 * build, hipY - 30);
-    ctx.quadraticCurveTo(-40 * build, hipY + 4, -34 * build, hipY + 30);
-    ctx.lineTo(34 * build, hipY + 30);
-    ctx.quadraticCurveTo(40 * build, hipY + 4, shX + 34 * build, hipY - 30);
-    ctx.quadraticCurveTo(shX + 46 * build, shY + 46, shX + 30 * build, shY - 6);
+    ctx.moveTo(shX - shW, shY - 4);
+    ctx.quadraticCurveTo(shX - shW * 1.08, shY + 46, -chW, hipY - 58);
+    ctx.quadraticCurveTo(-waW, hipY - 22, -hipW, hipY + 24);
+    ctx.lineTo(hipW, hipY + 24);
+    ctx.quadraticCurveTo(waW, hipY - 22, chW, hipY - 58);
+    ctx.quadraticCurveTo(shX + shW * 1.08, shY + 46, shX + shW, shY - 4);
     ctx.closePath();
-    ctx.fill();
+    var tg = ctx.createLinearGradient(shX - shW, shY - 10, shX + shW * 0.9, hipY + 20);
+    tg.addColorStop(0, shade(L.skin || '#b98a63', -10));
+    tg.addColorStop(0.38, shade(L.skin || '#b98a63', -30));
+    tg.addColorStop(0.78, shade(L.skin || '#b98a63', -48));
+    tg.addColorStop(1, shade(L.skin || '#b98a63', -64));
+    ctx.fillStyle = tg; ctx.fill();
     ctx.strokeStyle = ink; ctx.lineWidth = 3; ctx.stroke();
-    // إضاءة حافة على الجذع
-    ctx.strokeStyle = rimCol; ctx.lineWidth = 2;
+
+    // قص التظليل على شكل الجسم نفسه
+    ctx.save();
     ctx.beginPath();
-    ctx.moveTo(shX - 28 * build, shY);
-    ctx.quadraticCurveTo(shX - 42 * build, shY + 50, shX - 32 * build, hipY - 26);
+    ctx.moveTo(shX - shW, shY - 4);
+    ctx.quadraticCurveTo(shX - shW * 1.08, shY + 46, -chW, hipY - 58);
+    ctx.quadraticCurveTo(-waW, hipY - 22, -hipW, hipY + 24);
+    ctx.lineTo(hipW, hipY + 24);
+    ctx.quadraticCurveTo(waW, hipY - 22, chW, hipY - 58);
+    ctx.quadraticCurveTo(shX + shW * 1.08, shY + 46, shX + shW, shY - 4);
+    ctx.closePath(); ctx.clip();
+
+    // دالية الكتف (ديلتويد) على الجانبين
+    for (var sd = -1; sd <= 1; sd += 2) {
+      var dx = shX + sd * (shW - BP.armU * 0.55), dy = shY + 6;
+      var dg = ctx.createRadialGradient(dx - sd * BP.armU * 0.3, dy - BP.armU * 0.5, 1, dx, dy, BP.armU * 2.1);
+      dg.addColorStop(0, shade(bodyMid, 34));
+      dg.addColorStop(0.6, shade(bodyMid, 4));
+      dg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = dg;
+      ctx.beginPath(); ctx.arc(dx, dy, BP.armU * 2.1, 0, 6.3); ctx.fill();
+    }
+
+    // عضلة الصدر: شكلين مستديرين مع خط فرق في النص وظل تحته
+    var pecY = shY + 34, pecW = chW * 0.92, pecH = 30 * BP.m;
+    for (var ps = -1; ps <= 1; ps += 2) {
+      var pg = ctx.createLinearGradient(0, pecY - pecH, 0, pecY + pecH);
+      pg.addColorStop(0, shade(L.skin || '#b98a63', -18));
+      pg.addColorStop(0.55, shade(L.skin || '#b98a63', -34));
+      pg.addColorStop(1, shade(L.skin || '#b98a63', -66));
+      ctx.fillStyle = pg;
+      ctx.beginPath();
+      ctx.moveTo(ps * 2, pecY - pecH * 0.85);
+      ctx.quadraticCurveTo(ps * pecW * 0.62, pecY - pecH * 1.15, ps * pecW, pecY - pecH * 0.25);
+      ctx.quadraticCurveTo(ps * pecW * 0.96, pecY + pecH * 0.75, ps * 2, pecY + pecH * 0.55);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 2; ctx.stroke();
+    }
+    // خط تحت الصدر
+    ctx.strokeStyle = 'rgba(0,0,0,.62)'; ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-chW * 0.86, pecY + pecH * 0.62);
+    ctx.quadraticCurveTo(0, pecY + pecH * 1.05, chW * 0.86, pecY + pecH * 0.62);
     ctx.stroke();
 
-    // عباية فوق الجذع (هدب متدرج)
-    ctx.fillStyle = shade(bodyMid, -8);
+    // عضلات البطن: خطوط أفقية خفيفة + خط ناصف
+    ctx.strokeStyle = 'rgba(0,0,0,.50)'; ctx.lineWidth = 2.6;
+    var abTop = pecY + pecH * 1.15, abBot = hipY - 22;
+    for (var ab = 0; ab < 3; ab++) {
+      var ay = abTop + (abBot - abTop) * (ab / 3) + 6;
+      var aw = waW * (0.60 - ab * 0.05);
+      ctx.beginPath();
+      ctx.moveTo(-aw, ay);
+      ctx.quadraticCurveTo(0, ay + 4, aw, ay);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(0,0,0,.30)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, abTop + 2); ctx.lineTo(0, abBot + 4); ctx.stroke();
+
+    // ظل اللاتس على الجانبين (بدل الطبقة المسطحة)
+    ctx.fillStyle = 'rgba(0,0,0,.22)';
+    for (var ls = -1; ls <= 1; ls += 2) {
+      ctx.beginPath();
+      ctx.moveTo(shX + ls * (shW - 2), shY + 10);
+      ctx.quadraticCurveTo(shX + ls * (chW + 2), shY + 62, ls * (waW + 4), hipY - 26);
+      ctx.quadraticCurveTo(ls * (waW + 16), hipY - 40, shX + ls * (shW - 10), shY + 6);
+      ctx.closePath(); ctx.fill();
+    }
+
+    ctx.restore();
+
+    // رقبة وترابيس
+    ctx.fillStyle = shade(bodyMid, -6);
     ctx.beginPath();
-    ctx.moveTo(shX - 34 * build, shY - 2);
-    ctx.quadraticCurveTo(shX - 50 * build, hipY - 40, -40 * build, hipY + 34);
-    ctx.quadraticCurveTo(0, hipY + 46, 40 * build, hipY + 34);
-    ctx.quadraticCurveTo(shX + 50 * build, hipY - 40, shX + 34 * build, shY - 2);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#03040a'; ctx.lineWidth = 3; ctx.stroke();
-    ctx.strokeStyle = rimCol; ctx.lineWidth = 1.6;
+    ctx.moveTo(shX - BP.neck * 1.5, shY + 2);
+    ctx.quadraticCurveTo(shX - BP.neck * 0.9, shY - 26, headX - BP.neck * 0.78, headY + 26);
+    ctx.lineTo(headX + BP.neck * 0.78, headY + 26);
+    ctx.quadraticCurveTo(shX + BP.neck * 0.9, shY - 26, shX + BP.neck * 1.5, shY + 2);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = ink; ctx.lineWidth = 2.6; ctx.stroke();
+
+    // إضاءة حافة على الجذع
+    ctx.strokeStyle = rimCol; ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.moveTo(shX - 32 * build, shY + 2);
-    ctx.quadraticCurveTo(shX - 46 * build, hipY - 40, -36 * build, hipY + 30);
+    ctx.moveTo(shX - shW * 0.94, shY + 4);
+    ctx.quadraticCurveTo(shX - chW * 1.02, shY + 52, -waW * 0.98, hipY - 26);
     ctx.stroke();
 
     // الشورت
     ctx.fillStyle = L.trunks || '#111';
+    var sw0 = hipW * 1.12;
     ctx.beginPath();
-    ctx.moveTo(-30 * build, hipY - 16);
-    ctx.lineTo(30 * build, hipY - 16);
-    ctx.lineTo(26 * build, hipY + 26);
-    ctx.lineTo(6, hipY + 22);
-    ctx.lineTo(0, hipY + 8);
-    ctx.lineTo(-6, hipY + 22);
-    ctx.lineTo(-26 * build, hipY + 26);
+    ctx.moveTo(-sw0, hipY - 22);
+    ctx.lineTo(sw0, hipY - 22);
+    ctx.quadraticCurveTo(sw0 * 1.06, hipY + 14, sw0 * 0.94, hipY + 46);
+    ctx.lineTo(7 * build, hipY + 42);
+    ctx.lineTo(0, hipY + 12);
+    ctx.lineTo(-7 * build, hipY + 42);
+    ctx.lineTo(-sw0 * 0.94, hipY + 46);
+    ctx.quadraticCurveTo(-sw0 * 1.06, hipY + 14, -sw0, hipY - 22);
     ctx.closePath(); ctx.fill();
     ctx.strokeStyle = rgba(L.accent || '#ffffff', 0.75); ctx.lineWidth = 2; ctx.stroke();
 
     // رجل أمامية
-    bone(ctx, 0, hipY, legF.ex, legF.ey, legF.hx, legF.hy, 28 * build, bodyMid, rimCol);
+    limb(ctx, 0, hipY, legF.ex, legF.ey, legF.hx, legF.hy, BP.legT * 1.06, BP.legC * 1.06, BP.legC * 0.88, bodyMid, rimCol, true);
     ctx.fillStyle = ink;
     ctx.beginPath(); ctx.ellipse(legF.hx + 6, legF.hy + 3, 18, 8.5, 0, 0, 6.3); ctx.fill();
 
     // دراع أمامية
     var armF = ik(shX, shY, handF.x, handF.y, UA, FA, 1);
-    bone(ctx, shX, shY, armF.ex, armF.ey, armF.hx, armF.hy, 21 * build, body, rimCol);
+    limb(ctx, shX, shY, armF.ex, armF.ey, armF.hx, armF.hy, BP.armU * 1.08, BP.armF * 1.06, BP.armF * 0.9, body, 'rgba(190,218,255,.30)', true);
     // قفاز
     ctx.fillStyle = shade(L.trunks || '#111', -18);
     ctx.beginPath(); ctx.arc(armF.hx, armF.hy, 12 * build, 0, 6.3); ctx.fill();
@@ -398,11 +552,11 @@ window.UFC_Art = (function () {
     var headW = 100, headH = headW * hb.h / hb.w;
     var ox = hx - headW / 2, oy = hy - headH * 0.495;
     if (portReady(pim)) {
-      var pk = pim.naturalWidth / PW;
+      var spr = headSprite(f.data && f.data.id);
       ctx.save();
       ctx.shadowColor = 'rgba(4,7,16,.6)';
-      ctx.shadowBlur = 12;
-      ctx.drawImage(pim, hb.x * pk, hb.y * pk, hb.w * pk, hb.h * pk, ox, oy, headW, headH);
+      ctx.shadowBlur = 7;
+      if (spr) ctx.drawImage(spr, ox, oy, headW, headH);
       ctx.restore();
       // رمشة: جفن بلون الجلد يغطي العين
       if (P.eyes !== undefined && P.eyes < 0.97) {
