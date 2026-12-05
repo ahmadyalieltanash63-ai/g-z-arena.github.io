@@ -476,43 +476,52 @@ window.UFC_Art = (function () {
 
   // صفات الوش: فيه جدول للأسماء المعروفة، والباقي مشتق من الهاش
   var FACE_TRAITS = {
-    khabib: { w: 1.10, h: 0.96, jaw: 1.10, chin: 1.20, brow: 1.15, nose: 1.18, noseL: 1.05, eye: 0.94, gap: 0.96, ear: 1.18, lip: 1.05, beard: 1.15 },
-    islam: { w: 0.93, h: 1.04, jaw: 0.94, chin: 0.90, brow: 1.00, nose: 0.92, noseL: 1.06, eye: 1.02, gap: 1.02, ear: 0.92, lip: 0.94, beard: 0.88 },
-    gaethje: { w: 1.00, h: 1.02, jaw: 0.96, chin: 1.00, brow: 1.25, nose: 1.02, noseL: 0.98, eye: 1.00, gap: 1.00, ear: 1.05, lip: 1.10, beard: 0.80 },
-    volkanovski: { w: 1.08, h: 0.93, jaw: 0.90, chin: 0.85, brow: 0.95, nose: 1.08, noseL: 0.94, eye: 1.06, gap: 0.97, ear: 1.02, lip: 1.06, beard: 1.05 },
-    yan: { w: 0.96, h: 1.01, jaw: 1.12, chin: 1.05, brow: 1.12, nose: 0.96, noseL: 1.00, eye: 0.96, gap: 1.04, ear: 0.96, lip: 0.96, beard: 1.08 },
-    oliveira: { w: 0.95, h: 1.05, jaw: 0.92, chin: 0.88, brow: 0.92, nose: 1.10, noseL: 1.02, eye: 1.04, gap: 0.95, ear: 1.10, lip: 1.00, beard: 0.95 },
-    adesanya: { w: 0.92, h: 1.06, jaw: 0.86, chin: 0.80, brow: 0.90, nose: 1.02, noseL: 1.08, eye: 1.08, gap: 1.02, ear: 0.90, lip: 1.08, beard: 0.60 },
-    jones: { w: 1.06, h: 1.02, jaw: 0.98, chin: 0.95, brow: 1.20, nose: 1.12, noseL: 1.04, eye: 0.92, gap: 1.06, ear: 1.14, lip: 1.02, beard: 0.35 },
-    mcgregor: { w: 0.98, h: 1.00, jaw: 1.04, chin: 1.02, brow: 1.05, nose: 0.94, noseL: 0.96, eye: 0.98, gap: 0.98, ear: 0.94, lip: 1.12, beard: 1.12 },
-    pereira: { w: 1.04, h: 1.02, jaw: 1.06, chin: 1.10, brow: 1.18, nose: 1.10, noseL: 1.00, eye: 0.90, gap: 1.05, ear: 1.00, lip: 1.00, beard: 0.50 },
-    aspinall: { w: 1.06, h: 0.98, jaw: 0.98, chin: 1.00, brow: 1.00, nose: 1.04, noseL: 0.96, eye: 1.02, gap: 1.00, ear: 1.08, lip: 1.04, beard: 1.10 },
-    strickland: { w: 0.97, h: 1.03, jaw: 1.00, chin: 0.96, brow: 0.94, nose: 0.98, noseL: 1.02, eye: 0.98, gap: 1.00, ear: 0.98, lip: 0.98, beard: 1.00 }
+    khabib:      { w: 1.16, h: 0.94, jaw: 1.22, chin: 1.30, brow: 1.20, nose: 1.26, noseL: 1.06, eye: 0.90, gap: 0.94, ear: 1.26, lip: 1.06, beard: 1.25 , eyeY: -0.03 },
+    islam:       { w: 0.88, h: 1.08, jaw: 0.88, chin: 0.82, brow: 0.92, nose: 0.86, noseL: 1.10, eye: 1.08, gap: 1.06, ear: 0.84, lip: 0.88, beard: 0.80 , eyeY: 0.04 },
+    gaethje:     { w: 1.02, h: 1.02, jaw: 0.92, chin: 0.98, brow: 1.35, nose: 0.98, noseL: 0.92, eye: 0.96, gap: 1.02, ear: 1.12, lip: 1.16, beard: 0.70 , eyeY: 0.06 },
+    volkanovski: { w: 1.14, h: 0.90, jaw: 0.86, chin: 0.80, brow: 0.88, nose: 1.14, noseL: 0.90, eye: 1.12, gap: 0.94, ear: 1.04, lip: 1.10, beard: 1.10 , eyeY: -0.04 },
+    yan:         { w: 0.94, h: 1.04, jaw: 1.18, chin: 1.10, brow: 1.16, nose: 0.92, noseL: 1.02, eye: 0.90, gap: 1.10, ear: 0.90, lip: 0.92, beard: 1.15 , eyeY: -0.05 },
+    oliveira:    { w: 0.92, h: 1.08, jaw: 0.88, chin: 0.82, brow: 0.86, nose: 1.18, noseL: 1.06, eye: 1.10, gap: 0.92, ear: 1.16, lip: 1.02, beard: 0.90 , eyeY: 0.03 },
+    adesanya:    { w: 0.88, h: 1.10, jaw: 0.82, chin: 0.74, brow: 0.86, nose: 1.06, noseL: 1.12, eye: 1.14, gap: 1.04, ear: 0.86, lip: 1.12, beard: 0.50 , eyeY: 0.07 },
+    jones:       { w: 1.10, h: 1.02, jaw: 0.96, chin: 0.92, brow: 1.30, nose: 1.18, noseL: 1.06, eye: 0.88, gap: 1.12, ear: 1.20, lip: 1.04, beard: 0.30 , eyeY: -0.06 },
+    mcgregor:    { w: 0.98, h: 1.00, jaw: 1.10, chin: 1.06, brow: 1.08, nose: 0.88, noseL: 0.92, eye: 0.94, gap: 0.96, ear: 0.90, lip: 1.20, beard: 1.15 , eyeY: 0.02 },
+    pereira:     { w: 1.08, h: 1.02, jaw: 1.10, chin: 1.16, brow: 1.24, nose: 1.16, noseL: 0.98, eye: 0.86, gap: 1.08, ear: 1.04, lip: 1.02, beard: 0.50 , eyeY: -0.02 },
+    aspinall:    { w: 1.10, h: 0.96, jaw: 0.96, chin: 1.02, brow: 0.96, nose: 1.08, noseL: 0.94, eye: 1.04, gap: 1.00, ear: 1.14, lip: 1.08, beard: 1.15 },
+    strickland:  { w: 0.96, h: 1.04, jaw: 1.02, chin: 0.94, brow: 0.88, nose: 0.94, noseL: 1.04, eye: 0.96, gap: 1.00, ear: 0.96, lip: 0.96, beard: 1.00 },
+    topuria:     { w: 1.04, h: 0.98, jaw: 1.14, chin: 1.12, brow: 1.10, nose: 1.00, noseL: 0.96, eye: 0.92, gap: 1.02, ear: 1.08, lip: 1.04, beard: 1.20 , eyeY: 0.05 },
+    omalley:     { w: 0.90, h: 1.08, jaw: 0.86, chin: 0.86, brow: 0.90, nose: 1.02, noseL: 1.08, eye: 1.10, gap: 1.02, ear: 0.90, lip: 1.06, beard: 0.50 , eyeY: 0.06 },
+    holloway:    { w: 1.06, h: 1.00, jaw: 1.06, chin: 1.04, brow: 1.12, nose: 1.04, noseL: 1.00, eye: 0.98, gap: 1.00, ear: 1.06, lip: 1.04, beard: 1.05 },
+    duplessis:   { w: 1.02, h: 1.06, jaw: 1.10, chin: 1.08, brow: 1.06, nose: 1.10, noseL: 1.04, eye: 0.96, gap: 1.02, ear: 1.08, lip: 1.06, beard: 1.10 },
+    poirier:     { w: 0.94, h: 1.04, jaw: 0.94, chin: 0.90, brow: 0.94, nose: 1.00, noseL: 1.06, eye: 1.04, gap: 0.96, ear: 1.00, lip: 1.02, beard: 1.00 },
+    whittaker:   { w: 1.04, h: 1.00, jaw: 1.08, chin: 1.06, brow: 1.08, nose: 1.06, noseL: 1.00, eye: 0.94, gap: 1.04, ear: 1.10, lip: 1.00, beard: 1.05 },
+    gane:        { w: 0.90, h: 1.12, jaw: 0.86, chin: 0.80, brow: 0.92, nose: 1.02, noseL: 1.14, eye: 1.10, gap: 0.94, ear: 0.88, lip: 1.08, beard: 0.90 },
+    jiri:        { w: 1.02, h: 1.06, jaw: 1.12, chin: 1.10, brow: 1.18, nose: 1.12, noseL: 1.02, eye: 0.92, gap: 1.06, ear: 1.04, lip: 1.00, beard: 0.60 }
   };
   function faceTraits(id, r) {
     var t = FACE_TRAITS[id] || {};
     return {
-      w: t.w || (0.92 + r() * 0.16),
-      h: t.h || (0.94 + r() * 0.12),
-      jaw: t.jaw || (0.88 + r() * 0.24),
-      chin: t.chin || (0.85 + r() * 0.35),
-      brow: t.brow || (0.88 + r() * 0.32),
-      nose: t.nose || (0.88 + r() * 0.28),
-      noseL: t.noseL || (0.94 + r() * 0.12),
-      eye: t.eye || (0.92 + r() * 0.18),
-      gap: t.gap || (0.94 + r() * 0.12),
-      ear: t.ear || (0.90 + r() * 0.28),
-      lip: t.lip || (0.92 + r() * 0.18),
-      beard: t.beard || (0.85 + r() * 0.3)
+      w: t.w || (0.86 + r() * 0.28),
+      h: t.h || (0.90 + r() * 0.20),
+      jaw: t.jaw || (0.80 + r() * 0.45),
+      chin: t.chin || (0.74 + r() * 0.52),
+      brow: t.brow || (0.76 + r() * 0.55),
+      nose: t.nose || (0.80 + r() * 0.46),
+      noseL: t.noseL || (0.90 + r() * 0.22),
+      eye: t.eye || (0.86 + r() * 0.28),
+      gap: t.gap || (0.90 + r() * 0.18),
+      ear: t.ear || (0.80 + r() * 0.46),
+      lip: t.lip || (0.85 + r() * 0.32),
+      beard: t.beard || (0.70 + r() * 0.55),
+      eyeY: t.eyeY === undefined ? (r() - 0.5) * 0.16 : t.eyeY
     };
   }
 
   function pgeom(shape, T) {
     T = T || { w: 1, h: 1, jaw: 1, chin: 1 };
     var jaw = 0.88, chin = 0.30, chinY = 1.0, hw = 55, hh = 80;
-    if (shape === 'square') { jaw = 0.96; chin = 0.40; chinY = 0.95; hw = 58; }
-    else if (shape === 'round') { jaw = 0.90; chin = 0.30; chinY = 0.92; hw = 57; hh = 77; }
-    else if (shape === 'long') { jaw = 0.80; chin = 0.27; chinY = 1.06; hw = 52; hh = 83; }
+    if (shape === 'square') { jaw = 0.98; chin = 0.44; chinY = 0.94; hw = 62; hh = 79; }
+    else if (shape === 'round') { jaw = 0.92; chin = 0.32; chinY = 0.90; hw = 60; hh = 74; }
+    else if (shape === 'long') { jaw = 0.78; chin = 0.26; chinY = 1.08; hw = 50; hh = 88; }
     return { cx: 160, cy: FACE_CY, hw: hw * T.w, hh: hh * T.h, jaw: jaw * T.jaw, chin: chin * T.chin, chinY: chinY, T: T };
   }
 
@@ -1101,10 +1110,11 @@ window.UFC_Art = (function () {
 
     mult(ctx, g.cx, g.cy - g.hh * 0.20, g.hw * 0.72, g.hh * 0.09, 0.18, 8);
     for (var s4 = -1; s4 <= 1; s4 += 2) {
-      drawBrow(ctx, g.cx + s4 * EYE_GEO.dx * T.gap, g.cy - g.hh * 0.155, EYE_GEO.w * 1.34 * T.eye, g.hh * 0.058 * T.brow, shade(hair, -10), s4);
+      drawBrow(ctx, g.cx + s4 * EYE_GEO.dx * T.gap, g.cy - g.hh * 0.155 + g.hh * (T.eyeY || 0), EYE_GEO.w * 1.34 * T.eye, g.hh * 0.062 * T.brow, shade(hair, -10), s4);
     }
     for (var s5 = -1; s5 <= 1; s5 += 2) {
-      drawEye(ctx, g.cx + s5 * EYE_GEO.dx * T.gap, g.cy + EYE_GEO.dy, EYE_GEO.w * T.eye, EYE_GEO.h * T.eye, iris, s5);
+      var eyeShift = g.hh * (T.eyeY || 0);
+      drawEye(ctx, g.cx + s5 * EYE_GEO.dx * T.gap, g.cy + EYE_GEO.dy + eyeShift, EYE_GEO.w * T.eye, EYE_GEO.h * T.eye, iris, s5);
     }
 
     drawNose(ctx, g, sk);
