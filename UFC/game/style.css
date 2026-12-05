@@ -224,3 +224,16 @@ main{max-width:1000px;margin:auto;padding:14px 14px 40px}
   .pad{padding:10px 14px}
   .pbtn{padding:12px 6px}
 }
+
+/* English pass: callouts must read left-to-right even inside the RTL shell */
+#announce, #announce b, .resMsg, .toast, #subHint { direction: ltr; unicode-bidi: isolate; text-align: center; }
+#announce b { display: inline-block; }
+
+/* store stat rows: label column gets its own space */
+.stat{display:flex;align-items:center;gap:8px}
+.stat>span{flex:0 0 60px;text-align:start;font-size:11px;letter-spacing:.02em;opacity:.85;white-space:nowrap}
+.stat>i{flex:1 1 auto;min-width:0}
+/* coin chips read as "120 coins" */
+.wallet{display:flex;align-items:center;gap:6px}
+.wallet b{margin-inline-end:0}
+.wallet::before{content:"";display:none}
