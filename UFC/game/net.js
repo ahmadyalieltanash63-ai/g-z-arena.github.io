@@ -38,7 +38,9 @@
 
   function freshPeer(id) {
     if (!window.Peer) throw new Error('no peerjs');
-    return new window.Peer(id || null, { debug: 0, config: iceConfig() });
+    /* PeerJS's own cloud ships STUN and TURN; passing a custom config would drop its TURN
+       and two devices behind strict NATs then never connect. Keep their defaults. */
+    return new window.Peer(id || null, { debug: 0 });
   }
 
   function fail(msg, hintTxt) {
@@ -65,6 +67,12 @@
 
   function wire(conn) {
     NET.conn = conn;
+    try {
+      conn.on('iceStateChanged', function (st) { NET.ice = st; });
+    } catch (e) {}
+    var pc0 = null;
+    try { pc0 = conn.peerConnection; } catch (e) {}
+    if (pc0 && pc0.addEventListener) pc0.addEventListener('iceconnectionstatechange', function () { NET.ice = pc0.iceConnectionState; });
     conn.on('open', function () {
       NET.connected = true;
       setBtns('run');
@@ -156,7 +164,7 @@
     var opened = false;
     NET.timer = setTimeout(function () {
       if (!NET.connected) fail('No answer from room ' + c + '.', 'Check the code, and keep your friend\'s game open.');
-    }, 18000);
+    }, 28000);
     p.on('open', function () {
       var conn = p.connect(PREFIX + c, { reliable: true });
       opened = true;
@@ -239,6 +247,6 @@
 
   /* test hooks */
   NET.debug = function () {
-    return { role: NET.role, code: NET.code, connected: NET.connected, status: NET.status, myPick: NET.myPick, oppPick: NET.oppPick, snaps: !!NET.snap };
+    return { role: NET.role, code: NET.code, connected: NET.connected, status: NET.status, myPick: NET.myPick, oppPick: NET.oppPick, snaps: !!NET.snap, ice: NET.ice || '' };
   };
 })();
