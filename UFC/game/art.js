@@ -255,9 +255,13 @@ window.UFC_Art = (function () {
     var eyeCol = L.accent || '#cfe4ff';
 
     ctx.save();
-    ctx.translate(f.x, GROUND + (P.yOff || 0));
+    var yOff = P.yOff || 0;
+    var rot = P.rot || 0;
+    // وقت السقوط الجسم بيتلف حوالين الوسط، فلو نزلناه بنفس المسافة بيخرج من الكادر
+    if (Math.abs(rot) > 0.5) yOff = Math.min(yOff, 34);
+    ctx.translate(f.x, GROUND + yOff);
     ctx.scale((f.face || 1) * S, S);
-    if (P.rot) { ctx.translate(0, -150); ctx.rotate(P.rot); ctx.translate(0, 150); }
+    if (rot) { ctx.translate(0, -150); ctx.rotate(rot); ctx.translate(0, 150); }
 
     var hipY = -168, lean = P.lean || 0;
     var shX = Math.sin(lean) * -96, shY = hipY - Math.cos(lean) * 96;
@@ -470,12 +474,46 @@ window.UFC_Art = (function () {
     ctx.restore();
   }
 
-  function pgeom(shape) {
+  // صفات الوش: فيه جدول للأسماء المعروفة، والباقي مشتق من الهاش
+  var FACE_TRAITS = {
+    khabib: { w: 1.10, h: 0.96, jaw: 1.10, chin: 1.20, brow: 1.15, nose: 1.18, noseL: 1.05, eye: 0.94, gap: 0.96, ear: 1.18, lip: 1.05, beard: 1.15 },
+    islam: { w: 0.93, h: 1.04, jaw: 0.94, chin: 0.90, brow: 1.00, nose: 0.92, noseL: 1.06, eye: 1.02, gap: 1.02, ear: 0.92, lip: 0.94, beard: 0.88 },
+    gaethje: { w: 1.00, h: 1.02, jaw: 0.96, chin: 1.00, brow: 1.25, nose: 1.02, noseL: 0.98, eye: 1.00, gap: 1.00, ear: 1.05, lip: 1.10, beard: 0.80 },
+    volkanovski: { w: 1.08, h: 0.93, jaw: 0.90, chin: 0.85, brow: 0.95, nose: 1.08, noseL: 0.94, eye: 1.06, gap: 0.97, ear: 1.02, lip: 1.06, beard: 1.05 },
+    yan: { w: 0.96, h: 1.01, jaw: 1.12, chin: 1.05, brow: 1.12, nose: 0.96, noseL: 1.00, eye: 0.96, gap: 1.04, ear: 0.96, lip: 0.96, beard: 1.08 },
+    oliveira: { w: 0.95, h: 1.05, jaw: 0.92, chin: 0.88, brow: 0.92, nose: 1.10, noseL: 1.02, eye: 1.04, gap: 0.95, ear: 1.10, lip: 1.00, beard: 0.95 },
+    adesanya: { w: 0.92, h: 1.06, jaw: 0.86, chin: 0.80, brow: 0.90, nose: 1.02, noseL: 1.08, eye: 1.08, gap: 1.02, ear: 0.90, lip: 1.08, beard: 0.60 },
+    jones: { w: 1.06, h: 1.02, jaw: 0.98, chin: 0.95, brow: 1.20, nose: 1.12, noseL: 1.04, eye: 0.92, gap: 1.06, ear: 1.14, lip: 1.02, beard: 0.35 },
+    mcgregor: { w: 0.98, h: 1.00, jaw: 1.04, chin: 1.02, brow: 1.05, nose: 0.94, noseL: 0.96, eye: 0.98, gap: 0.98, ear: 0.94, lip: 1.12, beard: 1.12 },
+    pereira: { w: 1.04, h: 1.02, jaw: 1.06, chin: 1.10, brow: 1.18, nose: 1.10, noseL: 1.00, eye: 0.90, gap: 1.05, ear: 1.00, lip: 1.00, beard: 0.50 },
+    aspinall: { w: 1.06, h: 0.98, jaw: 0.98, chin: 1.00, brow: 1.00, nose: 1.04, noseL: 0.96, eye: 1.02, gap: 1.00, ear: 1.08, lip: 1.04, beard: 1.10 },
+    strickland: { w: 0.97, h: 1.03, jaw: 1.00, chin: 0.96, brow: 0.94, nose: 0.98, noseL: 1.02, eye: 0.98, gap: 1.00, ear: 0.98, lip: 0.98, beard: 1.00 }
+  };
+  function faceTraits(id, r) {
+    var t = FACE_TRAITS[id] || {};
+    return {
+      w: t.w || (0.92 + r() * 0.16),
+      h: t.h || (0.94 + r() * 0.12),
+      jaw: t.jaw || (0.88 + r() * 0.24),
+      chin: t.chin || (0.85 + r() * 0.35),
+      brow: t.brow || (0.88 + r() * 0.32),
+      nose: t.nose || (0.88 + r() * 0.28),
+      noseL: t.noseL || (0.94 + r() * 0.12),
+      eye: t.eye || (0.92 + r() * 0.18),
+      gap: t.gap || (0.94 + r() * 0.12),
+      ear: t.ear || (0.90 + r() * 0.28),
+      lip: t.lip || (0.92 + r() * 0.18),
+      beard: t.beard || (0.85 + r() * 0.3)
+    };
+  }
+
+  function pgeom(shape, T) {
+    T = T || { w: 1, h: 1, jaw: 1, chin: 1 };
     var jaw = 0.88, chin = 0.30, chinY = 1.0, hw = 55, hh = 80;
     if (shape === 'square') { jaw = 0.96; chin = 0.40; chinY = 0.95; hw = 58; }
     else if (shape === 'round') { jaw = 0.90; chin = 0.30; chinY = 0.92; hw = 57; hh = 77; }
     else if (shape === 'long') { jaw = 0.80; chin = 0.27; chinY = 1.06; hw = 52; hh = 83; }
-    return { cx: 160, cy: FACE_CY, hw: hw, hh: hh, jaw: jaw, chin: chin, chinY: chinY };
+    return { cx: 160, cy: FACE_CY, hw: hw * T.w, hh: hh * T.h, jaw: jaw * T.jaw, chin: chin * T.chin, chinY: chinY, T: T };
   }
 
   function facePath(ctx, g) {
@@ -695,7 +733,8 @@ window.UFC_Art = (function () {
 
   function drawNose(ctx, g, sk) {
     var nx = g.cx, hw = g.hw, hh = g.hh;
-    var top = g.cy - hh * 0.30, tipY = g.cy + hh * 0.32, nW = hw * 0.26;
+    var TT = g.T || { nose: 1, noseL: 1 };
+    var top = g.cy - hh * 0.30, tipY = g.cy + hh * 0.32 * TT.noseL, nW = hw * 0.26 * TT.nose;
     // ظل جانب الأنف اليمين
     ctx.save();
     ctx.globalCompositeOperation = 'multiply';
@@ -754,7 +793,8 @@ window.UFC_Art = (function () {
 
   function drawMouth(ctx, g, sk) {
     var nx = g.cx, hh = g.hh, hw = g.hw;
-    var my = g.cy + hh * 0.655, mw = hw * 0.42, mh = hh * 0.048;
+    var TL = g.T || { lip: 1 };
+    var my = g.cy + hh * 0.655, mw = hw * 0.42 * TL.lip, mh = hh * 0.048;
     var lipD = mixHex(sk, '#6a2c2a', 0.62), lipL = mixHex(sk, '#a9584f', 0.55);
     // ظل تجويف الفم
     mult(ctx, nx, my + mh * 2.4, mw * 0.9, mh * 1.3, 0.42, 4);
@@ -825,7 +865,8 @@ window.UFC_Art = (function () {
       facePath(ctx, g); ctx.clip();
       beardPath(ctx, g, st);
       ctx.clip();
-      var dens = st === 'stubble' ? 0.24 : st === 'long' ? 1.0 : 0.92;
+      var TB = g.T || { beard: 1 };
+      var dens = (st === 'stubble' ? 0.24 : st === 'long' ? 1.0 : 0.92) * TB.beard;
       ctx.save();
       ctx.filter = 'blur(3px)';
       var bgg = ctx.createLinearGradient(0, cy + hh * 0.14, 0, by + hh * 0.24);
@@ -983,7 +1024,8 @@ window.UFC_Art = (function () {
     ctx.setTransform(SS, 0, 0, SS, 0, 0);
     var L = data.look || {};
     var rnd2 = hashRng(data.id || data.name);
-    var g = pgeom(L.headShape || 'oval');
+    var T = faceTraits(data.id || data.name, rnd2);
+    var g = pgeom(L.headShape || 'oval', T);
     // اختلاف طبيعي بسيط بين الوشوش
     var wob = (rnd2() - 0.5) * 3;
     g.cx += wob;
@@ -1051,17 +1093,18 @@ window.UFC_Art = (function () {
     // أذنين
     for (var e = -1; e <= 1; e += 2) {
       var ex = g.cx + e * g.hw * 0.99, ey = g.cy + g.hh * 0.02;
-      sEll(ctx, ex, ey, g.hw * 0.125, g.hh * 0.175, shade(sk, -4), 0.6);
+      var TE = g.T || { ear: 1 };
+      sEll(ctx, ex, ey, g.hw * 0.125 * TE.ear, g.hh * 0.175 * TE.ear, shade(sk, -4), 0.6);
       sEll(ctx, ex + e * g.hw * 0.02, ey + g.hh * 0.012, g.hw * 0.055, g.hh * 0.10, 'rgba(60,26,14,.35)', 1.5);
       glow(ctx, ex - e * g.hw * 0.01, ey - g.hh * 0.10, g.hw * 0.09, g.hh * 0.05, 0.18, 2);
     }
 
     mult(ctx, g.cx, g.cy - g.hh * 0.20, g.hw * 0.72, g.hh * 0.09, 0.18, 8);
     for (var s4 = -1; s4 <= 1; s4 += 2) {
-      drawBrow(ctx, g.cx + s4 * EYE_GEO.dx, g.cy - g.hh * 0.155, EYE_GEO.w * 1.34, g.hh * 0.058, shade(hair, -10), s4);
+      drawBrow(ctx, g.cx + s4 * EYE_GEO.dx * T.gap, g.cy - g.hh * 0.155, EYE_GEO.w * 1.34 * T.eye, g.hh * 0.058 * T.brow, shade(hair, -10), s4);
     }
     for (var s5 = -1; s5 <= 1; s5 += 2) {
-      drawEye(ctx, g.cx + s5 * EYE_GEO.dx, g.cy + EYE_GEO.dy, EYE_GEO.w, EYE_GEO.h, iris, s5);
+      drawEye(ctx, g.cx + s5 * EYE_GEO.dx * T.gap, g.cy + EYE_GEO.dy, EYE_GEO.w * T.eye, EYE_GEO.h * T.eye, iris, s5);
     }
 
     drawNose(ctx, g, sk);
