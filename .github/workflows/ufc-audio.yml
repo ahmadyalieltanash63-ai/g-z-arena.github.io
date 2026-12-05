@@ -1,0 +1,28 @@
+name: UFC audio import
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the audio
+        run: |
+          URL="https://github.com/user-attachments/files/35908905/1-setup_audio.mp3"
+          anon=$(curl -sS -L -o /tmp/a.mp3 -w '%{http_code}' "$URL" || true)
+          echo "anon: $anon size $(stat -c%s /tmp/a.mp3 2>/dev/null || echo 0)"
+          tok=$(curl -sS -L -H "Authorization: Bearer $GITHUB_TOKEN" -o /tmp/b.mp3 -w '%{http_code}' "$URL" || true)
+          echo "token: $tok size $(stat -c%s /tmp/b.mp3 2>/dev/null || echo 0)"
+          placed=0
+          if [ "$tok" = "200" ] && [ "$(stat -c%s /tmp/b.mp3)" = "9265997" ]; then cp /tmp/b.mp3 UFC/assets/setup_audio.mp3; placed=1; fi
+          if [ "$placed" = "0" ] && [ "$anon" = "200" ] && [ "$(stat -c%s /tmp/a.mp3)" = "9265997" ]; then cp /tmp/a.mp3 UFC/assets/setup_audio.mp3; placed=1; fi
+          echo "placed=$placed"
+          sha256sum UFC/assets/setup_audio.mp3 2>/dev/null || true
+          git rm -q -f .github/workflows/ufc-audio.yml
+          git config user.name "ahmadyalieltanash63-ai"
+          git config user.email "ahmadyalieltanash63-ai@users.noreply.github.com"
+          git add -A
+          if [ "$placed" = "1" ]; then git commit -m "Add UFC set-up audio asset"; else git commit -m "Remove the audio import workflow"; fi
+          git push
