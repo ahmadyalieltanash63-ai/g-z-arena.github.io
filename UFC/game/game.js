@@ -89,6 +89,7 @@ var K = { coins: 'gz_ufc_coins', owned: 'gz_ufc_owned', wins: 'gz_ufc_wins', los
  /* ================= الشاشات ================= */
  var cur = 'menu';
  function show(name) {
+ if (typeof stickReset === 'function') stickReset();
  cur = name;
  $$('.screen').forEach(function (s) { s.classList.remove('show'); });
  var el = $('#scr-' + name);
@@ -1244,29 +1245,69 @@ var K = { coins: 'gz_ufc_coins', owned: 'gz_ufc_owned', wins: 'gz_ufc_wins', los
  function bindPad() {
  $$('#pad .pbtn').forEach(function (b) {
  var name = b.getAttribute('data-act');
- var on = function (e) {
+ var down = function (e) {
  e.preventDefault(); AU.init();
+ try { b.setPointerCapture(e.pointerId); } catch (_) {}
  b.classList.add('on');
- if (name === 'left' || name === 'right' || name === 'block') press(name, true);
- else press(name, true);
+ press(name, true);
  };
- var off = function (e) {
+ var up = function (e) {
  if (e) e.preventDefault();
  b.classList.remove('on');
- if (name === 'left' || name === 'right' || name === 'block') press(name, false);
+ if (name === 'block') press(name, false);
  };
- b.addEventListener('pointerdown', on);
- b.addEventListener('pointerup', off);
- b.addEventListener('pointercancel', off);
- b.addEventListener('pointerleave', off);
+ b.addEventListener('pointerdown', down);
+ b.addEventListener('pointerup', up);
+ b.addEventListener('pointercancel', up);
+ b.addEventListener('lostpointercapture', up);
  b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
  });
+ }
+
+ /* جويستيك الحركة: اسحب شمال/يمين وامشي، سيب ترجع تقف */
+ var stickReset = function () {};
+ function bindStick() {
+ var stick = $('#stick'), knob = $('#stickKnob');
+ if (!stick || !knob) return;
+ var pid = null, R = 44, dead = 8;
+ function place(dx, dy) { knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; }
+ function track(e) {
+ var r = stick.getBoundingClientRect();
+ var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+ var len = Math.sqrt(dx * dx + dy * dy) || 1, k = len > R ? R / len : 1;
+ place(Math.round(dx * k), Math.round(dy * k));
+ var f = G && G.a;
+ if (!f) return;
+ f.ctrl.left = dx < -dead;
+ f.ctrl.right = dx > dead;
+ }
+ stickReset = function () {
+ pid = null; place(0, 0); stick.classList.remove('on');
+ if (G && G.a) { G.a.ctrl.left = false; G.a.ctrl.right = false; }
+ };
+ stick.addEventListener('pointerdown', function (e) {
+ e.preventDefault(); AU.init(); pid = e.pointerId;
+ try { stick.setPointerCapture(e.pointerId); } catch (_) {}
+ stick.classList.add('on'); track(e);
+ });
+ stick.addEventListener('pointermove', function (e) {
+ if (pid === null || e.pointerId !== pid) return;
+ e.preventDefault(); track(e);
+ });
+ ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) {
+ stick.addEventListener(t, function (e) {
+ if (pid !== null && e.pointerId !== pid) return;
+ stickReset();
+ });
+ });
+ stick.addEventListener('contextmenu', function (e) { e.preventDefault(); });
  }
 
  /* ================= التهيئة ================= */
  function init() {
  renderMenu(); renderHelp();
  bindPad();
+ bindStick();
  $('#coins').textContent = S.coins;
  $('#soundBtn').addEventListener('click', function () {
  AU.init();

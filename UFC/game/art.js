@@ -359,7 +359,8 @@ window.UFC_Art = (function () {
 
     // الراس: نفس صورة البورتريه
     var hx = headX, hy = headY;
-    if (P.headTilt) { ctx.save(); ctx.translate(hx, hy); ctx.rotate(P.headTilt); ctx.translate(-hx, -hy); }
+    var tiltSaved = false;
+    if (P.headTilt) { ctx.save(); ctx.translate(hx, hy); ctx.rotate(P.headTilt); ctx.translate(-hx, -hy); tiltSaved = true; }
 
     var pim = portImg(f.data && f.data.id);
     var hb = HEAD_BOX;
@@ -415,6 +416,7 @@ window.UFC_Art = (function () {
       ctx.restore();
     }
 
+    if (tiltSaved) ctx.restore();
     ctx.restore();
   }
 
