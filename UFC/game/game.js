@@ -1,5 +1,5 @@
 /* GZ Arena — UFC
- محرك النزال: وقوف، CLINCH، GROUND، خنق، جولات، سقوط، STRIKEة قاضية، متجر وcoinsز. */
+ محرك النزال: وقوف، CLINCH، GROUND، خنق، جولات، سقوط، STRIKE, knockout، متجر وcoinsز. */
 (function () {
  'use strict';
 
@@ -9,7 +9,7 @@
 
  /* ================= الحركات المميزة ================= */
  var SIGS = {
- chain: { name: 'GRAPPLE متسلسل', kind: 'takedown', stam: 15, chain: true },
+ chain: { name: 'GRAPPLE CHAIN', kind: 'takedown', stam: 15, chain: true },
  rnc: { name: 'Rear naked choke', kind: 'sub', stam: 14, bonus: 0.20 },
  smash: { name: 'Ground and pound', kind: 'gnp', stam: 11, dmg: 11 },
  money: { name: 'Money bag', kind: 'strike', stam: 18, dmg: 15, range: 200, startup: 0.30, rec: 0.55, stun: 1.0 },
@@ -1181,7 +1181,7 @@ var K = { coins: 'gz_ufc_coins', owned: 'gz_ufc_owned', wins: 'gz_ufc_wins', los
  }
 
  /* ================= شاشة النتيجة ================= */
- var METHOD = { KO: 'STRIKEة قاضية', TKO: 'TKO after knockdowns', SUB: 'Submission by choke', DEC: 'DECISION' };
+ var METHOD = { KO: 'STRIKE, knockout', TKO: 'TKO after knockdowns', SUB: 'Submission by choke', DEC: 'DECISION' };
 
  function showResult() {
  if (!G || !G.result) return;
