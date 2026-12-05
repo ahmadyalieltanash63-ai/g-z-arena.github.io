@@ -237,3 +237,9 @@ main{max-width:1000px;margin:auto;padding:14px 14px 40px}
 .wallet{display:flex;align-items:center;gap:6px}
 .wallet b{margin-inline-end:0}
 .wallet::before{content:"";display:none}
+
+/* English copy must render left-to-right inside the RTL shell (no bidi period artifacts) */
+p, li, h1, h2, h3, h4, h5, .card, .card .nm, .card .nick, .card .tag, .stat > span, .wallet, .coins, button, .hint, .note {
+  direction: ltr; unicode-bidi: isolate;
+}
+p, li { text-align: left; }
