@@ -41,7 +41,14 @@
  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
 
  /* ================= الحفظ ================= */
- var K = { coins: 'gz_ufc_coins', owned: 'gz_ufc_owned', wins: 'gz_ufc_wins', losses: 'gz_ufc_losses', seen: 'gz_ufc_seen', me: 'gz_ufc_me', opp: 'gz_ufc_opp' };
+ var DIFF = {
+  normal: { react: 0.34, block: 0.26, dodge: 0.06, aggr: 0.8, tdDef: 0.45, dmg: 0.85, speed: 0.88 },
+  medium: { react: 0.22, block: 0.44, dodge: 0.16, aggr: 1.0, tdDef: 0.7, dmg: 1.0, speed: 1.0 },
+  hard: { react: 0.11, block: 0.66, dodge: 0.34, aggr: 1.3, tdDef: 0.9, dmg: 1.28, speed: 1.12 }
+};
+function diff() { return DIFF[S.diff] || DIFF.normal; }
+
+var K = { coins: 'gz_ufc_coins', owned: 'gz_ufc_owned', wins: 'gz_ufc_wins', losses: 'gz_ufc_losses', seen: 'gz_ufc_seen', me: 'gz_ufc_me', opp: 'gz_ufc_opp', diff: 'gz_ufc_diff' };
  function rd(k, def) {
  try { var v = localStorage.getItem(k); return v === null ? def : JSON.parse(v); } catch (e) { return def; }
  }
@@ -54,6 +61,7 @@
  losses: rd(K.losses, 0),
  seen: rd(K.seen, 0),
  me: rd(K.me, 'islam'),
+ diff: rd(K.diff, 'normal'),
  opp: rd(K.opp, 'gaethje')
  };
  if (!Array.isArray(S.owned)) S.owned = ['islam', 'dern', 'pimblett'];
@@ -67,7 +75,7 @@
  }
  function saveAll() {
  wr(K.coins, S.coins); wr(K.owned, S.owned); wr(K.wins, S.wins);
- wr(K.losses, S.losses); wr(K.seen, S.seen); wr(K.me, S.me); wr(K.opp, S.opp);
+ wr(K.losses, S.losses); wr(K.seen, S.seen); wr(K.me, S.me); wr(K.opp, S.opp); wr(K.diff, S.diff);
  }
 
  var toastT = 0;
@@ -147,7 +155,14 @@
  }
 
  var rosterTab = 'me';
+ function paintDiff() {
+  $$('#diffBtns .dbtn').forEach(function (b) {
+    b.classList.toggle('on', b.getAttribute('data-diff') === (S.diff || 'normal'));
+  });
+ }
+
  function renderRoster() {
+  paintDiff();
  var list = rosterTab === 'me'
  ? ROSTER.filter(function (d) { return owns(d.id); })
  : ROSTER.slice();
@@ -546,7 +561,7 @@
  f.stam -= cost;
  var chance = 0.34 + (f.d.stats.gra - opp.d.stats.gra) / 190
  + (opp.stam < 30 ? 0.16 : 0) - (opp.state === 'block' ? 0.10 : 0)
- + (opp.state === 'dodge' ? -0.22 : 0) + bonus;
+ + (opp.state === 'dodge' ? -0.22 : 0) + bonus - (opp === G.b ? diff().tdDef * 0.30 : 0);
  chance = clamp(chance, 0.12, 0.88);
  setState(f, 'attack', 0.5);
  f.move = { name: 'Takedown', dmg: 0, stam: 0, range: 260, su: 0.18, ac: 0.08, rc: 0.24, knock: 0, sfx: 'punch', pose: 'shoot' };
@@ -676,6 +691,7 @@
  var st = f.d.stats, ost = opp.d.stats;
  var stamK = 0.55 + 0.45 * clamp(f.stam / 55, 0, 1);
  var dmg = (m.dmg || 0) * (0.72 + st.pow / 190 + st.str / 380) * (1 - ost.chi / 300) * stamK;
+ if (f === G.b) dmg *= diff().dmg;
 
  var guarding = (opp.state === 'block') || (opp.state === 'groundBot' && opp.guard);
  if (guarding) {
@@ -944,18 +960,20 @@
  var dist = Math.abs(f.x - opp.x);
  var toward = opp.x >f.x ? 'r' : 'l';
 
+ var D = diff();
  if (f.aiT >0) {
  if (f.aiMove === 'approach' && dist >150) f.ctrl[toward] = true;
  return;
  }
- f.aiT = 0.20 + Math.random() * 0.22;
+ f.aiT = (0.20 + Math.random() * 0.22) * (0.6 / D.speed);
  f.aiMove = '';
  var st = f.d.stats;
 
  // دفاع لما Opponent بيرمي
- if (opp.state === 'attack' && dist < 230 && Math.random() < 0.30 + st.chi / 420) {
+ if (opp.state === 'attack' && dist < 230 && Math.random() < D.block + st.chi / 900) {
  f.aiBlockT = 0.26; return;
  }
+ if (opp.state === 'attack' && dist < 210 && f.stam > 20 && Math.random() < D.dodge) { return act(f, 'dodge'); }
  if (dist >240) { f.aiMove = 'approach'; return; }
  if (dist >165) {
  if (Math.random() < 0.32 && f.stam >25) return act(f, 'kick');
@@ -963,7 +981,7 @@
  }
  var r = Math.random();
  if (f.stam < 28 && st.gra >74 && r < 0.45) return act(f, 'takedown');
- if (r < 0.42) return act(f, 'punch');
+ if (r < 0.42 * D.aggr) return act(f, 'punch');
  if (r < 0.66) return act(f, 'kick');
  if (r < 0.78 && st.gra >72) return act(f, 'grapple');
  if (r < 0.90 && st.gra >70) return act(f, 'takedown');
@@ -1241,6 +1259,12 @@
  AU.init();
  var m = AU.toggle();
  this.textContent = m ? 'Muted' : 'Sound';
+ });
+ $$('#diffBtns .dbtn').forEach(function (b) {
+  b.addEventListener('click', function () {
+    S.diff = b.getAttribute('data-diff') || 'normal';
+    saveAll(); paintDiff();
+  });
  });
  $('#startBtn').addEventListener('click', function () {
  AU.init();

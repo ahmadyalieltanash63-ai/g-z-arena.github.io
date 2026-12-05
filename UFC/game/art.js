@@ -454,7 +454,12 @@ window.UFC_Art = (function () {
     ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
   }
 
-  function headGeom(shape, r) {
+  function headGeom(shape, r, fem) {
+    if (fem) {
+      // نساء: فك أنعم ووش أنحف شوية
+      if (shape === 'round' || shape === 'square') return { w: r * 0.84, h: r * 1.02, jaw: 0.78 };
+      return { w: r * 0.78, h: r * 1.08, jaw: 0.74 };
+    }
     if (shape === 'round') return { w: r * 0.96, h: r * 1.00, jaw: 1.0 };
     if (shape === 'square') return { w: r * 0.92, h: r * 1.06, jaw: 0.9 };
     if (shape === 'long') return { w: r * 0.74, h: r * 1.24, jaw: 0.84 };
@@ -473,38 +478,47 @@ window.UFC_Art = (function () {
 
   function drawHairBack(ctx, L, cx, cy, g, ink) {
     var hs = L.hairStyle || 'short', col = L.hair || '#141414';
+    if (hs === 'bald' || hs === 'buzz' || hs === 'short' || hs === 'fade' || hs === 'mohawk') return;
+    var wide = hs === 'long' || hs === 'afro' ? 1.18 : hs === 'curly' ? 1.12 : 1.06;
+    var tall = hs === 'long' || hs === 'afro' ? 1.16 : 1.06;
+    ctx.fillStyle = col;
+    // كتلة خلف الراس (تطل من حوالين القناع)
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - g.h * 0.34, g.w * wide, g.h * tall, 0, 0, 6.3);
+    ctx.fill();
     if (hs === 'long' || hs === 'afro') {
-      ctx.fillStyle = col;
       ctx.beginPath();
-      ctx.ellipse(cx, cy - g.h * 0.10, g.w * 1.12, g.h * 1.02, 0, 0, 6.3);
+      ctx.ellipse(cx, cy + g.h * 0.55, g.w * 1.02, g.h * 0.62, 0, 0, 6.3);
       ctx.fill();
+    }
+    if (hs === 'ponytail') {
       ctx.beginPath();
-      ctx.ellipse(cx, cy + g.h * 0.55, g.w * 1.05, g.h * 0.55, 0, 0, 6.3);
+      ctx.ellipse(cx + g.w * 1.15, cy + g.h * 0.30, g.w * 0.30, g.h * 0.78, 0.35, 0, 6.3);
       ctx.fill();
-      if (hs === 'afro') {
-        for (var i = 0; i < 14; i++) {
-          var a = (i / 14) * 6.283;
-          ctx.beginPath();
-          ctx.arc(cx + Math.cos(a) * g.w * 1.0, cy - g.h * 0.12 + Math.sin(a) * g.h * 0.95, g.w * 0.34, 0, 6.3);
-          ctx.fill();
-        }
-      }
-    } else if (hs === 'ponytail') {
-      ctx.fillStyle = col;
+    }
+    if (hs === 'bun') {
       ctx.beginPath();
-      ctx.ellipse(cx + g.w * 0.95, cy + g.h * 0.15, g.w * 0.30, g.h * 0.62, 0.4, 0, 6.3);
-      ctx.fill();
-    } else if (hs === 'braids') {
+      ctx.arc(cx, cy - g.h * 1.22, g.w * 0.30, 0, 6.3); ctx.fill();
+    }
+    if (hs === 'braids') {
       ctx.strokeStyle = col; ctx.lineCap = 'round';
       for (var b = -1; b <= 1; b++) {
-        ctx.lineWidth = g.w * 0.16;
+        ctx.lineWidth = g.w * 0.15;
         ctx.beginPath();
-        ctx.moveTo(cx + b * g.w * 0.42, cy - g.h * 0.7);
-        ctx.quadraticCurveTo(cx + b * g.w * 0.9, cy + g.h * 0.1, cx + b * g.w * 0.72, cy + g.h * 0.9);
+        ctx.moveTo(cx + b * g.w * 0.52, cy - g.h * 0.55);
+        ctx.quadraticCurveTo(cx + b * g.w * 1.05, cy + g.h * 0.25, cx + b * g.w * 0.85, cy + g.h * 1.05);
         ctx.stroke();
         ctx.fillStyle = L.accent || '#ffd400';
-        ctx.beginPath(); ctx.arc(cx + b * g.w * 0.72, cy + g.h * 0.92, g.w * 0.09, 0, 6.3); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + b * g.w * 0.85, cy + g.h * 1.06, g.w * 0.09, 0, 6.3); ctx.fill();
         ctx.fillStyle = col;
+      }
+    }
+    if (hs === 'curly' || hs === 'afro') {
+      for (var i = 0; i < 10; i++) {
+        var ang = (i / 10) * 6.283;
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(ang) * g.w * wide * 0.86, cy - g.h * 0.18 + Math.sin(ang) * g.h * tall * 0.86, g.w * 0.30, 0, 6.3);
+        ctx.fill();
       }
     }
   }
@@ -512,49 +526,30 @@ window.UFC_Art = (function () {
   function drawHairTop(ctx, L, cx, cy, g, ink) {
     var hs = L.hairStyle || 'short', col = L.hair || '#141414';
     if (hs === 'bald') {
-      ctx.strokeStyle = 'rgba(255,255,255,.10)'; ctx.lineWidth = g.w * 0.09;
-      ctx.beginPath(); ctx.arc(cx, cy - g.h * 0.25, g.w * 0.55, 3.5, 5.1); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = g.w * 0.08;
+      ctx.beginPath(); ctx.arc(cx, cy - g.h * 0.35, g.w * 0.5, 3.6, 5.0); ctx.stroke();
       return;
     }
     if (hs === 'mohawk') {
       ctx.fillStyle = col;
       ctx.beginPath();
-      ctx.moveTo(cx - g.w * 0.14, cy - g.h * 0.92);
-      ctx.quadraticCurveTo(cx, cy - g.h * 1.22, cx + g.w * 0.14, cy - g.h * 0.92);
+      ctx.moveTo(cx - g.w * 0.12, cy - g.h * 0.92);
+      ctx.quadraticCurveTo(cx, cy - g.h * 1.18, cx + g.w * 0.12, cy - g.h * 0.92);
       ctx.closePath(); ctx.fill();
       return;
     }
-    var hairline = hs === 'buzz' ? -0.40 : hs === 'fade' ? -0.34 : hs === 'curly' ? -0.30 : -0.34;
+    // خط الشعر: قوس رفيع على أعلى القناع فقط (فوق الحواجب)
     ctx.fillStyle = col;
     ctx.beginPath();
-    ctx.moveTo(cx - g.w * 0.99, cy - g.h * 0.10);
-    ctx.bezierCurveTo(cx - g.w * 1.02, cy - g.h * 0.95, cx + g.w * 1.02, cy - g.h * 0.95, cx + g.w * 0.99, cy - g.h * 0.10);
-    ctx.lineTo(cx + g.w * 0.96, cy - g.h * 0.10);
-    ctx.bezierCurveTo(cx + g.w * 0.94, cy + g.h * hairline * 0.9, cx - g.w * 0.94, cy + g.h * hairline * 0.9, cx - g.w * 0.96, cy - g.h * 0.10);
+    ctx.moveTo(cx - g.w * 0.99, cy - g.h * 0.44);
+    ctx.bezierCurveTo(cx - g.w * 1.03, cy - g.h * 1.02, cx + g.w * 1.03, cy - g.h * 1.02, cx + g.w * 0.99, cy - g.h * 0.44);
+    ctx.bezierCurveTo(cx + g.w * 0.82, cy - g.h * 0.66, cx - g.w * 0.82, cy - g.h * 0.66, cx - g.w * 0.99, cy - g.h * 0.44);
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = ink; ctx.lineWidth = 1.6;
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(cx - g.w * 0.96, cy + g.h * hairline * 0.9);
-    ctx.quadraticCurveTo(cx, cy + g.h * (hairline + 0.08), cx + g.w * 0.96, cy + g.h * hairline * 0.9);
+    ctx.moveTo(cx - g.w * 0.9, cy - g.h * 0.52);
+    ctx.quadraticCurveTo(cx, cy - g.h * 0.62, cx + g.w * 0.9, cy - g.h * 0.52);
     ctx.stroke();
-    if (hs === 'curly' || hs === 'afro') {
-      for (var i = -2; i <= 2; i++) {
-        ctx.beginPath();
-        ctx.arc(cx + i * g.w * 0.34, cy - g.h * 0.78 + Math.abs(i) * g.h * 0.05, g.w * 0.22, 0, 6.3);
-        ctx.fill();
-      }
-    }
-    if (hs === 'bun') {
-      ctx.beginPath();
-      ctx.arc(cx, cy - g.h * 1.02, g.w * 0.24, 0, 6.3); ctx.fill();
-    }
-    if (hs === 'short') {
-      ctx.beginPath();
-      ctx.moveTo(cx - g.w * 0.9, cy - g.h * 0.45);
-      ctx.quadraticCurveTo(cx - g.w * 0.35, cy - g.h * 0.72, cx + g.w * 0.1, cy - g.h * 0.62);
-      ctx.quadraticCurveTo(cx - g.w * 0.3, cy - g.h * 0.5, cx - g.w * 0.9, cy - g.h * 0.45);
-      ctx.closePath(); ctx.fill();
-    }
   }
 
   function drawBeard(ctx, L, cx, cy, g, ink) {
@@ -605,7 +600,7 @@ window.UFC_Art = (function () {
     var L = data.look || {};
     var ink = '#05060c';
     var skin = L.skin || '#b98a63';
-    var g = headGeom(L.headShape || 'oval', r);
+    var g = headGeom(L.headShape || 'oval', r, !!L.fem);
     var eyeCol = L.accent || '#cfe4ff';
 
     // كتفين + شورت بلون الفريق
@@ -668,13 +663,16 @@ window.UFC_Art = (function () {
       ctx.stroke();
     }
 
+    // لحية
+    drawBeard(ctx, L, cx, cy, g, ink);
+
     // عيون مولعة (لغة الستايل)
     ctx.save();
-    ctx.shadowColor = eyeCol; ctx.shadowBlur = 26;
+    ctx.shadowColor = eyeCol; ctx.shadowBlur = 30;
     ctx.fillStyle = eyeCol;
     for (var s2 = -1; s2 <= 1; s2 += 2) {
       ctx.beginPath();
-      ctx.ellipse(cx + s2 * g.w * 0.40, cy - g.h * 0.06, g.w * 0.26, g.h * 0.17, s2 * 0.14, 0, 6.3);
+      ctx.ellipse(cx + s2 * g.w * 0.40, cy - g.h * 0.06, g.w * 0.28, g.h * 0.19, s2 * 0.14, 0, 6.3);
       ctx.fill();
     }
     ctx.restore();
@@ -682,9 +680,6 @@ window.UFC_Art = (function () {
     for (var s3 = -1; s3 <= 1; s3 += 2) {
       ctx.beginPath(); ctx.arc(cx + s3 * g.w * 0.40, cy - g.h * 0.08, g.w * 0.06, 0, 6.3); ctx.fill();
     }
-
-    // لحية
-    drawBeard(ctx, L, cx, cy, g, ink);
 
     // إضاءة حافة شمال
     ctx.strokeStyle = 'rgba(220,238,255,.42)'; ctx.lineWidth = 1.8;

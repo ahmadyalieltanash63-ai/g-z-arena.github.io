@@ -243,3 +243,13 @@ p, li, h1, h2, h3, h4, h5, .card, .card .nm, .card .nick, .card .tag, .stat > sp
   direction: ltr; unicode-bidi: isolate;
 }
 p, li { text-align: left; }
+
+/* difficulty selector */
+.diffRow{display:flex;align-items:center;gap:12px;justify-content:center;margin:14px 0 6px;direction:ltr}
+.diffRow>span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.65}
+.diffBtns{display:flex;gap:8px}
+.dbtn{font:inherit;font-size:13px;padding:9px 18px;border-radius:12px;cursor:pointer;color:#cfe0ff;
+  background:rgba(255,255,255,.05);border:1px solid rgba(160,190,255,.25);transition:.15s}
+.dbtn:hover{border-color:rgba(200,220,255,.5)}
+.dbtn.on{background:linear-gradient(135deg,#ffb400,#ff7a00);color:#0b0b12;border-color:transparent;font-weight:700;
+  box-shadow:0 0 18px rgba(255,180,0,.35)}
