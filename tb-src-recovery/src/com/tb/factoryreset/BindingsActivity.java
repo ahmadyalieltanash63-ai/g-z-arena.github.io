@@ -212,20 +212,22 @@ public class BindingsActivity extends Activity {
             Button button = new Button(this);
             button.setAllCaps(false);
             button.setText(c.isPad() ? "Change the four pad keys" : "Change");
+            final int iF = i;
             button.setOnClickListener(new View.OnClickListener() { // from class: com.tb.factoryreset.BindingsActivity$$ExternalSyntheticLambda3
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    BindingsActivity.this.lambda$refresh$4(i, view);
+                    BindingsActivity.this.lambda$refresh$4(iF, view);
                 }
             });
             linearLayout2.addView(button);
             Button button2 = new Button(this);
             button2.setAllCaps(false);
             button2.setText("Pick a key");
+            final int iFF = i;
             button2.setOnClickListener(new View.OnClickListener() { // from class: com.tb.factoryreset.BindingsActivity$$ExternalSyntheticLambda4
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    BindingsActivity.this.lambda$refresh$5(i, view);
+                    BindingsActivity.this.lambda$refresh$5(iFF, view);
                 }
             });
             linearLayout2.addView(button2);
@@ -235,7 +237,7 @@ public class BindingsActivity extends Activity {
             button3.setOnClickListener(new View.OnClickListener() { // from class: com.tb.factoryreset.BindingsActivity$$ExternalSyntheticLambda5
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    BindingsActivity.this.lambda$refresh$6(strPkg, i, view);
+                    BindingsActivity.this.lambda$refresh$6(strPkg, iF, view);
                 }
             });
             linearLayout2.addView(button3);
@@ -345,8 +347,6 @@ public class BindingsActivity extends Activity {
                     i9++;
                 }
             }
-            linearLayout2.addView(linearLayout3);
-            i8 = i3;
         }
         setContentView(linearLayout);
     }

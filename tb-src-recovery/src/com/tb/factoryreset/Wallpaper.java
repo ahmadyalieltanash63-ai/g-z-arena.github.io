@@ -238,11 +238,10 @@ final class Wallpaper {
                 throw th11;
             }
         } catch (SecurityException e2) {
-            e = e2;
-            if (e.getMessage() == null) {
+            if (e2.getMessage() == null) {
                 message = "SecurityException";
             } else {
-                message = e.getMessage();
+                message = e2.getMessage();
             }
             String str4 = "no access: " + message;
             if (parcelFileDescriptor != null) {
@@ -436,14 +435,14 @@ final class Wallpaper {
     static String applyBundled(Context context, File file, File file2) {
         Throwable th = null;
         int i;
-        byte[] all;
-        int r36;
-        Paint paint;
+        byte[] all = null;
+        int r36 = 0;
+        Paint paint = null;
         int i2;
         Canvas canvas;
         String str;
         boolean z;
-        int wallpaperId;
+        int wallpaperId = 0;
         String str2;
         String str3 = " - ";
         WallpaperManager wallpaperManager = WallpaperManager.getInstance(context);

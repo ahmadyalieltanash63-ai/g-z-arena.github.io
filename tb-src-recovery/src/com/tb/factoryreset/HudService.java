@@ -141,7 +141,7 @@ public class HudService extends Service {
         handler.post(new Runnable() { // from class: com.tb.factoryreset.HudService$$ExternalSyntheticLambda1
             @Override // java.lang.Runnable
             public final void run() {
-                HudService.this.refresh();
+                hudService.refresh();
             }
         });
     }
@@ -282,7 +282,7 @@ public class HudService extends Service {
     }
 
     static String recStatus() {
-        String str;
+        String str = null;
         switch (recState) {
             case 1:
                 return "Starting the recording ...";
@@ -327,8 +327,8 @@ public class HudService extends Service {
     }
 
     static /* synthetic */ void lambda$startWatchdog$1(final Context context) {
-        long jCurrentTimeMillis;
-        String str;
+        long jCurrentTimeMillis = 0L;
+        String str = null;
         String str2;
         do {
             try {
@@ -636,24 +636,24 @@ public class HudService extends Service {
     /* JADX WARN: Type inference failed for: r10v0, types: [com.tb.factoryreset.AdbManager, java.util.Locale] */
     public static void runRecording(Context context) {
         Throwable th = null;
-        String str;
+        String str = null;
         String str2;
-        AdbManager adbManager;
-        AdbManager adbManager2;
-        String str3;
+        AdbManager adbManager = null;
+        AdbManager adbManager2 = null;
+        String str3 = null;
         String str4;
-        int i;
+        int i = 0;
         String str5;
         String str6;
         int iIntValue;
         Cand cand;
         boolean z;
-        boolean z2;
+        boolean z2 = false;
         boolean z3;
         int[] iArr;
         int i2;
         String str7;
-        String str8;
+        String str8 = null;
         boolean z4;
         String str9;
         String str10;
@@ -946,7 +946,6 @@ public class HudService extends Service {
                                 }
                                 if (!z5 || str7 != null) {
                                     break;
-                                    break;
                                 }
                                 z4 = !z6;
                                 if (z3 && z6) {
@@ -1118,10 +1117,11 @@ public class HudService extends Service {
                     th = th17;
                 }
             } catch (Throwable th18) {
-                if (r10 != 0) {
+                AdbManager adbEnd = adbManager2 != null ? adbManager2 : adbManager;
+                if (adbEnd != null) {
                     try {
-                        if (recPid != null && !recPid.isEmpty() && pidAlive(r10, recPid)) {
-                            finishSegment(r10, recPid);
+                        if (recPid != null && !recPid.isEmpty() && pidAlive(adbEnd, recPid)) {
+                            finishSegment(adbEnd, recPid);
                         }
                     } catch (Throwable th19) {
                         Trace.swallow("rec.final", th19);

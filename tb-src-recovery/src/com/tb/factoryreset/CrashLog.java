@@ -28,7 +28,7 @@ final class CrashLog {
         return new File(context.getFilesDir(), FILE);
     }
 
-    static void install(final Context context) {
+    static void install(Context context) {
         if (installed) {
             return;
         }
@@ -46,7 +46,7 @@ final class CrashLog {
     }
 
     static /* synthetic */ void lambda$install$0(Context context, Thread.UncaughtExceptionHandler uncaughtExceptionHandler, Thread thread, Throwable th) {
-        String name;
+        String name = null;
         String str;
         String name2 = "?";
         if (thread == null) {
@@ -149,7 +149,7 @@ final class CrashLog {
             }
             FileInputStream fileInputStream = new FileInputStream(file);
             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-            byte[] bArr = new byte[PairingConnectionCtx.PeerInfo.MAX_PEER_INFO_SIZE];
+            byte[] bArr = new byte[8192];
             while (true) {
                 int i = fileInputStream.read(bArr);
                 if (i <= 0) {

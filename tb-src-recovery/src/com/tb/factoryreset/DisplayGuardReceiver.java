@@ -29,7 +29,7 @@ public class DisplayGuardReceiver extends BroadcastReceiver {
         String str2;
         String str3;
         String str4;
-        StringBuilder sb;
+        StringBuilder sb = null;
         try {
             adbManagerOpenSession = Activator.openSession(context);
             try {

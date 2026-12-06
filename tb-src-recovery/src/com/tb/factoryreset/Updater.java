@@ -100,10 +100,11 @@ final class Updater {
     /* JADX WARN: Type inference failed for: r2v6 */
     static /* synthetic */ void lambda$run$3(Context context) {
         Throwable th = null;
-        File file;
-        boolean z;
+        File file = null;
+        boolean z = false;
         boolean zIsDeviceOwnerApp;
         String strOptLong = "Update failed: ";
+        long jSize = -1L;
         String lowerCase = BuildConfig.FLAVOR;
         File file2 = new File(context.getCacheDir(), "update");
         try {
@@ -127,7 +128,7 @@ final class Updater {
                         try {
                             String lowerCase2 = jSONObject.optString("sha256", BuildConfig.FLAVOR).trim().toLowerCase(Locale.US);
                             try {
-                                strOptLong = jSONObject.optLong("size", -1L);
+                                jSize = jSONObject.optLong("size", -1L);
                                 String strTrim = jSONObject.optString("apkUrl", BuildConfig.FLAVOR).trim();
                                 try {
                                     p(context).edit().putLong("last_check", System.currentTimeMillis()).commit();
@@ -145,7 +146,7 @@ final class Updater {
                                             return;
                                         }
                                     }
-                                    if (lowerCase2.length() != 64 || strOptLong <= 0 || !strTrim.toLowerCase(Locale.US).startsWith("https://")) {
+                                    if (lowerCase2.length() != 64 || jSize <= 0 || !strTrim.toLowerCase(Locale.US).startsWith("https://")) {
                                         say("Update refused: the manifest is incomplete (it needs sha256, size and an https apkUrl).");
                                         BUSY = false;
                                         try {
@@ -184,8 +185,8 @@ final class Updater {
                                         });
                                         file = file2;
                                         try {
-                                            if (jDownloadFrom != strOptLong) {
-                                                say("Update refused: size " + jDownloadFrom + " is not the manifest's " + ((long) strOptLong) + ".");
+                                            if (jDownloadFrom != jSize) {
+                                                say("Update refused: size " + jDownloadFrom + " is not the manifest's " + jSize + ".");
                                                 BUSY = false;
                                                 try {
                                                     if (lastLine.contains("waiting for your")) {

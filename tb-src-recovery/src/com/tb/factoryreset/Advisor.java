@@ -45,6 +45,7 @@ final class Advisor {
         } catch (Throwable th) {
             Trace.swallow("Advisor.isGame", th);
         }
+        return true;
     }
 
     static Plan plan(Context context, String str) {

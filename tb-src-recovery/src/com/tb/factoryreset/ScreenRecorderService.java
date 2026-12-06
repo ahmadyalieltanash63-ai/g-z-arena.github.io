@@ -79,10 +79,10 @@ public class ScreenRecorderService extends Service {
         String str;
         String str2;
         Throwable th;
-        int[] iArr;
+        int[] iArr = null;
         List<int[]> list;
-        int i3;
-        boolean z;
+        int i3 = 0;
+        boolean z = false;
         String str3;
         MediaRecorder mediaRecorder;
         String action = intent == null ? null : intent.getAction();
@@ -296,6 +296,7 @@ public class ScreenRecorderService extends Service {
         } catch (Throwable th11) {
             th = th11;
             str = BuildConfig.FLAVOR;
+            return 2;
         }
     }
 
@@ -316,7 +317,7 @@ public class ScreenRecorderService extends Service {
             ScreenRecorderService.this.main.post(new Runnable() { // from class: com.tb.factoryreset.ScreenRecorderService$1$$ExternalSyntheticLambda0
                 @Override // java.lang.Runnable
                 public final void run() {
-                    ScreenRecorderService.this.lambda$onStop$0();
+                    AnonymousClass1.this.lambda$onStop$0();
                 }
             });
         }
@@ -368,30 +369,30 @@ public class ScreenRecorderService extends Service {
     /* JADX WARN: Code duplicated, block: B:92:0x0218  */
     private List<int[]> plan(int i, int i2) {
         Throwable th = null;
-        int iIntValue;
-        int iIntValue2;
-        int iMin;
-        int widthAlignment;
-        int i3;
-        int i4;
+        int iIntValue = 0;
+        int iIntValue2 = 0;
+        int iMin = 0;
+        int widthAlignment = 0;
+        int i3 = 0;
+        int i4 = 0;
         String str;
-        int i5;
-        double[] dArr;
-        int i6;
-        int i7;
-        int i8;
-        int i9;
-        int i10;
-        int i11;
+        int i5 = 0;
+        double[] dArr = null;
+        int i6 = 0;
+        int i7 = 0;
+        int i8 = 0;
+        int i9 = 0;
+        int i10 = 0;
+        int i11 = 0;
         MediaCodecInfo.VideoCapabilities videoCapabilities;
-        int i12;
-        int iAlign;
-        int iAlign2;
-        int i13;
-        int iMin2;
-        int iMax;
-        int iMin3;
-        int[] iArr;
+        int i12 = 0;
+        int iAlign = 0;
+        int iAlign2 = 0;
+        int i13 = 0;
+        int iMin2 = 0;
+        int iMax = 0;
+        int iMin3 = 0;
+        int[] iArr = null;
         MediaCodecInfo.CodecCapabilities capabilitiesForType;
         ArrayList arrayList = new ArrayList();
         int i14 = 0;
@@ -640,6 +641,7 @@ public class ScreenRecorderService extends Service {
         i5 = 3;
         dArr = new double[]{1.0d, 0.75d, 0.5d};
         i6 = 0;
+        return arrayList;
     }
 
     private void startFg() {

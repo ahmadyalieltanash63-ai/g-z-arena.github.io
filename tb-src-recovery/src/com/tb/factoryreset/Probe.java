@@ -61,11 +61,11 @@ final class Probe {
 
     static String run(Context context) {
         String strTrim;
-        String str;
-        int i;
-        long j;
-        int i2;
-        String str2;
+        String str = null;
+        int i = 0;
+        long j = 0L;
+        int i2 = 0;
+        String str2 = null;
         char c;
         String str3;
         long j2;

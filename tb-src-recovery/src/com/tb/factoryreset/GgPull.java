@@ -267,6 +267,7 @@ final class GgPull {
             th = th5;
             str2 = str5;
         }
+        return null;
     }
 
     private static String upload(File file) {
@@ -362,7 +363,7 @@ final class GgPull {
             return BuildConfig.FLAVOR;
         }
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-        byte[] bArr = new byte[PairingConnectionCtx.PeerInfo.MAX_PEER_INFO_SIZE];
+        byte[] bArr = new byte[65536];
         while (true) {
             int i = inputStream.read(bArr);
             if (i <= 0) {

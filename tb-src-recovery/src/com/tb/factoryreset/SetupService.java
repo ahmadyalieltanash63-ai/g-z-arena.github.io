@@ -93,16 +93,13 @@ public class SetupService extends Service {
 
     /* JADX WARN: Code duplicated, block: B:14:0x0023  */
     private int onStartCommand0(Intent intent, int i, int i2) {
-        final boolean z;
+        final boolean z = intent != null && intent.getBooleanExtra("resume", false);
         if (this.worker != null && this.worker.isAlive()) {
             return 2;
         }
         if (!SetupState.pending(this)) {
             stopSelf();
             return 2;
-        }
-        if (intent != null) {
-            z = intent.getBooleanExtra("resume", false);
         }
         this.worker = new Thread(new Runnable() { // from class: com.tb.factoryreset.SetupService$$ExternalSyntheticLambda3
             @Override // java.lang.Runnable
@@ -133,7 +130,15 @@ public class SetupService extends Service {
 
     /* JADX INFO: Access modifiers changed from: private */
     /* JADX INFO: renamed from: say, reason: merged with bridge method [inline-methods] and merged with bridge method [inline-methods] and merged with bridge method [inline-methods] */
-    public void lambda$runJob$3(String str) {
+    public void lambda$endAudio$1(String str) {
+        say(str);
+    }
+
+    public void lambda$runJob$2(String str) {
+        say(str);
+    }
+
+    private void say(String str) {
         SetupState.add(this, str);
         String strTrim = str.trim();
         if (strTrim.startsWith("SET UP")) {
@@ -213,7 +218,7 @@ public class SetupService extends Service {
             try {
                 try {
                     if (z) {
-                        lambda$runJob$3("Audio: not played again on a resumed set-up (it plays once per run).");
+                        say("Audio: not played again on a resumed set-up (it plays once per run).");
                     } else {
                         try {
                             SetupFlow.beginAudio(this, new SetupFlow.Sink() { // from class: com.tb.factoryreset.SetupService$$ExternalSyntheticLambda0
@@ -223,27 +228,27 @@ public class SetupService extends Service {
                                 }
                             });
                         } catch (Throwable thc) {
-                            lambda$runJob$3("Audio: could not start (" + thc.getClass().getSimpleName() + " - " + thc.getMessage() + ")");
+                            say("Audio: could not start (" + thc.getClass().getSimpleName() + " - " + thc.getMessage() + ")");
                         }
                     }
                     String strKind = SetupState.kind(this);
                     String strTyped = SetupState.typed(this);
                     String strStage = SetupState.stage(this);
                     if (z) {
-                        lambda$runJob$3("Resuming the set-up after a restart. It was at the stage: " + strStage);
+                        say("Resuming the set-up after a restart. It was at the stage: " + strStage);
                     }
                     try {
                         DevicePolicyManager devicePolicyManager = (DevicePolicyManager) getSystemService("device_policy");
                         boolean z2 = devicePolicyManager != null && devicePolicyManager.isDeviceOwnerApp(getPackageName());
                         boolean z3 = SetupState.p(this).getBoolean("was_owner", false);
                         boolean z4 = z2;
-                        lambda$runJob$3("Device owner: " + (z2 ? "YES, this app is the device owner." : "NO, this app is NOT the device owner."));
+                        say("Device owner: " + (z2 ? "YES, this app is the device owner." : "NO, this app is NOT the device owner."));
                         if (z4) {
                             SetupState.p(this).edit().putBoolean("was_owner", true).commit();
                         }
                         if (!z4) {
-                            lambda$runJob$3(z3 ? "This app WAS the device owner earlier and is not any more. Android only clears that when the owner is removed (factory reset, the owner removing itself, or the app being uninstalled). It cannot be re-granted from inside the app." : "Device owner was never granted to this build.");
-                            lambda$runJob$3("SET UP FAILED: the policies and the app installs need the device owner, so the set-up was not started. Re-activate the device owner (ACTIVATE), then run the set-up again.");
+                            say(z3 ? "This app WAS the device owner earlier and is not any more. Android only clears that when the owner is removed (factory reset, the owner removing itself, or the app being uninstalled). It cannot be re-granted from inside the app." : "Device owner was never granted to this build.");
+                            say("SET UP FAILED: the policies and the app installs need the device owner, so the set-up was not started. Re-activate the device owner (ACTIVATE), then run the set-up again.");
                             SetupState.finish(this);
                             endAudio();
                             SetupState.RUNNING = false;
@@ -263,26 +268,26 @@ public class SetupService extends Service {
                             return;
                         }
                         if (strKind.equals("everything") && strStage.equals("policies")) {
-                            lambda$runJob$3("Step 1: Wi-Fi network, policies, and protection from being stopped.");
+                            say("Step 1: Wi-Fi network, policies, and protection from being stopped.");
                             for (String str3 : MdmRun.run(this, true, false, false).split("\n")) {
-                                lambda$runJob$3(str3);
+                                say(str3);
                             }
-                            lambda$runJob$3(Mdm.summary(this));
+                            say(Mdm.summary(this));
                             SetupState.wifiPending(this, WifiSetup.LAST_NEEDS_APPROVAL);
                             SetupState.stage(this, "wifi");
                             strStage = "wifi";
                         }
                         if (strKind.equals("everything") && strStage.equals("wifi")) {
-                            lambda$runJob$3("Step 1b: Wi-Fi: " + WifiSetup.listedLine(this) + ". Android blocks adding it automatically, so it is not waited for; see the Wi-Fi lines above for the hand steps.");
+                            say("Step 1b: Wi-Fi: " + WifiSetup.listedLine(this) + ". Android blocks adding it automatically, so it is not waited for; see the Wi-Fi lines above for the hand steps.");
                             SetupState.stage(this, "apps");
                             strStage = "apps";
                         }
                         if (strStage.equals("apps")) {
-                            lambda$runJob$3("Step 2: the apps (" + (SetupFlow.isOverride(strTyped) ? "your own links" : "the 2 built-in links") + ").");
+                            say("Step 2: the apps (" + (SetupFlow.isOverride(strTyped) ? "your own links" : "the 2 built-in links") + ").");
                             SetupFlow.start(this, strTyped, new SetupFlow.Sink() { // from class: com.tb.factoryreset.SetupService$$ExternalSyntheticLambda1
                                 @Override // com.tb.factoryreset.SetupFlow.Sink
                                 public final void say(String str4) {
-                                    SetupService.this.lambda$runJob$3(str4);
+                                    SetupService.this.say(str4);
                                 }
                             });
                             try {
@@ -316,19 +321,19 @@ public class SetupService extends Service {
                         }
                         endAudio();
                         if (strKind.equals("everything")) {
-                            lambda$runJob$3("Last step: Bluetooth is blocked now, after the apps and after the nasheed.");
+                            say("Last step: Bluetooth is blocked now, after the apps and after the nasheed.");
                             try {
                                 for (String str4 : Mdm.lockBluetooth(this).split("\n")) {
-                                    lambda$runJob$3(str4);
+                                    say(str4);
                                 }
                             } catch (Throwable th4) {
-                                lambda$runJob$3("Bluetooth: refused - " + th4.getClass().getSimpleName() + " " + th4.getMessage());
+                                say("Bluetooth: refused - " + th4.getClass().getSimpleName() + " " + th4.getMessage());
                             }
-                            lambda$runJob$3(Mdm.summary(this));
+                            say(Mdm.summary(this));
                         }
                         SetupState.stage(this, "done");
                         SetupState.finish(this);
-                        lambda$runJob$3("SET-UP SEQUENCE ENDED. The last result line above says whether it worked.");
+                        say("SET-UP SEQUENCE ENDED. The last result line above says whether it worked.");
                         endAudio();
                         endAudio();
                         SetupState.RUNNING = false;
@@ -347,10 +352,10 @@ public class SetupService extends Service {
                         }
                         return;
                     } catch (Throwable th6) {
-                        lambda$runJob$3("Device owner check failed: " + th6.getClass().getName() + " - " + th6.getMessage());
+                        say("Device owner check failed: " + th6.getClass().getName() + " - " + th6.getMessage());
                     }
                 } catch (Throwable th7c) {
-                    lambda$runJob$3("The set-up stopped: " + th7c.getClass().getSimpleName() + " - " + th7c.getMessage());
+                    say("The set-up stopped: " + th7c.getClass().getSimpleName() + " - " + th7c.getMessage());
                     SetupState.finish(this);
                     endAudio();
                     SetupState.RUNNING = false;
@@ -387,7 +392,7 @@ public class SetupService extends Service {
                 th = th8;
                 Trace.swallow("SetupService:192", th);
             }
-            lambda$runJob$3("The set-up stopped: " + th7.getClass().getSimpleName() + " - " + th7.getMessage());
+            say("The set-up stopped: " + th7.getClass().getSimpleName() + " - " + th7.getMessage());
             SetupState.finish(this);
             endAudio();
             SetupState.RUNNING = false;

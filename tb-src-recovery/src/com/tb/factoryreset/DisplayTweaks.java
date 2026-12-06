@@ -381,7 +381,7 @@ final class DisplayTweaks {
     static String restoreResolution(AdbManager adbManager, Context context, boolean z) {
         String strTrim;
         String strTrim2;
-        boolean z2;
+        boolean z2 = false;
         String str;
         String str2;
         String str3;

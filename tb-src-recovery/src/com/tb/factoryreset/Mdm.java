@@ -560,12 +560,12 @@ final class Mdm {
         String str;
         String str2;
         String str3;
-        String str4;
+        String str4 = null;
         boolean zIsUsbDataSignalingEnabled;
         String str5;
         String str6;
         String str7;
-        char c;
+        char c = '\0';
         String str8;
         boolean z2;
         String str9;
@@ -600,8 +600,8 @@ final class Mdm {
             keepFirst(sharedPreferencesP, "before:camera", String.valueOf(cameraDisabled));
             devicePolicyManagerDpm.setCameraDisabled(componentNameAdmin, true);
             sb.append(line("Camera", devicePolicyManagerDpm.getCameraDisabled(componentNameAdmin) ? "disabled" : "still on", cameraDisabled ? "was already off" : "was on")).append('\n');
-        } catch (Throwable th) {
-            sb.append(line("Camera", "refused", th.getClass().getSimpleName())).append('\n');
+        } catch (Throwable thc) {
+            sb.append(line("Camera", "refused", thc.getClass().getSimpleName())).append('\n');
         }
         int i = 0;
         try {
@@ -970,7 +970,8 @@ final class Mdm {
         try {
             int i = 0;
             int i2 = 0;
-            for (String str : new ArrayList(sharedPreferencesP.getAll().keySet())) {
+            for (Object o : new ArrayList(sharedPreferencesP.getAll().keySet())) {
+                String str = (String) o;
                 if (str.startsWith("mic:")) {
                     try {
                         devicePolicyManagerDpm.setPermissionGrantState(componentNameAdmin, str.substring(4), "android.permission.RECORD_AUDIO", Integer.parseInt(String.valueOf(sharedPreferencesP.getAll().get(str))));

@@ -727,7 +727,7 @@ public class MainActivity extends Activity {
     /* JADX WARN: Failed to restore switch over string. Please report as a decompilation issue */
     public /* synthetic */ void lambda$applyOptNow$7(String str, boolean z) {
         String strWifiLock;
-        byte b;
+        byte b = 0;
         try {
             String strGame = GameBoost.game(this);
             switch (str.hashCode()) {
@@ -1191,22 +1191,24 @@ public class MainActivity extends Activity {
             layoutParams2.leftMargin = dp(8);
             LinearLayout.LayoutParams layoutParams3 = new LinearLayout.LayoutParams(0, -2, 1.0f);
             layoutParams3.leftMargin = dp(8);
+            final int i2F = i2;
             linearLayout.addView(sbtn("Bind", new View.OnClickListener() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda342
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    MainActivity.this.lambda$showKeys$19(strGame, i2, view);
+                    MainActivity.this.lambda$showKeys$19(strGame, i2F, view);
                 }
             }), layoutParams);
+            final int i2FF = i2;
             linearLayout.addView(sbtn("Clear", new View.OnClickListener() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda343
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    MainActivity.this.lambda$showKeys$20(strGame, i2, view);
+                    MainActivity.this.lambda$showKeys$20(strGame, i2FF, view);
                 }
             }), layoutParams2);
             linearLayout.addView(sbtn("Delete", new View.OnClickListener() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda344
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    MainActivity.this.lambda$showKeys$22(c, strGame, i2, view);
+                    MainActivity.this.lambda$showKeys$22(c, strGame, i2F, view);
                 }
             }), layoutParams3);
             Card.addView(linearLayout, lp(6));
@@ -1385,7 +1387,7 @@ public class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$extractApk$29(String str, final String str2) {
-        final String strTrim;
+        String strTrim;
         String str3;
         String str4;
         String str5 = BuildConfig.FLAVOR;
@@ -1438,10 +1440,11 @@ public class MainActivity extends Activity {
             strTrim = "Extract failed: " + th2.getClass().getSimpleName();
         }
         Activator.log("Extract " + str + ": " + strTrim.replace('\n', ' '));
+        final String strTrimF = strTrim;
         this.ui.post(new Runnable() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda125
             @Override // java.lang.Runnable
             public final void run() {
-                MainActivity.this.lambda$extractApk$28(str2, strTrim);
+                MainActivity.this.lambda$extractApk$28(str2, strTrimF);
             }
         });
     }
@@ -1817,7 +1820,7 @@ public class MainActivity extends Activity {
     public /* synthetic */ void lambda$buildInfoCard$50(final TextView textView) {
         Throwable th = null;
         String str;
-        final String strInfoNow;
+        String strInfoNow;
         try {
             strInfoNow = infoNow();
         } catch (Throwable thc) {
@@ -1829,10 +1832,11 @@ public class MainActivity extends Activity {
             }
             strInfoNow = "The info could not be read: " + simpleName + str;
         }
+        final String strInfoNowF = strInfoNow;
         this.ui.post(new Runnable() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda345
             @Override // java.lang.Runnable
             public final void run() {
-                textView.setText(strInfoNow);
+                textView.setText(strInfoNowF);
             }
         });
     }
@@ -2064,11 +2068,11 @@ public class MainActivity extends Activity {
         Throwable th = null;
         boolean zModified;
         int i;
-        int i2;
-        int i3;
+        int i2 = 0;
+        int i3 = 0;
         int iMax;
         int iRound;
-        int iRound2;
+        int iRound2 = 0;
         this.onHome = true;
         this.boostScreen = false;
         Activator.listener = null;
@@ -2403,7 +2407,7 @@ public class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$showHome$60(final TextView textView, final TextView textView2) {
-        final String str;
+        String str;
         try {
             AdbManager adbManager = Adb.get(this);
             if (Shell.ready(adbManager)) {
@@ -2418,10 +2422,11 @@ public class MainActivity extends Activity {
             str = "Could not free cache space: " + thc.getClass().getSimpleName();
         }
         Activator.log("Free cache space from Home: " + str);
+        final String strF = str;
         this.ui.post(new Runnable() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda83
             @Override // java.lang.Runnable
             public final void run() {
-                MainActivity.this.lambda$showHome$59(textView, str, textView2);
+                MainActivity.this.lambda$showHome$59(textView, strF, textView2);
             }
         });
     }
@@ -2483,10 +2488,11 @@ public class MainActivity extends Activity {
         if (strOptimize.startsWith("Optimize")) {
             strFirstLine = firstLine(strOptimize);
         }
+        final String strFirstLineF = strFirstLine;
         runOnUiThread(new Runnable() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda240
             @Override // java.lang.Runnable
             public final void run() {
-                MainActivity.lambda$showHome$66(textView, strFirstLine);
+                MainActivity.lambda$showHome$66(textView, strFirstLineF);
             }
         });
     }
@@ -2511,7 +2517,7 @@ public class MainActivity extends Activity {
     public /* synthetic */ void lambda$showHome$70(final TextView textView, final TextView textView2) {
         Throwable th = null;
         String str;
-        final String strStart;
+        String strStart;
         try {
             strStart = MappingBridge.start(this);
         } catch (Throwable thc) {
@@ -2523,10 +2529,11 @@ public class MainActivity extends Activity {
             }
             strStart = "The start itself failed: " + name + str;
         }
+        final String strStartF = strStart;
         runOnUiThread(new Runnable() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda97
             @Override // java.lang.Runnable
             public final void run() {
-                MainActivity.this.lambda$showHome$69(textView, strStart, textView2);
+                MainActivity.this.lambda$showHome$69(textView, strStartF, textView2);
             }
         });
     }
@@ -2566,7 +2573,7 @@ public class MainActivity extends Activity {
                 new Thread(new Runnable() { // from class: com.tb.factoryreset.MainActivity$2$$ExternalSyntheticLambda1
                     @Override // java.lang.Runnable
                     public final void run() {
-                        MainActivity.this.lambda$run$1(textView, textView2);
+                        AnonymousClass2.this.lambda$run$1(textView, textView2);
                     }
                 }, "helper-tick").start();
             }
@@ -2581,7 +2588,7 @@ public class MainActivity extends Activity {
             Throwable th = null;
             String strPidOf;
             boolean yVar;
-            String str;
+            String str = null;
             String str2;
             String str3 = BuildConfig.FLAVOR;
             try {
@@ -2650,7 +2657,7 @@ public class MainActivity extends Activity {
             MainActivity.this.ui.post(new Runnable() { // from class: com.tb.factoryreset.MainActivity$2$$ExternalSyntheticLambda0
                 @Override // java.lang.Runnable
                 public final void run() {
-                    MainActivity.this.lambda$run$0(textView, str6, textView2);
+                    AnonymousClass2.this.lambda$run$0(textView, str6, textView2);
                 }
             });
             MainActivity.this.helperBusy.set(false);
@@ -3083,10 +3090,11 @@ public class MainActivity extends Activity {
                 textView3.setBackground(round(this.BG, 16));
                 textView3.setPadding(dp(24), dp(20), dp(24), dp(20));
                 textView3.setMinHeight(dp(68));
+                final int iF = i;
                 textView3.setOnClickListener(new View.OnClickListener() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda79
                     @Override // android.view.View.OnClickListener
                     public final void onClick(View view) {
-                        MainActivity.this.lambda$askFaith$84(i, dialog, view);
+                        MainActivity.this.lambda$askFaith$84(iF, dialog, view);
                     }
                 });
                 LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, -2);
@@ -3649,7 +3657,7 @@ public class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$loadCatalog$110(String str, final TextView textView) {
-        final String str2;
+        String str2;
         List<Catalog.Item> list = null;
         try {
             list = Catalog.parse(Catalog.fetch(str));
@@ -3661,10 +3669,12 @@ public class MainActivity extends Activity {
         } catch (Throwable thc) {
             str2 = "Could not load the catalog: " + (thc.getMessage() == null ? thc.getClass().getSimpleName() : thc.getMessage());
         }
+        final List<Catalog.Item> listF = list;
+        final String str2F = str2;
         this.ui.post(new Runnable() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda55
             @Override // java.lang.Runnable
             public final void run() {
-                MainActivity.this.lambda$loadCatalog$109(textView, str2, list);
+                MainActivity.this.lambda$loadCatalog$109(textView, str2F, listF);
             }
         });
     }
@@ -5254,16 +5264,17 @@ public class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$showGaming$168(final TextView textView) {
-        final String strRun;
+        String strRun;
         try {
             strRun = Probe.run(this);
         } catch (Throwable thc) {
             strRun = "The test itself failed: " + thc.getClass().getName() + " - " + thc.getMessage();
         }
+        final String strRunF = strRun;
         runOnUiThread(new Runnable() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda147
             @Override // java.lang.Runnable
             public final void run() {
-                MainActivity.this.lambda$showGaming$167(textView, strRun);
+                MainActivity.this.lambda$showGaming$167(textView, strRunF);
             }
         });
     }
@@ -5299,7 +5310,7 @@ public class MainActivity extends Activity {
     public /* synthetic */ void lambda$showGaming$173(final TextView textView) {
         Throwable th = null;
         String str;
-        final String strStart;
+        String strStart;
         try {
             strStart = MappingBridge.start(this);
         } catch (Throwable thc) {
@@ -5320,10 +5331,11 @@ public class MainActivity extends Activity {
         } catch (Throwable th2) {
             Activator.log("After the repair: " + String.valueOf(th2));
         }
+        final String strStartF = strStart;
         runOnUiThread(new Runnable() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda42
             @Override // java.lang.Runnable
             public final void run() {
-                MainActivity.this.lambda$showGaming$172(textView, strStart);
+                MainActivity.this.lambda$showGaming$172(textView, strStartF);
             }
         });
     }
@@ -5702,16 +5714,17 @@ public class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$showGaming$206(final boolean[] zArr, final TextView textView) {
-        final String strMonitorText;
+        String strMonitorText;
         try {
             strMonitorText = monitorText();
         } catch (Throwable thc) {
             strMonitorText = "Monitor stopped: " + thc.getClass().getSimpleName();
         }
+        final String strMonitorTextF = strMonitorText;
         this.ui.post(new Runnable() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda78
             @Override // java.lang.Runnable
             public final void run() {
-                MainActivity.lambda$showGaming$205(zArr, textView, strMonitorText);
+                MainActivity.lambda$showGaming$205(zArr, textView, strMonitorTextF);
             }
         });
     }
@@ -5893,10 +5906,11 @@ public class MainActivity extends Activity {
         final boolean zDndByApp = GameBoost.dndByApp(this);
         GameBoost.setDres(this, 100);
         if (z || zDndByApp) {
+            final String strSessionF = strSession;
             new Thread(new Runnable() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda281
                 @Override // java.lang.Runnable
                 public final void run() {
-                    MainActivity.this.lambda$endGameSession$216(z, zDndByApp, strSession);
+                    MainActivity.this.lambda$endGameSession$216(z, zDndByApp, strSessionF);
                 }
             }, "screen-back").start();
         }
@@ -5909,10 +5923,11 @@ public class MainActivity extends Activity {
             strRestoreResolution = strRestoreResolution + "\nDo Not Disturb: " + GameBoost.dndRestoreOpen(this);
         }
         Activator.log("Screen put back after " + str + ": " + strRestoreResolution.replace('\n', ' '));
+        final String strRestoreResolutionF = strRestoreResolution;
         this.ui.post(new Runnable() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda168
             @Override // java.lang.Runnable
             public final void run() {
-                MainActivity.this.lambda$endGameSession$215(str, strRestoreResolution);
+                MainActivity.this.lambda$endGameSession$215(str, strRestoreResolutionF);
             }
         });
     }
@@ -6562,7 +6577,7 @@ public class MainActivity extends Activity {
                 MainActivity.this.pool.execute(new Runnable() { // from class: com.tb.factoryreset.MainActivity$5$$ExternalSyntheticLambda0
                     @Override // java.lang.Runnable
                     public final void run() {
-                        MainActivity.this.lambda$rowView$1(applicationInfo, str, imageView2);
+                        AnonymousClass5.this.lambda$rowView$1(applicationInfo, str, imageView2);
                     }
                 });
             }
@@ -6571,7 +6586,7 @@ public class MainActivity extends Activity {
 
         /* JADX INFO: Access modifiers changed from: private */
         public /* synthetic */ void lambda$rowView$1(ApplicationInfo applicationInfo, final String str, final ImageView imageView) {
-            final Drawable defaultActivityIcon;
+            Drawable defaultActivityIcon;
             try {
                 defaultActivityIcon = MainActivity.this.pm.getApplicationIcon(applicationInfo);
             } catch (Throwable thc) {
@@ -6580,10 +6595,12 @@ public class MainActivity extends Activity {
             synchronized (MainActivity.this.icons) {
                 MainActivity.this.icons.put(str, defaultActivityIcon);
             }
+            final ImageView imageViewF = imageView;
+            final Drawable defaultActivityIconF = defaultActivityIcon;
             MainActivity.this.ui.post(new Runnable() { // from class: com.tb.factoryreset.MainActivity$5$$ExternalSyntheticLambda1
                 @Override // java.lang.Runnable
                 public final void run() {
-                    MainActivity.AnonymousClass5.lambda$rowView$0(str, imageView, defaultActivityIcon);
+                    MainActivity.AnonymousClass5.lambda$rowView$0(str, imageViewF, defaultActivityIconF);
                 }
             });
         }
@@ -6686,10 +6703,11 @@ public class MainActivity extends Activity {
             Button buttonSbtn = sbtn(strArr2[i2], null);
             buttonArr[i2] = buttonSbtn;
             styleSel(buttonSbtn, GameBoost.p(this).getInt("preset", -1) == i2);
+            final int i2F = i2;
             buttonSbtn.setOnClickListener(new View.OnClickListener() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda260
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    MainActivity.this.lambda$gameCards$239(i2, arrayList, textViewText, textViewText2, buttonArr, view);
+                    MainActivity.this.lambda$gameCards$239(i2F, arrayList, textViewText, textViewText2, buttonArr, view);
                 }
             });
             linearLayout2.addView(buttonSbtn, layoutParams);
@@ -6712,10 +6730,11 @@ public class MainActivity extends Activity {
         while (i5 < i4) {
             final int i6 = iArr[i5];
             boolean z2 = GameBoost.dres(this) == i6 ? z : false;
-            Button buttonSbtn2 = sbtn(strArr3[i5], new View.OnClickListener() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda261
+            final int i5F = i5;
+            Button buttonSbtn2 = sbtn(strArr3[i5F], new View.OnClickListener() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda261
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    MainActivity.this.lambda$gameCards$240(i6, textViewText5, buttonArr2, i5, view);
+                    MainActivity.this.lambda$gameCards$240(i6, textViewText5, buttonArr2, i5F, view);
                 }
             });
             buttonArr2[i5] = buttonSbtn2;
@@ -6868,16 +6887,17 @@ public class MainActivity extends Activity {
     }
 
     void gameMenu(final String str, final Runnable runnable) {
-        final String string;
+        String string;
         try {
             string = this.pm.getApplicationLabel(this.pm.getApplicationInfo(str, 0)).toString();
         } catch (Throwable thc) {
             string = str;
         }
-        dlg().setTitle(string).setItems(new String[]{"Open and play", "Open side by side", "Play time and info", "Make this the chosen game", "Load its saved profile", "Set as the side app", "Remove from My games"}, new DialogInterface.OnClickListener() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda278
+        final String stringF = string;
+        dlg().setTitle(stringF).setItems(new String[]{"Open and play", "Open side by side", "Play time and info", "Make this the chosen game", "Load its saved profile", "Set as the side app", "Remove from My games"}, new DialogInterface.OnClickListener() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda278
             @Override // android.content.DialogInterface.OnClickListener
             public final void onClick(DialogInterface dialogInterface, int i) {
-                MainActivity.this.lambda$gameMenu$244(str, string, runnable, dialogInterface, i);
+                MainActivity.this.lambda$gameMenu$244(str, stringF, runnable, dialogInterface, i);
             }
         }).show();
     }
@@ -7517,10 +7537,11 @@ public class MainActivity extends Activity {
             linearLayout2.setOrientation(0);
             linearLayout2.setGravity(16);
             linearLayout2.addView(text(Controls.line(listLoad.get(i)), 12, false), new LinearLayout.LayoutParams(0, -2, 1.0f));
+            final int iF = i;
             linearLayout2.addView(sbtn("Delete", new View.OnClickListener() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda305
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    MainActivity.this.lambda$fillMapList$264(strGame, i, linearLayout, view);
+                    MainActivity.this.lambda$fillMapList$264(strGame, iF, linearLayout, view);
                 }
             }));
             linearLayout.addView(linearLayout2, lp(2));
@@ -7585,7 +7606,7 @@ public class MainActivity extends Activity {
 
     @Override // android.app.Activity
     protected void onActivityResult(int i, int i2, Intent intent) {
-        ArrayList<Integer> integerArrayListExtra;
+        ArrayList<Integer> integerArrayListExtra = null;
         super.onActivityResult(i, i2, intent);
         if (i == REQ_ACTIVATE) {
             Activator.log("ACTIVATE ALL: back from a system screen (result " + i2 + ").");
@@ -7865,7 +7886,7 @@ public class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$runFpsProof$273() {
-        final String strFpsProof;
+        String strFpsProof;
         try {
             Thread.sleep(8000L);
         } catch (InterruptedException e) {
@@ -7880,10 +7901,11 @@ public class MainActivity extends Activity {
         for (String str : strFpsProof.split("\n")) {
             Activator.log(str);
         }
+        final String strFpsProofF = strFpsProof;
         this.ui.post(new Runnable() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda150
             @Override // java.lang.Runnable
             public final void run() {
-                MainActivity.this.lambda$runFpsProof$272(strFpsProof);
+                MainActivity.this.lambda$runFpsProof$272(strFpsProofF);
             }
         });
     }
@@ -8120,10 +8142,11 @@ public class MainActivity extends Activity {
         String string = sb.toString();
         Activator.log(string);
         report(textView, string);
+        final boolean zIsDeviceOwnerAppF = zIsDeviceOwnerApp;
         this.ui.post(new Runnable() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda146
             @Override // java.lang.Runnable
             public final void run() {
-                MainActivity.this.lambda$releaseOwner$279(zIsDeviceOwnerApp);
+                MainActivity.this.lambda$releaseOwner$279(zIsDeviceOwnerAppF);
             }
         });
     }
@@ -8363,16 +8386,17 @@ public class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$showInfo$285(final TextView textView) {
-        final String strSample;
+        String strSample;
         try {
             strSample = Cpu.sample(this, Adb.get(this));
         } catch (Throwable thc) {
             strSample = "CPU read failed: " + thc.getClass().getName() + " - " + thc.getMessage();
         }
+        final String strSampleF = strSample;
         runOnUiThread(new Runnable() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda0
             @Override // java.lang.Runnable
             public final void run() {
-                textView.setText(strSample);
+                textView.setText(strSampleF);
             }
         });
     }
@@ -8898,7 +8922,7 @@ public class MainActivity extends Activity {
     public /* synthetic */ void lambda$showConnect$296(final Button button, final TextView textView) {
         Throwable th = null;
         String str;
-        final String strRun;
+        String strRun;
         try {
             strRun = TestAll.run(getApplicationContext());
         } catch (Throwable thc) {
@@ -8910,10 +8934,11 @@ public class MainActivity extends Activity {
             }
             strRun = "The run itself stopped: " + simpleName + str;
         }
+        final String strRunF = strRun;
         this.ui.post(new Runnable() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda151
             @Override // java.lang.Runnable
             public final void run() {
-                MainActivity.this.lambda$showConnect$295(button, textView, strRun);
+                MainActivity.this.lambda$showConnect$295(button, textView, strRunF);
             }
         });
     }
@@ -9279,7 +9304,7 @@ public class MainActivity extends Activity {
     public /* synthetic */ void lambda$runOffUi$318(Supplier supplier, final TextView textView, final Button button, final String str, final Runnable runnable) {
         Throwable th = null;
         String str2;
-        final String str3;
+        String str3;
         try {
             str3 = (String) supplier.get();
         } catch (Throwable thc) {
@@ -9291,10 +9316,11 @@ public class MainActivity extends Activity {
             }
             str3 = "failed: " + simpleName + str2;
         }
+        final String str3F = str3;
         this.ui.post(new Runnable() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda264
             @Override // java.lang.Runnable
             public final void run() {
-                MainActivity.lambda$runOffUi$317(textView, str3, button, str, runnable);
+                MainActivity.lambda$runOffUi$317(textView, str3F, button, str, runnable);
             }
         });
     }
@@ -10062,15 +10088,15 @@ public class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$loadApps$356(boolean z, final ProgressBar progressBar, final TextView textView, final EditText editText, final ListView listView) {
-        Throwable th;
-        final String str;
-        List<ApplicationInfo> list;
-        String str2;
+        Throwable th = null;
+        String str = null;
+        List<ApplicationInfo> list = null;
+        String str2 = null;
         final HashMap map = new HashMap();
         final HashSet hashSet = new HashSet();
         List<ApplicationInfo> arrayList = null;
         try {
-            List<ApplicationInfo> installedApplications = this.pm.getInstalledApplications(PairingConnectionCtx.PeerInfo.MAX_PEER_INFO_SIZE);
+            List<ApplicationInfo> installedApplications = this.pm.getInstalledApplications(0);
             if (installedApplications != null) {
                 str2 = null;
                 arrayList = installedApplications;
@@ -10112,10 +10138,12 @@ public class MainActivity extends Activity {
             list = arrayList;
         } catch (Throwable th5) {
         }
+        final List<ApplicationInfo> listF = list;
+        final String strF = str;
         this.ui.post(new Runnable() { // from class: com.tb.factoryreset.MainActivity$$ExternalSyntheticLambda59
             @Override // java.lang.Runnable
             public final void run() {
-                MainActivity.this.lambda$loadApps$355(list, progressBar, textView, str, map, hashSet, editText, listView);
+                MainActivity.this.lambda$loadApps$355(listF, progressBar, textView, strF, map, hashSet, editText, listView);
             }
         });
     }

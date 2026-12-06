@@ -231,6 +231,7 @@ final class Cpu {
             th = th5;
             str = BuildConfig.FLAVOR;
         }
+        return null;
     }
 
     private static long freeMb(Context context) {

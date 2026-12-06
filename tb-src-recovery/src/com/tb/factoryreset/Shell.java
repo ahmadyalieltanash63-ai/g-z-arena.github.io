@@ -177,23 +177,25 @@ final class Shell {
         if (!shizukuReady()) {
             return BuildConfig.FLAVOR;
         }
-        final ShizukuRemoteProcess shizukuRemoteProcessNewProcess = null;
+        ShizukuRemoteProcess shizukuRemoteProcessNewProcess = null;
         try {
             shizukuRemoteProcessNewProcess = Shizuku.newProcess(new String[]{"sh", "-c", str}, null, null);
             final ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+            final ShizukuRemoteProcess shizukuRemoteProcessNewProcessFF = shizukuRemoteProcessNewProcess;
             Thread thread = new Thread(new Runnable() { // from class: com.tb.factoryreset.Shell$$ExternalSyntheticLambda0
                 @Override // java.lang.Runnable
                 public final void run() {
-                    Shell.lambda$shizuku$3(shizukuRemoteProcessNewProcess, byteArrayOutputStream);
+                    Shell.lambda$shizuku$3(shizukuRemoteProcessNewProcessFF, byteArrayOutputStream);
                 }
             }, "shizuku-err");
             thread.setDaemon(true);
             thread.start();
             final ByteArrayOutputStream byteArrayOutputStream2 = new ByteArrayOutputStream();
+            final ShizukuRemoteProcess shizukuRemoteProcessNewProcessF = shizukuRemoteProcessNewProcess;
             Thread thread2 = new Thread(new Runnable() { // from class: com.tb.factoryreset.Shell$$ExternalSyntheticLambda1
                 @Override // java.lang.Runnable
                 public final void run() {
-                    Shell.lambda$shizuku$4(shizukuRemoteProcessNewProcess, byteArrayOutputStream2);
+                    Shell.lambda$shizuku$4(shizukuRemoteProcessNewProcessF, byteArrayOutputStream2);
                 }
             }, "shizuku-out");
             thread2.setDaemon(true);
@@ -286,7 +288,7 @@ final class Shell {
     }
 
     private static void copy(InputStream inputStream, OutputStream outputStream) throws Exception {
-        byte[] bArr = new byte[PairingConnectionCtx.PairingPacketHeader.MAX_PAYLOAD_SIZE];
+        byte[] bArr = new byte[16384];
         while (true) {
             int i = inputStream.read(bArr);
             if (i <= 0) {

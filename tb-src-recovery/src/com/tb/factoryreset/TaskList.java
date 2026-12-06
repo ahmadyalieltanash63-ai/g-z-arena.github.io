@@ -61,7 +61,7 @@ final class TaskList {
             }
         }
         ArrayList arrayList = new ArrayList();
-        for (Map.Entry entry : map.entrySet()) {
+        for (Map.Entry entry : ((Map<Object, Object>) map).entrySet()) {
             ApplicationInfo applicationInfo = packageManager.getApplicationInfo((String) entry.getKey(), 0);
             Row row = new Row();
             row.pkg = (String) entry.getKey();

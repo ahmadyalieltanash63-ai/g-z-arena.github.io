@@ -544,7 +544,11 @@ final class GameBoost {
                 th = th7;
             }
             if (i3 < i2 - 1) {
-                Thread.sleep(120L);
+                try {
+                    Thread.sleep(120L);
+                } catch (Throwable thE) {
+                    Trace.swallow("recovered", thE);
+                }
             }
         }
         d = 0.0d;
@@ -1042,6 +1046,7 @@ final class GameBoost {
             }
             fps.detail = simpleName + str2;
         }
+        return null;
     }
 
     private static long gfxFrames(String str) {

@@ -176,8 +176,6 @@ final class Net {
                     }
                     inputStreamByteStream.close();
                     throw th4;
-                    Files.deleteIfExists(fileCreateTempFile.toPath());
-                    throw th;
                 }
             } catch (Throwable th5) {
                 if (responseExecute == null) {
@@ -193,10 +191,11 @@ final class Net {
             }
         } catch (Throwable th7c) {
             Files.deleteIfExists(fileCreateTempFile.toPath());
-            throw th7;
+            if (th7c instanceof Exception) {
+                throw (Exception) th7c;
+            }
+            throw (Error) th7c;
         }
-        Files.deleteIfExists(fileCreateTempFile.toPath());
-        throw th7;
     }
 
     static String postFile(String str, File file, String str2, String str3, Map<String, String> map, long j) throws Exception {

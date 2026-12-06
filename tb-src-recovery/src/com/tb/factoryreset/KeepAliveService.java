@@ -163,7 +163,7 @@ public class KeepAliveService extends Service {
     /* JADX INFO: Access modifiers changed from: private */
     public void loop() {
         int i;
-        Object th;
+        Object th = null;
         String strFailingStep;
         int i2 = 0;
         String str = BuildConfig.FLAVOR;

@@ -50,7 +50,7 @@ public class Rocket {
     private Rocket() {
     }
 
-    public static boolean show(final Context context, String str) {
+    public static boolean show(Context context, String str) {
         boolean zCanDrawOverlays;
         try {
             Context applicationContext = context.getApplicationContext();

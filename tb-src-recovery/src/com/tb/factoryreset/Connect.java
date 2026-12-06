@@ -223,7 +223,6 @@ final class Connect {
             }
             lock = null;
         }
-        throw th;
     }
 
     static boolean watching() {
@@ -298,8 +297,8 @@ final class Connect {
     }
 
     static boolean connect(Context context, int i) {
-        Iterator<String> it;
-        boolean z;
+        Iterator<String> it = null;
+        boolean z = false;
         if (i <= 0) {
             i = connectPort;
         }

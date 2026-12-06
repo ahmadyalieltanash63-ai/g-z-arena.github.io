@@ -217,7 +217,7 @@ final class Diag {
                     }
                 }
             }
-            for (Map.Entry entry : linkedHashMap.entrySet()) {
+            for (Map.Entry entry : ((Map<Object, Object>) linkedHashMap).entrySet()) {
                 info.accountByUser.add("user " + String.valueOf(entry.getKey()) + ": " + join(new ArrayList((Collection) entry.getValue())));
             }
             if (info.accountByUser.isEmpty() && info.accountCount > 0) {

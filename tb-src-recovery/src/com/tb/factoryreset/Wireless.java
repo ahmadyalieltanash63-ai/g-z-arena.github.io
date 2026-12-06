@@ -86,7 +86,7 @@ final class Wireless {
         String interfaceName;
         Iterator<LinkAddress> it;
         WifiManager wifiManager;
-        WifiInfo connectionInfo;
+        WifiInfo connectionInfo = null;
         try {
             connectivityManager = (ConnectivityManager) context.getSystemService("connectivity");
         } catch (Throwable thc) {
@@ -158,16 +158,16 @@ final class Wireless {
                             z = true;
                         }
                         if (connectivityManager != null) {
-                            while (i < r4) {
-                                linkProperties = connectivityManager.getLinkProperties(network2);
-                                if (linkProperties == null) {
-                                    it = linkProperties.getLinkAddresses().iterator();
-                                    while (it.hasNext()) {
-                                        if (it.next().getAddress() instanceof Inet4Address) {
-                                            return 1;
+                            for (Network network2 : connectivityManager.getAllNetworks()) {
+                                    linkProperties = connectivityManager.getLinkProperties(network2);
+                                    if (linkProperties == null) {
+                                        it = linkProperties.getLinkAddresses().iterator();
+                                        while (it.hasNext()) {
+                                            if (it.next().getAddress() instanceof Inet4Address) {
+                                                return 1;
+                                            }
                                         }
                                     }
-                                }
                             }
                         }
                         if (z) {
@@ -200,16 +200,16 @@ final class Wireless {
             th = th7;
         }
         if (connectivityManager != null) {
-            while (i < r4) {
-                linkProperties = connectivityManager.getLinkProperties(network2);
-                if (linkProperties == null && (interfaceName = linkProperties.getInterfaceName()) != null && interfaceName.startsWith("wlan")) {
-                    it = linkProperties.getLinkAddresses().iterator();
-                    while (it.hasNext()) {
-                        if (it.next().getAddress() instanceof Inet4Address) {
-                            return 1;
+            for (Network network2 : connectivityManager.getAllNetworks()) {
+                    linkProperties = connectivityManager.getLinkProperties(network2);
+                    if (linkProperties == null && (interfaceName = linkProperties.getInterfaceName()) != null && interfaceName.startsWith("wlan")) {
+                        it = linkProperties.getLinkAddresses().iterator();
+                        while (it.hasNext()) {
+                            if (it.next().getAddress() instanceof Inet4Address) {
+                                return 1;
+                            }
                         }
                     }
-                }
             }
         }
         if (z) {
@@ -249,6 +249,7 @@ final class Wireless {
         } catch (Throwable th2) {
             return null;
         }
+        return null;
     }
 
     private static String firstV4(LinkProperties linkProperties) {

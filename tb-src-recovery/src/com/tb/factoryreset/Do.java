@@ -213,6 +213,7 @@ final class Do {
             }
         } catch (Throwable th8) {
         }
+        return BuildConfig.FLAVOR;
     }
 
     static String grant(Context context, String str, String str2, boolean z) {

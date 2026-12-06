@@ -106,7 +106,7 @@ final class SetupFlow {
             }
             new Thread(new Runnable() { // from class: com.tb.factoryreset.SetupFlow$$ExternalSyntheticLambda0
                 @Override // java.lang.Runnable
-                public final void run() throws Throwable {
+                public final void run() {
                     SetupFlow.lambda$start$0(context, sink, z, listLinks);
                 }
             }, "setup-flow").start();
@@ -478,7 +478,7 @@ final class SetupFlow {
                     }
                 }
                 sink.say("  final path: " + file3.getAbsolutePath());
-                int iInstallOne = installOne(context, adbManager, file3, sink);
+                int iInstallOne = installOne(context, adbManager, file3, sink) ? 1 : 0;
                 return new int[]{iInstallOne, iInstallOne ^ 1};
             }
             if (!isApkItself(file3)) {
@@ -493,7 +493,7 @@ final class SetupFlow {
                     file3 = file5;
                 }
             }
-            int iInstallOne2 = installOne(context, adbManager, file3, sink);
+            int iInstallOne2 = installOne(context, adbManager, file3, sink) ? 1 : 0;
             return new int[]{iInstallOne2, iInstallOne2 ^ 1};
         } catch (Throwable th) {
             String simpleName = th.getClass().getSimpleName();

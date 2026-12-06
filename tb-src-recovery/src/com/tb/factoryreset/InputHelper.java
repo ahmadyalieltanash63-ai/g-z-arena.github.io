@@ -166,8 +166,8 @@ public class InputHelper {
     /* JADX WARN: Code duplicated, block: B:60:0x01d0 A[EDGE_INSN: B:60:0x01d0->B:40:0x01d0 BREAK  A[LOOP:1: B:33:0x01a6->B:62:?], SYNTHETIC] */
     public static void main(String[] strArr) {
         String str;
-        String strGate;
-        int iStartDevices;
+        String strGate = null;
+        int iStartDevices = 0;
         String strRouteName;
         String str2;
         BufferedReader bufferedReader;
@@ -246,7 +246,6 @@ public class InputHelper {
                             do {
                                 line = bufferedReader.readLine();
                                 if (line != null) {
-                                    break;
                                     break;
                                 }
                             } while (command(line));
@@ -1333,7 +1332,7 @@ public class InputHelper {
             injectWhy = lastInject;
             return false;
         } catch (InvocationTargetException e) {
-            InvocationTargetException cause = e.getCause() == null ? e : e.getCause();
+            InvocationTargetException cause = e.getCause() == null ? e : (InvocationTargetException) e.getCause();
             injThrew++;
             lastInject = "route " + (Routes.list.indexOf(r) + 1) + " (" + r.name + "), mode " + i + ": threw " + chain(cause);
             injectWhy = lastInject;
@@ -1680,5 +1679,6 @@ public class InputHelper {
         } catch (Throwable th5) {
             th = th5;
         }
+            return true;
     }
 }

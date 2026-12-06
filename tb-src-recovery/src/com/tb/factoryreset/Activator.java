@@ -362,8 +362,8 @@ final class Activator {
                         if (adbStreamOpenStream != null) {
                             try {
                                 adbStreamOpenStream.close();
-                            } catch (Throwable th) {
-                                Trace.swallow("Activator:293", th);
+                            } catch (Throwable thc) {
+                                Trace.swallow("Activator:293", thc);
                             }
                         }
                         i++;
@@ -541,6 +541,7 @@ final class Activator {
             th = th6;
             adbManagerOpenSession = null;
         }
+        return null;
     }
 
     static void logDiag(Diag.Info info) {
@@ -760,7 +761,7 @@ final class Activator {
                     }
                     sleep(250L);
                     i3++;
-                    z2 = z ? 1 : 0;
+                    z2 = z;
                 }
                 zIsOn = Wireless.isOn(context);
                 r17 = z ? 1 : 0;

@@ -395,6 +395,7 @@ public class FpsOverlayService extends Service {
                         }
                         return true;
                 }
+                return true;
             }
         });
         if (floatingToo(this)) {
@@ -485,6 +486,7 @@ public class FpsOverlayService extends Service {
                     default:
                         return false;
                 }
+                return true;
             }
         });
         try {
@@ -756,10 +758,11 @@ public class FpsOverlayService extends Service {
             gradientDrawable.setShape(1);
             gradientDrawable.setColor((HANDLE_COLORS[i2] & 16777215) | (-872415232));
             view.setBackground(gradientDrawable);
+            final int i2F = i2;
             view.setOnClickListener(new View.OnClickListener() { // from class: com.tb.factoryreset.FpsOverlayService$$ExternalSyntheticLambda122
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view2) {
-                    FpsOverlayService.this.lambda$buildPanel$13(i2, view2);
+                    FpsOverlayService.this.lambda$buildPanel$13(i2F, view2);
                 }
             });
             LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(dp(26), dp(26));
@@ -1028,7 +1031,7 @@ public class FpsOverlayService extends Service {
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$buildPanel$8() {
         String str;
-        final String strStopRecording;
+        String strStopRecording;
         try {
             strStopRecording = HudService.RECORDING ? HudService.stopRecording(this) : HudService.startRecording(this);
         } catch (Throwable th) {
@@ -1045,10 +1048,11 @@ public class FpsOverlayService extends Service {
                 Trace.swallow("rec.abort", th2);
             }
         }
+        final String strStopRecordingF = strStopRecording;
         new Handler(Looper.getMainLooper()).post(new Runnable() { // from class: com.tb.factoryreset.FpsOverlayService$$ExternalSyntheticLambda108
             @Override // java.lang.Runnable
             public final void run() {
-                FpsOverlayService.this.lambda$buildPanel$7(strStopRecording);
+                FpsOverlayService.this.lambda$buildPanel$7(strStopRecordingF);
             }
         });
     }
@@ -1109,16 +1113,17 @@ public class FpsOverlayService extends Service {
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$buildPanel$17(final Button button) {
-        final String strRun;
+        String strRun;
         try {
             strRun = Repair.run(this);
         } catch (Throwable th) {
             strRun = "The repair run itself failed: " + th.getClass().getSimpleName();
         }
+        final String strRunF = strRun;
         this.ui.post(new Runnable() { // from class: com.tb.factoryreset.FpsOverlayService$$ExternalSyntheticLambda49
             @Override // java.lang.Runnable
             public final void run() {
-                FpsOverlayService.this.lambda$buildPanel$16(button, strRun);
+                FpsOverlayService.this.lambda$buildPanel$16(button, strRunF);
             }
         });
     }
@@ -1468,22 +1473,24 @@ public class FpsOverlayService extends Service {
             textView.setText(Controls.line(listLoad.get(i)));
             textView.setTextColor(-1);
             textView.setTextSize(11.0f);
+            final int iF = i;
             textView.setOnClickListener(new View.OnClickListener() { // from class: com.tb.factoryreset.FpsOverlayService$$ExternalSyntheticLambda42
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    FpsOverlayService.this.lambda$refreshControls$28(i, view);
+                    FpsOverlayService.this.lambda$refreshControls$28(iF, view);
                 }
             });
             linearLayout.addView(textView, new LinearLayout.LayoutParams(0, -2, 1.0f));
             TextView textView2 = new TextView(this);
-            textView2.setText("✕");
+            textView2.setText("\u2715");
             textView2.setTextColor(-30070);
             textView2.setTextSize(18.0f);
             textView2.setGravity(17);
+            final int iF2 = i;
             textView2.setOnClickListener(new View.OnClickListener() { // from class: com.tb.factoryreset.FpsOverlayService$$ExternalSyntheticLambda43
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    FpsOverlayService.this.lambda$refreshControls$29(strGame, i, view);
+                    FpsOverlayService.this.lambda$refreshControls$29(strGame, iF2, view);
                 }
             });
             linearLayout.addView(textView2, new LinearLayout.LayoutParams(dp(36), dp(36)));
@@ -2016,10 +2023,11 @@ public class FpsOverlayService extends Service {
             button2.setTextSize(11.0f);
             styleButton(button2, false);
             button2.setText("+");
+            final int iFF = i;
             button2.setOnClickListener(new View.OnClickListener() { // from class: com.tb.factoryreset.FpsOverlayService$$ExternalSyntheticLambda102
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    FpsOverlayService.this.lambda$refreshSens$47(strGamePkg, i, view);
+                    FpsOverlayService.this.lambda$refreshSens$47(strGamePkg, iFF, view);
                 }
             });
             linearLayout2.addView(button2, new LinearLayout.LayoutParams(dp(40), dp(40)));
@@ -2028,10 +2036,11 @@ public class FpsOverlayService extends Service {
             button3.setTextSize(11.0f);
             styleButton(button3, false);
             button3.setText("−");
+            final int iF = i;
             button3.setOnClickListener(new View.OnClickListener() { // from class: com.tb.factoryreset.FpsOverlayService$$ExternalSyntheticLambda103
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    FpsOverlayService.this.lambda$refreshSens$48(strGamePkg, i, view);
+                    FpsOverlayService.this.lambda$refreshSens$48(strGamePkg, iF, view);
                 }
             });
             linearLayout2.addView(button3, new LinearLayout.LayoutParams(dp(40), dp(40)));
@@ -2043,7 +2052,7 @@ public class FpsOverlayService extends Service {
             button4.setOnClickListener(new View.OnClickListener() { // from class: com.tb.factoryreset.FpsOverlayService$$ExternalSyntheticLambda104
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    FpsOverlayService.this.lambda$refreshSens$49(i, p, view);
+                    FpsOverlayService.this.lambda$refreshSens$49(iFF, p, view);
                 }
             });
             linearLayout2.addView(button4, new LinearLayout.LayoutParams(dp(74), dp(40)));
@@ -2055,7 +2064,7 @@ public class FpsOverlayService extends Service {
             textView2.setOnClickListener(new View.OnClickListener() { // from class: com.tb.factoryreset.FpsOverlayService$$ExternalSyntheticLambda105
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    FpsOverlayService.this.lambda$refreshSens$50(strGamePkg, i, view);
+                    FpsOverlayService.this.lambda$refreshSens$50(strGamePkg, iF, view);
                 }
             });
             linearLayout2.addView(textView2, new LinearLayout.LayoutParams(dp(34), dp(34)));
@@ -2290,7 +2299,7 @@ public class FpsOverlayService extends Service {
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$fireSnap$55(String str, final Snaps.S s) {
         String str2;
-        final String strFire;
+        String strFire;
         try {
             strFire = Snaps.fire(this, str, s, getResources().getDisplayMetrics().widthPixels / 2, getResources().getDisplayMetrics().heightPixels / 2);
         } catch (Throwable th) {
@@ -2303,10 +2312,11 @@ public class FpsOverlayService extends Service {
             strFire = "failed: " + simpleName + str2;
         }
         Activator.log("Snap \"" + s.name + "\": " + strFire);
+        final String strFireF = strFire;
         new Handler(Looper.getMainLooper()).post(new Runnable() { // from class: com.tb.factoryreset.FpsOverlayService$$ExternalSyntheticLambda61
             @Override // java.lang.Runnable
             public final void run() {
-                FpsOverlayService.this.lambda$fireSnap$54(s, strFire);
+                FpsOverlayService.this.lambda$fireSnap$54(s, strFireF);
             }
         });
     }
@@ -2410,7 +2420,6 @@ public class FpsOverlayService extends Service {
                         }
                         break;
                 }
-                return true;
                 return true;
             }
         });
@@ -2645,7 +2654,7 @@ public class FpsOverlayService extends Service {
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$buildRecoilSection$59() {
-        final String strStart;
+        String strStart;
         try {
             strStart = MappingBridge.start(this);
         } catch (Throwable th) {
@@ -2654,10 +2663,11 @@ public class FpsOverlayService extends Service {
         for (String str : strStart.split("\n")) {
             Activator.log("Repair: " + str);
         }
+        final String strStartF = strStart;
         new Handler(Looper.getMainLooper()).post(new Runnable() { // from class: com.tb.factoryreset.FpsOverlayService$$ExternalSyntheticLambda127
             @Override // java.lang.Runnable
             public final void run() {
-                FpsOverlayService.this.lambda$buildRecoilSection$58(strStart);
+                FpsOverlayService.this.lambda$buildRecoilSection$58(strStartF);
             }
         });
     }
@@ -2802,19 +2812,21 @@ public class FpsOverlayService extends Service {
     }
 
     /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$loadTasks$73() throws Exception {
-        final String simpleName;
-        final List<TaskList.Row> list = null;
+    public /* synthetic */ void lambda$loadTasks$73() {
+        String simpleName;
+        List<TaskList.Row> list = null;
         try {
             simpleName = null;
             list = TaskList.read(getApplicationContext());
         } catch (Throwable th) {
             simpleName = th.getMessage() == null ? th.getClass().getSimpleName() : th.getMessage();
         }
+        final String simpleNameF = simpleName;
+        final List<TaskList.Row> listF = list;
         new Handler(Looper.getMainLooper()).post(new Runnable() { // from class: com.tb.factoryreset.FpsOverlayService$$ExternalSyntheticLambda62
             @Override // java.lang.Runnable
             public final void run() {
-                FpsOverlayService.this.lambda$loadTasks$72(simpleName, list);
+                FpsOverlayService.this.lambda$loadTasks$72(simpleNameF, listF);
             }
         });
     }
@@ -2869,20 +2881,21 @@ public class FpsOverlayService extends Service {
             linearLayout.setVisibility(0);
             return;
         }
-        final int i = 0;
+        int i = 0;
         while (i < TaskList.ACTIONS.length) {
             Button button = new Button(this);
             button.setAllCaps(false);
             button.setTextSize(11.0f);
             styleButton(button, false);
             button.setText(TaskList.ACTIONS[i]);
+            final int ci = i;
             final LinearLayout linearLayout3 = linearLayout;
             final TaskList.Row row2 = row;
             final LinearLayout linearLayout4 = linearLayout2;
             button.setOnClickListener(new View.OnClickListener() { // from class: com.tb.factoryreset.FpsOverlayService$$ExternalSyntheticLambda67
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view2) {
-                    FpsOverlayService.this.lambda$taskRow$74(linearLayout4, linearLayout3, i, row2, view2);
+                    FpsOverlayService.this.lambda$taskRow$74(linearLayout4, linearLayout3, ci, row2, view2);
                 }
             });
             linearLayout3.addView(button, new LinearLayout.LayoutParams(0, dp(40), 1.0f));
@@ -2943,7 +2956,7 @@ public class FpsOverlayService extends Service {
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$confirmTask$78(final int i, final TaskList.Row row) {
         String str;
-        final String strAct;
+        String strAct;
         try {
             strAct = TaskList.act(getApplicationContext(), i, row.pkg);
         } catch (Throwable th) {
@@ -2955,10 +2968,11 @@ public class FpsOverlayService extends Service {
             }
             strAct = "failed: " + simpleName + str;
         }
+        final String strActF = strAct;
         new Handler(Looper.getMainLooper()).post(new Runnable() { // from class: com.tb.factoryreset.FpsOverlayService$$ExternalSyntheticLambda128
             @Override // java.lang.Runnable
             public final void run() {
-                FpsOverlayService.this.lambda$confirmTask$77(i, row, strAct);
+                FpsOverlayService.this.lambda$confirmTask$77(i, row, strActF);
             }
         });
     }
@@ -2986,7 +3000,7 @@ public class FpsOverlayService extends Service {
         }
         int iRecoilMode = GameBoost.recoilMode(this);
         List arrayList = (strGame == null || strGame.isEmpty()) ? new ArrayList() : Controls.load(this, strGame);
-        final int i = 0;
+        int i = 0;
         while (true) {
             if (i >= arrayList.size()) {
                 i = -1;
@@ -3016,10 +3030,11 @@ public class FpsOverlayService extends Service {
             final Controls.C c = (Controls.C) arrayList.get(i);
             View view = new View(this);
             view.setClickable(true);
+            final int iF = i;
             view.setOnTouchListener(new View.OnTouchListener() { // from class: com.tb.factoryreset.FpsOverlayService$$ExternalSyntheticLambda112
                 @Override // android.view.View.OnTouchListener
                 public final boolean onTouch(View view2, MotionEvent motionEvent) {
-                    return FpsOverlayService.this.lambda$syncRecoilTouch$80(i, c, view2, motionEvent);
+                    return FpsOverlayService.this.lambda$syncRecoilTouch$80(iF, c, view2, motionEvent);
                 }
             });
             WindowManager.LayoutParams layoutParams = new WindowManager.LayoutParams(Math.max(dp(48), c.r * 2), Math.max(dp(48), c.r * 2), 2038, 808, -3);
@@ -3170,7 +3185,7 @@ public class FpsOverlayService extends Service {
         Throwable th = null;
         int i;
         int rotation;
-        int i2;
+        int i2 = 0;
         String str;
         String str2;
         String strActiveGame = activeGame();
@@ -3191,7 +3206,6 @@ public class FpsOverlayService extends Service {
             }
         } else {
             i = -1;
-            break;
         }
         boolean z = iRecoilMode == 2 && !strFire.isEmpty() && i >= 0 && MappingBridge.running() && this.editView == null && this.fireMarker == null;
         try {
@@ -3516,7 +3530,6 @@ public class FpsOverlayService extends Service {
                 }
                 break;
         }
-        return true;
         return true;
     }
 
@@ -3846,6 +3859,7 @@ public class FpsOverlayService extends Service {
         } catch (Throwable th) {
             Trace.swallow("pullbtn", th);
         }
+        return true;
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -5287,15 +5301,16 @@ public class FpsOverlayService extends Service {
                 strTrim = "Android closed the background apps it could close safely." + ((strRun2 == null || strRun2.trim().isEmpty()) ? BuildConfig.FLAVOR : "\nIt said: " + strRun2) + "\nFree RAM: " + jAvailMb2 + " MB, then " + availMb() + " MB";
             } else if (!"close".equals(str)) {
                 if ("proof".equals(str)) {
-                    final String strFpsProof = GameBoost.fpsProof(adbManager, GameBoost.game(this));
+                    String strFpsProof = GameBoost.fpsProof(adbManager, GameBoost.game(this));
                     try {
                         for (String str3 : strFpsProof.split("\n")) {
                             Activator.log(str3);
                         }
+                        final String strFpsProofF = strFpsProof;
                         this.ui.post(new Runnable() { // from class: com.tb.factoryreset.FpsOverlayService$$ExternalSyntheticLambda88
                             @Override // java.lang.Runnable
                             public final void run() {
-                                FpsOverlayService.this.lambda$runAction$130(strFpsProof);
+                                FpsOverlayService.this.lambda$runAction$130(strFpsProofF);
                             }
                         });
                     } catch (Throwable th) {
@@ -5471,7 +5486,7 @@ public class FpsOverlayService extends Service {
     }
 
     private void startControlsEditor(int i, int i2) {
-        final int i3;
+        int i3;
         int i4 = i;
         if (this.editView != null) {
             try {
@@ -5652,10 +5667,11 @@ public class FpsOverlayService extends Service {
                 button8.setText(Controls.SHORT[i3] + "\n" + Controls.NAMES[i3].split(" ")[0]);
                 button8.setBackgroundColor(-14866637);
                 button8.setTextColor(-1);
+                final int i3F = i3;
                 button8.setOnClickListener(new View.OnClickListener() { // from class: com.tb.factoryreset.FpsOverlayService$$ExternalSyntheticLambda33
                     @Override // android.view.View.OnClickListener
                     public final void onClick(View view) {
-                        FpsOverlayService.this.lambda$startControlsEditor$142(i3, linearLayout2, view);
+                        FpsOverlayService.this.lambda$startControlsEditor$142(i3F, linearLayout2, view);
                     }
                 });
                 LinearLayout.LayoutParams layoutParams3 = new LinearLayout.LayoutParams(0, dp(56), 1.0f);
@@ -5926,10 +5942,11 @@ public class FpsOverlayService extends Service {
                 button.setText("HotKey");
                 button.setBackgroundColor(-14011326);
                 button.setTextColor(-1);
+                final int iF = i;
                 button.setOnClickListener(new View.OnClickListener() { // from class: com.tb.factoryreset.FpsOverlayService$9$$ExternalSyntheticLambda0
                     @Override // android.view.View.OnClickListener
                     public final void onClick(View view) {
-                        FpsOverlayService.this.lambda$run$0(i, c, view);
+                        AnonymousClass9.this.lambda$run$0(iF, c, view);
                     }
                 });
                 linearLayout.addView(button, new LinearLayout.LayoutParams(FpsOverlayService.this.dp(72), FpsOverlayService.this.dp(34)));
@@ -5943,7 +5960,7 @@ public class FpsOverlayService extends Service {
                     button2.setOnClickListener(new View.OnClickListener() { // from class: com.tb.factoryreset.FpsOverlayService$9$$ExternalSyntheticLambda1
                         @Override // android.view.View.OnClickListener
                         public final void onClick(View view) {
-                            FpsOverlayService.this.lambda$run$1(i, view);
+                            AnonymousClass9.this.lambda$run$1(iF, view);
                         }
                     });
                     linearLayout.addView(button2, new LinearLayout.LayoutParams(FpsOverlayService.this.dp(64), FpsOverlayService.this.dp(34)));
@@ -5957,7 +5974,7 @@ public class FpsOverlayService extends Service {
                 button3.setOnClickListener(new View.OnClickListener() { // from class: com.tb.factoryreset.FpsOverlayService$9$$ExternalSyntheticLambda2
                     @Override // android.view.View.OnClickListener
                     public final void onClick(View view) {
-                        FpsOverlayService.this.lambda$run$2(i, view);
+                        AnonymousClass9.this.lambda$run$2(iF, view);
                     }
                 });
                 linearLayout.addView(button3, new LinearLayout.LayoutParams(FpsOverlayService.this.dp(40), FpsOverlayService.this.dp(34)));
@@ -6039,7 +6056,7 @@ public class FpsOverlayService extends Service {
             String strGame = GameBoost.game(FpsOverlayService.this);
             int iPageCount = Controls.pageCount(FpsOverlayService.this, strGame);
             int iActivePage = Controls.activePage(FpsOverlayService.this, strGame);
-            final int i = 0;
+            int i = 0;
             while (true) {
                 int i2 = -14011326;
                 if (i < iPageCount) {
@@ -6053,10 +6070,11 @@ public class FpsOverlayService extends Service {
                         i2 = -340971;
                     }
                     button.setBackgroundColor(i2);
+                    final int iF = i;
                     button.setOnClickListener(new View.OnClickListener() { // from class: com.tb.factoryreset.FpsOverlayService$10$$ExternalSyntheticLambda0
                         @Override // android.view.View.OnClickListener
                         public final void onClick(View view) {
-                            FpsOverlayService.this.lambda$run$0(i, view);
+                            AnonymousClass10.this.lambda$run$0(iF, view);
                         }
                     });
                     this.val$chips.addView(button, new LinearLayout.LayoutParams(-2, FpsOverlayService.this.dp(38)));
@@ -6071,7 +6089,7 @@ public class FpsOverlayService extends Service {
                     button2.setOnClickListener(new View.OnClickListener() { // from class: com.tb.factoryreset.FpsOverlayService$10$$ExternalSyntheticLambda1
                         @Override // android.view.View.OnClickListener
                         public final void onClick(View view) {
-                            FpsOverlayService.this.lambda$run$1(view);
+                            AnonymousClass10.this.lambda$run$1(view);
                         }
                     });
                     this.val$chips.addView(button2, new LinearLayout.LayoutParams(FpsOverlayService.this.dp(44), FpsOverlayService.this.dp(38)));
@@ -6451,7 +6469,7 @@ public class FpsOverlayService extends Service {
             return;
         }
         int iIndexOf = str.indexOf(10);
-        final String str2 = BuildConfig.FLAVOR;
+        String str2 = BuildConfig.FLAVOR;
         if (iIndexOf >= 0) {
             String strSubstring = str.substring(0, iIndexOf);
             strReplace = str.substring(iIndexOf + 1).replace('\n', ' ');
@@ -6478,10 +6496,11 @@ public class FpsOverlayService extends Service {
         }
         final int iFpsColor = zMatches ? fpsColor(Integer.parseInt(strTrim)) : -7695194;
         this.lastFpsColor = iFpsColor;
+        final String str2F = str2;
         new Handler(Looper.getMainLooper()).post(new Runnable() { // from class: com.tb.factoryreset.FpsOverlayService$$ExternalSyntheticLambda2
             @Override // java.lang.Runnable
             public final void run() {
-                FpsOverlayService.this.lambda$setText$145(strTrim, str2, iFpsColor);
+                FpsOverlayService.this.lambda$setText$145(strTrim, str2F, iFpsColor);
             }
         });
     }
@@ -6755,12 +6774,12 @@ public class FpsOverlayService extends Service {
         Object r11;
         String ResumedPackage;
         String r7;
-        Object r12;
-        String strAuto;
+        Object r12 = null;
+        String strAuto = null;
         Object r13;
         String str3;
         long j2;
-        boolean z2;
+        boolean z2 = false;
         boolean z3;
         GameBoost.Fps fpsFpsNow;
         String strAimShort;

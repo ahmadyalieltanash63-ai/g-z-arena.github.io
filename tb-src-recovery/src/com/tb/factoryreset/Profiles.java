@@ -68,6 +68,7 @@ final class Profiles {
         } catch (Throwable th) {
             Trace.swallow("Profiles.label", th);
         }
+        return null;
     }
 
     static String summary(Context context, String str) {

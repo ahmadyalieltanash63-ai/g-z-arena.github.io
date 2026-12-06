@@ -83,7 +83,7 @@ public class ShellProbe {
     public static void main(String[] strArr) {
         String str;
         String str2;
-        boolean z;
+        boolean z = false;
         String str3;
         String str4;
         StringBuilder sb = new StringBuilder();
@@ -177,7 +177,7 @@ public class ShellProbe {
                         Throwable cause = e.getCause();
                         InvocationTargetException cause2 = e;
                         if (cause != null) {
-                            cause2 = e.getCause();
+                            cause2 = (InvocationTargetException) e.getCause();
                         }
                         sb.append("  tried ").append(i3 + 1).append(" mode ").append(i5).append(": threw ").append(cause2.getClass().getName()).append(" - ").append(cause2.getMessage()).append('\n');
                         Throwable cause3 = cause2.getCause();
